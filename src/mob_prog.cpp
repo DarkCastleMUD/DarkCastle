@@ -43,6 +43,7 @@
 #include <string>
 #include <algorithm>
 #include <QString>
+#include "DC/comm.h"
 #include "DC/player.h"
 #include "DC/room.h"
 #include "DC/structs.h"
@@ -3061,59 +3062,17 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
 
       if (!thrw || DIFF(cmnd, activeProgTmpBuf) >= thrw->startPos)
       {
-
-#ifdef DEBUG_MPROG
-        if (mob && mob->mobdata != (Mobile *)0x95959595 && mob->mobdata->vnum_ == 4821)
-        {
-          qDebug("debug: ");
-          if (cmnd)
-                                                qDebug(qUtf8Printable(QStringLiteral("cmd: %1 ").arg(cmnd));
-					else
-						qDebug("cmd: (null) ");
-
-					if (mob && mob->name)
-						qDebug(qUtf8Printable(QStringLiteral("mob: %1 ").arg(mob->name)));
-					else
-						qDebug("mob: (null) ");
-
-					if (actor && actor->name)
-						qDebug(qUtf8Printable(QStringLiteral("actor: %1 = ").arg(actor->name)));
-					else
-						qDebug("actor: (null) = ");
-        }
-#endif
         SET_BIT(mprog_cur_result, mprog_process_cmnd(cmnd, mob, actor, obj, vo, rndm));
 
-#ifdef DEBUG_MPROG
-        if (mob && mob->mobdata != (Mobile *)0x95959595 && mob->mobdata->vnum_ == 4821)
-        {
-          if (isSet(mprog_cur_result, ReturnValue::eFAILURE))
-            qDebug("ReturnValue::eFAILURE ");
-          if (isSet(mprog_cur_result, ReturnValue::eSUCCESS))
-            qDebug("ReturnValue::eSUCCESS ");
-          if (isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-            qDebug("ReturnValue::eCH_DIED ");
-          if (isSet(mprog_cur_result, ReturnValue::eVICT_DIED))
-            qDebug("ReturnValue::eVICT_DIED ");
-          if (isSet(mprog_cur_result, ReturnValue::eINTERNAL_ERROR))
-            qDebug("ReturnValue::eINTERNAL_ERROR ");
-          if (isSet(mprog_cur_result, ReturnValue::eEXTRA_VALUE))
-            qDebug("ReturnValue::eEXTRA_VALUE ");
-          if (isSet(mprog_cur_result, ReturnValue::eEXTRA_VAL2))
-            qDebug("ReturnValue::eEXTRA_VAL2 ");
-          if (isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC))
-            qDebug("ReturnValue::eDELAYED_EXEC ");
-
-          qDebug("\n");
-        }
-#endif
         if (isSet(mprog_cur_result, ReturnValue::eCH_DIED) ||
             isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC) ||
             isSet(mprog_cur_result, ReturnValue::eVICT_DIED))
           return null;
       }
       cmnd = com_list;
+      // qDebug("%s", qPrintable(makePrintable(com_list)));
       activePos = com_list = mprog_next_command(com_list);
+      // qDebug("%s", qPrintable(makePrintable(com_list)));
       while (cmnd && *cmnd == ' ')
         cmnd++;
       if (!cmnd || *cmnd == '\0')
