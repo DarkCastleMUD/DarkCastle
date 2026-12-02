@@ -205,7 +205,7 @@ int do_mpasound(CharacterPtr ch, char *argument, cmd_t cmd)
         continue;
       MOBtrigger = false;
       // argument +1 so we skip the leading ' '
-      act(argument + 1, ch, nullptr, nullptr, TO_ROOM, 0);
+      act(argument, ch, nullptr, nullptr, TO_ROOM, 0);
       ch->in_room = was_in_room;
     }
   }
@@ -430,7 +430,7 @@ int do_mpechoaround(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE | ReturnValue::eINTERNAL_ERROR;
   }
   if (CAN_SEE(ch, victim))
-    act(argument + 1, ch, nullptr, victim, TO_ROOM, NOTVICT);
+    act(argument, ch, nullptr, victim, TO_ROOM, NOTVICT);
   return ReturnValue::eSUCCESS;
 }
 
@@ -466,7 +466,7 @@ int do_mpechoaroundnotbad(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   //     if (CAN_SEE(ch,victim))
-  act(argument + 1, victim, nullptr, victim2, TO_ROOM, NOTVICT);
+  act(argument, victim, nullptr, victim2, TO_ROOM, NOTVICT);
   return ReturnValue::eSUCCESS;
 }
 
@@ -497,7 +497,7 @@ int do_mpechoat(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE | ReturnValue::eINTERNAL_ERROR;
   }
 
-  act(argument + 1, ch, nullptr, victim, TO_VICT, 0);
+  act(argument, ch, nullptr, victim, TO_VICT, 0);
   return ReturnValue::eSUCCESS;
 }
 
@@ -517,7 +517,7 @@ int do_mpecho(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE | ReturnValue::eINTERNAL_ERROR;
   }
 
-  act(argument + 1, ch, nullptr, nullptr, TO_ROOM, 0);
+  act(argument, ch, nullptr, nullptr, TO_ROOM, 0);
   return ReturnValue::eSUCCESS;
 }
 
