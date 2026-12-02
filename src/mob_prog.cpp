@@ -3138,8 +3138,8 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
           return null;
         while (*cmnd == ' ')
           cmnd++;
-        if (*com_list == '\0')
-          return null;
+        if (!com_list || *com_list == '\0')
+          return {};
         cmnd = com_list;
         activePos = com_list = mprog_next_command(com_list);
         morebuf = one_argument(cmnd, buf);
