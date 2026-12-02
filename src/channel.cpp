@@ -239,89 +239,83 @@ int do_pray(CharacterPtr ch, char *arg, cmd_t cmd)
   WAIT_STATE(ch, DC::PULSE_VIOLENCE * 2);
   return ReturnValue::eSUCCESS;
 }
-
-int do_gossip(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_gossip(QStringList arguments, cmd_t cmd)
 {
-  char buf2[MAX_STRING_LENGTH];
   class Connection *i;
   ObjectPtr tmp_obj;
   bool silence = false;
 
-  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
+  if (isSet(DC::getInstance()->world[in_room].room_flags, QUIET))
   {
-    ch->sendln("SHHHHHH!! Can't you see people are trying to read?");
+    sendln("SHHHHHH!! Can't you see people are trying to read?");
     return ReturnValue::eSUCCESS;
   }
 
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  if (ch->isNonPlayer() && ch->master)
+  if (isNonPlayer() && master)
   {
-    ch->do_say(QStringList(u"Why don't you just do that yourself!"_s));
+    do_say(QStringList(u"Why don't you just do that yourself!"_s));
     return ReturnValue::eSUCCESS;
   }
 
-  if (GET_POS(ch) == position_t::SLEEPING)
+  if (GET_POS(this) == position_t::SLEEPING)
   {
-    ch->sendln("You're asleep.  Dream or something....");
+    sendln("You're asleep.  Dream or something....");
     return ReturnValue::eSUCCESS;
   }
 
-  if (ch->isPlayer())
+  if (isPlayer())
   {
-    if (!ch->isNonPlayer() && isSet(ch->player->punish, PUNISH_SILENCED))
+    if (!isNonPlayer() && isSet(player->punish, PUNISH_SILENCED))
     {
       send_to_char("You must have somehow offended the gods, for "
                    "you find yourself unable to!\n",
-                   ch);
+                   this);
       return ReturnValue::eSUCCESS;
     }
-    if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_GOSSIP)))
+    if (!(isSet(misc, DC::LogChannel::CHANNEL_GOSSIP)))
     {
-      ch->sendln("You told yourself not to GOSSIP!!");
+      sendln("You told yourself not to GOSSIP!!");
       return ReturnValue::eSUCCESS;
     }
-    if (ch->getLevel() < 3)
+    if (getLevel() < 3)
     {
-      ch->sendln("You must be at least 3rd level to gossip.");
+      sendln("You must be at least 3rd level to gossip.");
       return ReturnValue::eSUCCESS;
     }
   }
 
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!(*argument))
+  if (arguments.isEmpty())
   {
     QQueue<ChannelMessage> msgs = gossip_history;
     if (msgs.isEmpty())
     {
-      ch->sendln("There have not been any player gossips.");
+      sendln("There have not been any player gossips.");
       return ReturnValue::eSUCCESS;
     }
     else if (msgs.count() == 1)
-      ch->sendln(QStringLiteral("Here is the only gossip so far:"));
+      sendln(QStringLiteral("Here is the only gossip so far:"));
     else
-      ch->sendln(QStringLiteral("Here are the last %1 gossips:").arg(msgs.size()));
+      sendln(QStringLiteral("Here are the last %1 gossips:").arg(msgs.size()));
 
     while (!msgs.isEmpty())
-      act(msgs.dequeue().getMessage(ch), ch, 0, ch, TO_VICT, 0);
+      act(msgs.dequeue().getMessage(this), this, 0, this, TO_VICT, 0);
   }
   else
   {
-    ch->decrementMove(5);
+    decrementMove(5);
 
-    ChannelMessage msg(ch, DC::LogChannel::CHANNEL_GOSSIP, argument);
+    ChannelMessage msg(this, DC::LogChannel::CHANNEL_GOSSIP, qPrintable(arguments.join(' ')));
 
-    sprintf(buf2, "$5$BYou gossip '%s'$R", argument);
-    act(buf2, ch, 0, 0, TO_CHAR, 0);
+    act(u"$5$BYou gossip '%1'$R"_s.arg(arguments.join(' ')), this, 0, 0, TO_CHAR, 0);
 
-    if (ch->isPlayer())
+    if (isPlayer())
     {
       gossip_history.enqueue(msg);
       if (gossip_history.size() > 1000)
@@ -332,7 +326,7 @@ int do_gossip(CharacterPtr ch, char *argument, cmd_t cmd)
 
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
     {
-      if (i->character != ch && !i->connected && (isSet(i->character->misc, DC::LogChannel::CHANNEL_GOSSIP)) && !is_ignoring(i->character, ch))
+      if (i->character != this && !i->connected && (isSet(i->character->misc, DC::LogChannel::CHANNEL_GOSSIP)) && !is_ignoring(i->character, this))
       {
         for (tmp_obj = DC::getInstance()->world[i->character->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
         {
@@ -345,7 +339,7 @@ int do_gossip(CharacterPtr ch, char *argument, cmd_t cmd)
 
         if (!silence)
         {
-          act(msg.getMessage(i->character->getLevel()), ch, 0, i->character, TO_VICT, 0);
+          act(msg.getMessage(i->character->getLevel()), this, 0, i->character, TO_VICT, 0);
         }
       }
     }

@@ -1931,7 +1931,7 @@ int chain_gossips(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
     return ReturnValue::eFAILURE;
   }
 
-  do_gossip(ch, message.data());
+  ch->do_gossip(QString(message.c_str()).split(' '));
 
   return ReturnValue::eFAILURE;
 }
@@ -3279,7 +3279,7 @@ int arena_only(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if (!ch->room().isArena())
   {
-    do_gossip(ch, "My life has no meaning outside of glorious arena combat!");
+    ch->do_gossip(u"My life has no meaning outside of glorious arena combat!"_s.split(' '));
     act("$n goes out in a blaze of glory!", ch, 0, 0, TO_ROOM, NOTVICT);
     // remove my eq
     for (int i = 0; i < MAX_WEAR; i++)

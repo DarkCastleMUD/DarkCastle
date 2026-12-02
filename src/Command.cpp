@@ -97,7 +97,7 @@ const QList<Command> Commands::commands_ =
         Command(QStringLiteral("dream"), do_dream, position_t::DEAD, 0, cmd_t::DEFAULT, 0, 1, CommandType::all),
         Command(QStringLiteral("emote"), do_emote, position_t::RESTING, 0, cmd_t::DEFAULT, true, 0, CommandType::all),
         Command(QStringLiteral(":"), do_emote, position_t::RESTING, 0, cmd_t::DEFAULT, true, 0, CommandType::all),
-        Command(QStringLiteral("gossip"), do_gossip, position_t::DEAD, 0, cmd_t::DEFAULT, 0, 1, CommandType::all),
+        Command(QStringLiteral("gossip"), &Character::do_gossip, position_t::DEAD, 0, cmd_t::DEFAULT, 0, 1, CommandType::all),
         Command(QStringLiteral("trivia"), do_trivia, position_t::DEAD, 0, cmd_t::DEFAULT, 0, 1, CommandType::all),
         Command(QStringLiteral("gtell"), do_grouptell, position_t::DEAD, 0, cmd_t::GTELL, 0, 1, CommandType::all),
         Command(QStringLiteral("."), do_grouptell, position_t::DEAD, 0, cmd_t::GTELL, 0, 1, CommandType::all),

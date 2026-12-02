@@ -299,7 +299,6 @@ command_return_t do_freeze(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::D
 command_return_t do_fsave(CharacterPtr ch, std::string argument, cmd_t cmd = cmd_t::DEFAULT);
 command_return_t do_get(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);
 command_return_t do_global(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);
-command_return_t do_gossip(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);
 command_return_t do_golem_score(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);
 command_return_t do_guild(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);
 command_return_t do_install(CharacterPtr ch, char *argument, cmd_t cmd = cmd_t::DEFAULT);

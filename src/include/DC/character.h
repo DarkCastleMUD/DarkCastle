@@ -1210,6 +1210,7 @@ public:
   command_return_t do_new_help(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_say(QStringList arguments, cmd_t cmd = cmd_t::SAY);
   command_return_t do_say(QString arguments, cmd_t cmd = cmd_t::SAY);
+  command_return_t do_gossip(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
   auto do_arena(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_notitle(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_arena_info(QStringList arguments) -> command_return_t;
