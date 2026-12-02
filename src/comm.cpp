@@ -1940,9 +1940,9 @@ int process_input(class Connection *t)
     {
       write_to_descriptor(t->descriptor, buffer);
     }
-    qDebug("[%s](%lld)", qPrintable(makePrintable(t->inbuf)), t->inbuf.size());
-    // Keep looping until client sends us a \n or
-    // if read() above has nothing then we return
+    // qDebug("[%s](%lld)", qPrintable(makePrintable(t->inbuf)), t->inbuf.size());
+    //  Keep looping until client sends us a \n or
+    //  if read() above has nothing then we return
   } while (t->inbuf.indexOf('\n') == -1);
 
   do

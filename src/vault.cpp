@@ -852,11 +852,6 @@ void DC::testing_load_vaults(void)
         {
           // We discard the line #VNUM
           vault_file_stream.readLine();
-          if (vnum == 3846 && vault->owner == "Gipsy")
-          {
-            qDebug("3846");
-          }
-          qDebug("%s", qPrintable(vault->owner));
           obj = read_object(vnum, vault_file_stream, true);
           items->obj = obj;
         }

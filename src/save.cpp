@@ -136,7 +136,7 @@ QString fread_alias_string(FILEPtr fpsave)
   if (!tmp_size)
   {
     dc_fseek(fpsave, 1, SEEK_CUR);
-    qDebug() << "fread_alias_string: tmp_size=" << tmp_size << " forwarding FILEPtr 1 byte.";
+    // qDebug() << "fread_alias_string: tmp_size=" << tmp_size << " forwarding FILEPtr 1 byte.";
     return QString();
   }
   else

@@ -1589,25 +1589,14 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
 
   if (!traditional)
   {
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", buf, arg);
     translate_value(buf, arg, &lvali, &lvalui, &lvalstr, &lvali64, &lvalui64, &lvalb, mob, actor, obj, vo, rndm, lvalqstr);
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", buf, arg);
   }
   else
   {
     // switch order of traditional so it'd be $n(ispc), to conform with
     // new ifchecks
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", arg, buf);
     translate_value(arg, buf, &lvali, &lvalui, &lvalstr, &lvali64, &lvalui64, &lvalb, mob, actor, obj, vo, rndm, lvalqstr);
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", arg, buf);
   }
-
-  if (mob->mobdata->vnum_ == 23)
-    qDebug() << "\"" << ifchck << "\"" << ifcheck.value(buf) << val[0] << val2[0];
 
   switch (ifcheck[buf])
   {
@@ -3014,8 +3003,6 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
     {
       if (!str_cmp(buf, "if"))
       {
-        if (mob->mobdata->vnum_ == 6908 || mob->mobdata->vnum_ == 6925 || mob->mobdata->vnum_ == 23)
-          qDebug("here!!");
         com_list = mprog_process_if(morebuf, com_list, mob, actor, obj, vo, rndm, thrw);
         if (isSet(mprog_cur_result, ReturnValue::eCH_DIED))
           return null;

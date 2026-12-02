@@ -275,7 +275,7 @@ QString format_text(QString str, int mode)
 
 void Connection::editor_parse_line(QString str)
 {
-  qDebug("[%s](%lld)", qPrintable(makePrintable(qPrintable(str))), str.size());
+  // qDebug("[%s](%lld)", qPrintable(makePrintable(qPrintable(str))), str.size());
   if (str.contains("~"))
   {
     write_to_output("Cannot add tildes.\n");
@@ -286,7 +286,7 @@ void Connection::editor_parse_line(QString str)
   {
     assert(strnew);
     *strnew += str + u"\n"_s;
-    qDebug("*strnew=[%s](%lld)", qPrintable(makePrintable(qPrintable(*strnew))), strnew->size());
+    // qDebug("*strnew=[%s](%lld)", qPrintable(makePrintable(qPrintable(*strnew))), strnew->size());
     return;
   }
 
