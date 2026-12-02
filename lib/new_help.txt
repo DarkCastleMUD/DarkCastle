@@ -7340,7 +7340,6 @@ Syntax:   cast 'dispel good' <target>
 #
 ~
 IMPLEMENTOR
-Implementor
 IMMORTAL
 IMMORT
 IMMORTALS
@@ -15591,7 +15590,6 @@ $BImplementor Command Only$R
 IMPCHAN
 IMP CHAN
 IMPLEMENTOR CHANNEL
-Implementor CHANNEL
 NONE
 CHANNEL, IMMCHAN, TELL, GOSSIP, SAY, BESTOW
 L: 110
