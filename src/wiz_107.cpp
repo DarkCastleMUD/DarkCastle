@@ -141,7 +141,7 @@ command_return_t Character::do_snoop(QStringList arguments, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (victim->getLevel() == IMPLEMENTER)
+  if (victim->getLevel() == IMPLEMENTOR)
   {
     sendln("What are you!? Crazy! You can't snoop an Imp.");
     victim->sendln(QStringLiteral("%1 failed snooping you.").arg(getName()));

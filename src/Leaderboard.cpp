@@ -1394,7 +1394,7 @@ int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
   char *clss_types[] = {"mage", "cleric", "thief", "warrior", "antipaladin",
                         "paladin", "barbarian", "monk", "ranger", "bard", "druid", "\n"};
 
-  if (ch->isPlayer() && ch->getLevel() >= IMPLEMENTER)
+  if (ch->isPlayer() && ch->getLevel() >= IMPLEMENTOR)
   {
     std::string arg1, remainder;
     std::tie(arg1, remainder) = half_chop(argument);
@@ -1408,7 +1408,7 @@ int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
       {
         DC::getInstance()->cf.leaderboard_check = "suspend";
         ch->sendln("Leaderboard writes suspended.");
-        logf(IMPLEMENTER, DC::LogChannel::LOG_GOD, "Leaderboard writes suspended by %s.", GET_NAME(ch));
+        logf(IMPLEMENTOR, DC::LogChannel::LOG_GOD, "Leaderboard writes suspended by %s.", GET_NAME(ch));
       }
 
       return ReturnValue::eSUCCESS;
@@ -1423,7 +1423,7 @@ int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
       {
         DC::getInstance()->cf.leaderboard_check = "";
         ch->sendln("Leaderboard writes resumed.");
-        logf(IMPLEMENTER, DC::LogChannel::LOG_GOD, "Leaderboard writes resumed by %s.", GET_NAME(ch));
+        logf(IMPLEMENTOR, DC::LogChannel::LOG_GOD, "Leaderboard writes resumed by %s.", GET_NAME(ch));
       }
 
       return ReturnValue::eSUCCESS;

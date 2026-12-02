@@ -224,9 +224,9 @@ bool Character::isImmortalPlayer(void) const
   return isPlayer() && level_ >= IMMORTAL;
 }
 
-bool Character::isImplementerPlayer(void) const
+bool Character::isImplementorPlayer(void) const
 {
-  return isPlayer() && level_ == IMPLEMENTER;
+  return isPlayer() && level_ == IMPLEMENTOR;
 }
 
 quint64 Character::getGold(void)

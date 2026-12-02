@@ -204,7 +204,7 @@ obj_list_t oload(CharacterPtr ch, int rnum, int cnt, bool random)
       randomize_object(obj);
     }
 
-    if (obj->obj_flags.type_flag == ITEM_MONEY && !ch->isImplementerPlayer())
+    if (obj->obj_flags.type_flag == ITEM_MONEY && !ch->isImplementorPlayer())
     {
       extract_obj(obj);
       ch->send("Denied.\n");
@@ -252,7 +252,7 @@ void do_oload(CharacterPtr ch, int rnum, int cnt, bool random)
     }
 
     if ((obj->obj_flags.type_flag == ITEM_MONEY) &&
-        (ch->getLevel() < IMPLEMENTER))
+        (ch->getLevel() < IMPLEMENTOR))
     {
       extract_obj(obj);
       ch->sendln("Denied.");

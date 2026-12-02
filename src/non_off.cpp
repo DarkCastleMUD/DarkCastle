@@ -63,16 +63,16 @@ void log_sacrifice(CharacterPtr ch, ObjectPtr obj, bool decay = false)
 
   if (!decay)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s just sacrificed %s[%d] in room %d\n", GET_NAME(ch), qPrintable(GET_OBJ_SHORT(obj)), GET_OBJ_VNUM(obj), GET_ROOM_VNUM(ch->in_room));
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s just sacrificed %s[%d] in room %d\n", GET_NAME(ch), qPrintable(GET_OBJ_SHORT(obj)), GET_OBJ_VNUM(obj), GET_ROOM_VNUM(ch->in_room));
   }
   else
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s just poofed from decaying corpse %s[%d] in room %d\n", qPrintable(GET_OBJ_SHORT((ObjectPtr)ch)), qPrintable(GET_OBJ_SHORT(obj)), GET_OBJ_VNUM(obj), GET_ROOM_VNUM(obj->in_room));
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s just poofed from decaying corpse %s[%d] in room %d\n", qPrintable(GET_OBJ_SHORT((ObjectPtr)ch)), qPrintable(GET_OBJ_SHORT(obj)), GET_OBJ_VNUM(obj), GET_ROOM_VNUM(obj->in_room));
   }
 
   for (ObjectPtr loop_obj = obj->contains; loop_obj; loop_obj = loop_obj->next_content)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]\n",
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]\n",
          qPrintable(GET_OBJ_SHORT(obj)),
          qPrintable(GET_OBJ_SHORT(loop_obj)),
          GET_OBJ_VNUM(loop_obj));
@@ -327,9 +327,9 @@ int do_donate(CharacterPtr ch, char *argument, cmd_t cmd)
   {
     char log_buf[MAX_STRING_LENGTH] = {};
     sprintf(log_buf, "%s donates %s[%llu]", GET_NAME(ch), qPrintable(obj->Name()), obj->vnum_);
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     for (ObjectPtr loop_obj = obj->contains; loop_obj; loop_obj = loop_obj->next_content)
-      logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj->short_description), qPrintable(loop_obj->short_description), DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj->short_description), qPrintable(loop_obj->short_description), DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
   }
 
   location = real_room(room);

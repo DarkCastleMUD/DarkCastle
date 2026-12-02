@@ -125,7 +125,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
   /*
-   if ((isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE)) && (ch->getLevel() < IMPLEMENTER)) {
+   if ((isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE)) && (ch->getLevel() < IMPLEMENTOR)) {
    send_to_char("You feel at peace, calm, relaxed, one with yourself and "
    "the universe.\n", ch);
    return ReturnValue::eFAILURE;
@@ -151,7 +151,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE) && (ch->getLevel() < IMPLEMENTER) && spl != KI_SENSE && spl != KI_SPEED && spl != KI_PURIFY && spl != KI_STANCE && spl != KI_AGILITY && spl != KI_MEDITATION)
+  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE) && (ch->getLevel() < IMPLEMENTOR) && spl != KI_SENSE && spl != KI_SPEED && spl != KI_PURIFY && spl != KI_STANCE && spl != KI_AGILITY && spl != KI_MEDITATION)
   {
     send_to_char("You feel at peace, calm, relaxed, one with yourself and "
                  "the universe.\n",
@@ -276,7 +276,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
     if (!isSet(ki_info[spl].targets(), TAR_IGNORE))
       if (!tar_char)
       {
-        logentry(QStringLiteral("Dammit Morc, fix that null tar_char thing in ki"), IMPLEMENTER,
+        logentry(QStringLiteral("Dammit Morc, fix that null tar_char thing in ki"), IMPLEMENTOR,
                  DC::LogChannel::LOG_BUG);
         send_to_char(
             "If you triggered this message, you almost crashed the\n"
@@ -336,9 +336,9 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
 
       /* Imps ignore safe flags  */
       if (!isSet(ki_info[spl].targets(), TAR_IGNORE))
-        if (isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE) && ch->isPlayer() && (ch->getLevel() == IMPLEMENTER))
+        if (isSet(DC::getInstance()->world[ch->in_room].room_flags, SAFE) && ch->isPlayer() && (ch->getLevel() == IMPLEMENTOR))
         {
-          tar_char->sendln("There is no safe haven from an angry IMPLEMENTER!");
+          tar_char->sendln("There is no safe haven from an angry IMPLEMENTOR!");
         }
 
       ch->sendln("Ok.");

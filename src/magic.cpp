@@ -4452,7 +4452,7 @@ int spell_summon(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr 
     return ReturnValue::eFAILURE;
   }
 
-  if ((victim->getLevel() > MIN(MORTAL, level + 3)) && ch->getLevel() < IMPLEMENTER)
+  if ((victim->getLevel() > MIN(MORTAL, level + 3)) && ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("You failed.");
     return ReturnValue::eFAILURE;
@@ -4468,7 +4468,7 @@ int spell_summon(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr 
   if (ch->isNonPlayer() && victim->isNonPlayer())
     return ReturnValue::eFAILURE;
 
-  if ((victim->isNonPlayer() && ch->getLevel() < IMPLEMENTER) ||
+  if ((victim->isNonPlayer() && ch->getLevel() < IMPLEMENTOR) ||
       isSet(DC::getInstance()->world[victim->in_room].room_flags, PRIVATE) ||
       isSet(DC::getInstance()->world[victim->in_room].room_flags, NO_SUMMON))
   {

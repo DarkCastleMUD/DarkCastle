@@ -307,7 +307,7 @@ int do_stun(CharacterPtr ch, char *argument, cmd_t cmd)
     victim = ch;
   }
 
-  if (victim->getLevel() == IMPLEMENTER)
+  if (victim->getLevel() == IMPLEMENTOR)
   {
     ch->sendln("You gotta be kidding!");
     return ReturnValue::eFAILURE;

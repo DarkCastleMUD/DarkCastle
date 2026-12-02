@@ -333,7 +333,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
       ch->sendln("No such object.");
       return ReturnValue::eFAILURE;
     }
-    if ((ch->getLevel() < IMPLEMENTER) &&
+    if ((ch->getLevel() < IMPLEMENTOR) &&
         isSet(((ObjectPtr)(DC::getInstance()->obj_index[num].item))->obj_flags.extra_flags,
               ITEM_SPECIAL))
     {
@@ -1933,7 +1933,7 @@ int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
     } /* if */
   } /* if */
 
-  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;

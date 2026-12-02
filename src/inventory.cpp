@@ -438,7 +438,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
       }
 
       if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
       {
         ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
         continue;
@@ -548,7 +548,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
       }
 
       if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
       {
         ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
       }
@@ -691,7 +691,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
           }
 
           if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-              !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+              !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
           {
             ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
             continue;
@@ -1174,9 +1174,9 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
           {
             char log_buf[MAX_STRING_LENGTH] = {};
             sprintf(log_buf, "%s drops %s[%llu] in room %llu", GET_NAME(ch), qPrintable(tmp_object->short_description), DC::getInstance()->obj_index[tmp_object->vnum_].vnum(), ch->in_room);
-            logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+            logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
             for (ObjectPtr loop_obj = tmp_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-              logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
+              logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
                    qPrintable(tmp_object->short_description),
                    qPrintable(loop_obj->short_description),
                    DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
@@ -1242,9 +1242,9 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
           {
             char log_buf[MAX_STRING_LENGTH] = {};
             sprintf(log_buf, "%s drops %s[%llu] in room %llu", GET_NAME(ch), qPrintable(tmp_object->short_description), DC::getInstance()->obj_index[tmp_object->vnum_].vnum(), ch->in_room);
-            logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+            logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
             for (ObjectPtr loop_obj = tmp_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-              logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
+              logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
                    qPrintable(tmp_object->short_description),
                    qPrintable(loop_obj->short_description),
                    DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
@@ -1469,7 +1469,7 @@ int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
                 {
                   act("$n attaches $p to $P.", ch, obj_object, sub_object, TO_ROOM, INVIS_NULL);
                   act("You attach $p to $P.", ch, obj_object, sub_object, TO_CHAR, 0);
-                  logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s attaches %s[%d] to %s[%d]",
+                  logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s attaches %s[%d] to %s[%d]",
                        ch->getNameC(),
                        qPrintable(obj_object->short_description),
                        DC::getInstance()->obj_index[obj_object->vnum_].vnum(),
@@ -1480,7 +1480,7 @@ int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
                 {
                   act("$n puts $p in $P.", ch, obj_object, sub_object, TO_ROOM, INVIS_NULL);
                   act("You put $p in $P.", ch, obj_object, sub_object, TO_CHAR, 0);
-                  logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s puts %s[%d] in %s[%d]",
+                  logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s puts %s[%d] in %s[%d]",
                        ch->getNameC(),
                        qPrintable(obj_object->short_description),
                        DC::getInstance()->obj_index[obj_object->vnum_].vnum(),
@@ -1647,7 +1647,7 @@ command_return_t Character::do_give(QStringList arguments, cmd_t cmd)
     {
       setGold(0);
       sendln("Warning:  You are giving out more $B$5gold$R than you had.");
-      if (getLevel() < IMPLEMENTER)
+      if (getLevel() < IMPLEMENTOR)
       {
         special_log(QString(QStringLiteral("%1 gives %2 coins to %3 (negative!) in room %4.")).arg(getName()).arg(amount).arg(vict->getName()).arg(in_room));
       }
@@ -1874,7 +1874,7 @@ command_return_t Character::do_give(QStringList arguments, cmd_t cmd)
 
   logobjects(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(this)).arg(obj->Name()).arg(GET_NAME(vict)));
   for (ObjectPtr loop_obj = obj->contains; loop_obj; loop_obj = loop_obj->next_content)
-    logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s[%d] contained %s[%d]",
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s[%d] contained %s[%d]",
          qPrintable(obj->short_description),
          obj->vnum_,
          qPrintable(loop_obj->short_description),
@@ -2684,17 +2684,17 @@ int palm(CharacterPtr ch, ObjectPtr obj_object, ObjectPtr sub_object, bool has_c
   { // Logging gold gets from corpses would just be too much.
     //"%s palms %s[%d] from %s", GET_NAME(ch), obj_object->Name(), DC::getInstance()->obj_index[obj_object->vnum_].vnum(), qPrintable(sub_object->Name()));
 
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     for (ObjectPtr loop_obj = obj_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-      logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
            DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
   }
   else if (!sub_object && obj_object->obj_flags.type_flag != ITEM_MONEY)
   {
     sprintf(log_buf, "%s palms %s[%llu] from room %llu", GET_NAME(ch), qPrintable(obj_object->Name()), DC::getInstance()->obj_index[obj_object->vnum_].vnum(), ch->in_room);
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     for (ObjectPtr loop_obj = obj_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-      logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
            DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
   }
 

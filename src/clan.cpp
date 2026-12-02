@@ -936,7 +936,7 @@ int do_accept(CharacterPtr ch, char *arg, cmd_t cmd)
   victim->send(buf);
 
   sprintf(buf, "%s just joined clan [%s].", victim->getNameC(), qPrintable(clan->name));
-  logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
 
   add_totem_stats(victim);
 
@@ -1011,7 +1011,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
 
   if (victim == this)
   {
-    logentry(QStringLiteral("%1 just quit clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+    logentry(QStringLiteral("%1 just quit clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
     this->sendln("You quit your clan.");
     remove_totem_stats(victim);
     victim->clan = 0;
@@ -1033,7 +1033,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
   sendln(QStringLiteral("You cast %1 out of your clan.").arg(victim->getName()));
   victim->sendln(QStringLiteral("You are cast out of %1.").arg(clanPtr->name));
 
-  logentry(QStringLiteral("%1 was outcasted from clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(QStringLiteral("%1 was outcasted from clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
 
   victim->save(cmd_t::SAVE_SILENTLY);
   if (!victim_connected)
@@ -1099,7 +1099,7 @@ int do_cpromote(CharacterPtr ch, char *arg, cmd_t cmd)
   victim->send(buf);
 
   sprintf(buf, "%s just cpromoted by %s as leader of clan [%s].", victim->getNameC(), GET_NAME(ch), qPrintable(clan->name));
-  logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
   return ReturnValue::eSUCCESS;
 }
 

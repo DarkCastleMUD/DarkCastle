@@ -1718,7 +1718,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
 
       sprintf(buf, "%s slips %d coins to %s", GET_NAME(ch), amount,
               GET_NAME(vict));
-      logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+      logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
 
       if (ch->isNonPlayer() || (ch->getLevel() < DEITY))
         ch->removeGold(amount);

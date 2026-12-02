@@ -249,7 +249,7 @@ int do_fall(CharacterPtr ch, short dir)
 
   target = DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room;
 
-  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
     return ReturnValue::eFAILURE;
 
   if (isSet(DC::getInstance()->world[target].room_flags, TUNNEL))
@@ -563,7 +563,7 @@ int do_simple_move(CharacterPtr ch, cmd_t cmd, int following)
   } // else if !FLYING
 
   if (isSet(DC::getInstance()->world[DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room].room_flags, IMP_ONLY) &&
-      ch->getLevel() < IMPLEMENTER)
+      ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;

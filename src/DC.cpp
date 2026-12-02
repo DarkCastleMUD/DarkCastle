@@ -72,9 +72,9 @@ void DC::setup(void)
   QCoreApplication::setOrganizationDomain("dcastle.org");
   QCoreApplication::setApplicationName("DarkCastle");
   QSettings settings;
-  if (cf.primary_implementer_.isEmpty())
+  if (cf.primary_implementor_.isEmpty())
   {
-    cf.primary_implementer_ = settings.value(u"global/primary_implementer"_s).toString();
+    cf.primary_implementor_ = settings.value(u"global/primary_implementor"_s).toString();
   }
 
   if (cf.sql)
@@ -460,15 +460,15 @@ world_file_list_itemPtr obj_index_data::new_file_item(QString filename)
   return new_w_file_item(filename, DC::getInstance()->obj_file_list);
 }
 
-bool DC::config::isPrimaryImplementer(QString name)
+bool DC::config::isPrimaryImplementor(QString name)
 {
-  return name.compare(primary_implementer_, Qt::CaseInsensitive) == 0;
+  return name.compare(primary_implementor_, Qt::CaseInsensitive) == 0;
 }
 
-bool DC::config::isPrimaryImplementer(CharacterPtr ch)
+bool DC::config::isPrimaryImplementor(CharacterPtr ch)
 {
   if (!ch)
     return false;
 
-  return ch->getName().compare(primary_implementer_, Qt::CaseInsensitive) == 0;
+  return ch->getName().compare(primary_implementor_, Qt::CaseInsensitive) == 0;
 }

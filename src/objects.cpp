@@ -1674,7 +1674,7 @@ void wear(CharacterPtr ch, ObjectPtr obj_object, int keyword)
     }*/
 
   if (isSet(obj->obj_flags.extra_flags, ITEM_SPECIAL) &&
-      !isexact(GET_NAME(ch), obj->Name()) && ch->getLevel() < IMPLEMENTER)
+      !isexact(GET_NAME(ch), obj->Name()) && ch->getLevel() < IMPLEMENTOR)
   {
     act("$p can only be worn by its rightful owner.", ch, obj_object, 0, TO_CHAR, 0);
     return;

@@ -419,9 +419,9 @@ public:
     bool testing = false;
     QString library_directory = DEFAULT_LIBRARY_PATH;
     QString leaderboard_check;
-    QString primary_implementer_;
-    bool isPrimaryImplementer(QString name);
-    bool isPrimaryImplementer(CharacterPtr ch);
+    QString primary_implementor_;
+    bool isPrimaryImplementor(QString name);
+    bool isPrimaryImplementor(CharacterPtr ch);
   } cf;
 
   enum LogChannel

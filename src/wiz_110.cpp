@@ -375,7 +375,7 @@ int do_fakelog(CharacterPtr ch, char *argument, cmd_t cmd)
   if (isdigit(*lev_str))
   {
     lev_nr = atoi(lev_str);
-    if (lev_nr < IMMORTAL || lev_nr > IMPLEMENTER)
+    if (lev_nr < IMMORTAL || lev_nr > IMPLEMENTOR)
     {
       ch->sendln("You must use a valid level from 100-110.");
       return ReturnValue::eFAILURE;

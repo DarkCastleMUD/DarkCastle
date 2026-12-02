@@ -1816,7 +1816,7 @@ int eddie_shopkeeper(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
           act("You give $p to $N.", ch, obj, owner, TO_CHAR, 0);
 
           sprintf(buf, "%s gives %s to %s (removed)", GET_NAME(ch), qPrintable(obj->Name()), GET_NAME(owner));
-          logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+          logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
         }
         else
         {
@@ -1839,7 +1839,7 @@ int eddie_shopkeeper(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
         act("You give $p to $N.", owner, item, ch, TO_CHAR, 0);
 
         sprintf(buf, "%s gives %s to %s (created)", GET_NAME(owner), qPrintable(item->Name()), GET_NAME(ch));
-        logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
       }
       else
       {
@@ -1971,7 +1971,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
         act("$n gives $p to $N.", ch, obj, owner, TO_ROOM, INVIS_NULL | NOTVICT);
         act("$n gives you $p.", ch, obj, owner, TO_VICT, 0);
         act("You give $p to $N.", ch, obj, owner, TO_CHAR, 0);
-        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(ch)).arg(obj->Name()).arg(GET_NAME(owner)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(ch)).arg(obj->Name()).arg(GET_NAME(owner)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
       }
 
       if (r.orig_obj != nullptr)
@@ -1980,7 +1980,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
         act("$n gives $p to $N.", ch, r.orig_obj, owner, TO_ROOM, INVIS_NULL | NOTVICT);
         act("$n gives you $p.", ch, r.orig_obj, owner, TO_VICT, 0);
         act("You give $p to $N.", ch, r.orig_obj, owner, TO_CHAR, 0);
-        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(ch)).arg(r.orig_obj->Name()).arg(GET_NAME(owner)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(ch)).arg(r.orig_obj->Name()).arg(GET_NAME(owner)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
       }
       else
       {
@@ -2030,7 +2030,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
       if (r.choice1_obj != nullptr)
       {
         move_obj(r.choice1_obj, ch);
-        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.choice1_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.choice1_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
         act("$n gives $p to $N.", owner, r.choice1_obj, ch, TO_ROOM, INVIS_NULL | NOTVICT);
         act("$n gives you $p.", owner, r.choice1_obj, ch, TO_VICT, 0);
         act("You give $p to $N.", owner, r.choice1_obj, ch, TO_CHAR, 0);
@@ -2047,7 +2047,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
       if (r.choice2_obj != nullptr)
       {
         move_obj(r.choice2_obj, ch);
-        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.choice2_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.choice2_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
         act("$n gives $p to $N.", owner, r.choice2_obj, ch, TO_ROOM, INVIS_NULL | NOTVICT);
         act("$n gives you $p.", owner, r.choice2_obj, ch, TO_VICT, 0);
         act("You give $p to $N.", owner, r.choice2_obj, ch, TO_CHAR, 0);
@@ -2065,7 +2065,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
       if (r.orig_obj != nullptr)
       {
         move_obj(r.orig_obj, ch);
-        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.orig_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+        logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.orig_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
         act("$n gives $p to $N.", owner, r.orig_obj, ch, TO_ROOM, INVIS_NULL | NOTVICT);
         act("$n gives you $p.", owner, r.orig_obj, ch, TO_VICT, 0);
         act("You give $p to $N.", owner, r.orig_obj, ch, TO_CHAR, 0);
@@ -2093,7 +2093,7 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
     if (r.orig_obj != nullptr)
     {
       move_obj(r.orig_obj, ch);
-      logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.orig_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+      logentry(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(owner)).arg(r.orig_obj->Name()).arg(GET_NAME(ch)), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
       act("$n gives $p to $N.", owner, r.orig_obj, ch, TO_ROOM, INVIS_NULL | NOTVICT);
       act("$n gives you $p.", owner, r.orig_obj, ch, TO_VICT, 0);
       act("You give $p to $N.", owner, r.orig_obj, ch, TO_CHAR, 0);

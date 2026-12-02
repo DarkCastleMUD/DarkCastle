@@ -1268,7 +1268,7 @@ public:
 
   bool isMortalPlayer(void) const;
   bool isImmortalPlayer(void) const;
-  bool isImplementerPlayer(void) const;
+  bool isImplementorPlayer(void) const;
   bool isPlayer(void) const;
   bool isNonPlayer(void) const;
   bool isObjectProgram(void) const;

@@ -5423,7 +5423,7 @@ int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
         return ReturnValue::eFAILURE;
       }
       else if ((victim->getLevel() > ch->getLevel()) &&
-               (ch->getLevel() < IMPLEMENTER))
+               (ch->getLevel() < IMPLEMENTOR))
       {
         ch->sendln("That mob is a bit too tough for you to handle.");
         return ReturnValue::eFAILURE;

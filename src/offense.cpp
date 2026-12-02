@@ -228,7 +228,7 @@ int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
     ch->sendln("Your mother would be so sad.. :(");
   else
   {
-    if (victim->getLevel() >= IMPLEMENTER)
+    if (victim->getLevel() >= IMPLEMENTOR)
     {
       ch->sendln("You no make ME into chop suey!");
       sprintf(buf, "%s just tried to kill you.\n", GET_NAME(ch));
@@ -295,7 +295,7 @@ int do_kill(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("Your mother would be so sad.. :(");
     else
     {
-      if (victim->getLevel() >= IMPLEMENTER)
+      if (victim->getLevel() >= IMPLEMENTOR)
       {
         ch->sendln("You no make ME into chop suey!");
         sprintf(buf, "%s just tried to kill you.\n", GET_NAME(ch));

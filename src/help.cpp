@@ -402,7 +402,7 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
                "              d = defunct, < level 0 OR > level %d\n"
                "              u = unfinished, level 75\n"
                "\n",
-           IMPLEMENTER);
+           IMPLEMENTOR);
     return ReturnValue::eFAILURE;
   }
   int start = 0;
@@ -453,7 +453,7 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
       show_help_header(ch);
       for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
       {
-        if (new_help_table[i].min_level <= 0 || new_help_table[i].min_level > IMPLEMENTER)
+        if (new_help_table[i].min_level <= 0 || new_help_table[i].min_level > IMPLEMENTOR)
           count = show_one_help_entry(i, ch, count);
       }
       show_help_bar(ch);
@@ -463,7 +463,7 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
       show_help_header(ch);
       for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
       {
-        if (new_help_table[i].min_level >= IMMORTAL && new_help_table[i].min_level <= IMPLEMENTER)
+        if (new_help_table[i].min_level >= IMMORTAL && new_help_table[i].min_level <= IMPLEMENTOR)
           count = show_one_help_entry(i, ch, count);
       }
       show_help_bar(ch);

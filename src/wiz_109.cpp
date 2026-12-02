@@ -93,7 +93,7 @@ int do_processes(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (!(fl = dc_fopen("../lib/whassup.txt", "a")))
   {
-    logentry(QStringLiteral("Unable to open whassup.txt for adding in do_processes!"), IMPLEMENTER,
+    logentry(QStringLiteral("Unable to open whassup.txt for adding in do_processes!"), IMPLEMENTOR,
              DC::LogChannel::LOG_BUG);
     return ReturnValue::eFAILURE;
   }
@@ -106,7 +106,7 @@ int do_processes(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (!(fl = dc_fopen("../lib/whassup.txt", "r")))
   {
-    logentry(QStringLiteral("Unable to open whassup.txt for reading in do_processes!"), IMPLEMENTER,
+    logentry(QStringLiteral("Unable to open whassup.txt for reading in do_processes!"), IMPLEMENTOR,
              DC::LogChannel::LOG_BUG);
     return ReturnValue::eFAILURE;
   }
@@ -189,7 +189,7 @@ int do_advance(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   if (!*level ||
-      (new_newlevel = atoi(level)) <= 0 || new_newlevel > IMPLEMENTER)
+      (new_newlevel = atoi(level)) <= 0 || new_newlevel > IMPLEMENTOR)
   {
     ch->sendln("Level must be 1 to 110.");
     return ReturnValue::eFAILURE;
@@ -295,7 +295,7 @@ command_return_t Character::do_zap(QStringList arguments, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    if (victim->getLevel() == IMPLEMENTER)
+    if (victim->getLevel() == IMPLEMENTOR)
     { // Hehe..
       this->sendln("Get stuffed.");
       return ReturnValue::eFAILURE;

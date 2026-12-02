@@ -291,7 +291,7 @@ command_return_t Character::do_goto(QStringList arguments, cmd_t cmd)
   if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) &&
       level_ < OVERSEER)
   {
-    send("That room is for implementers only.\n");
+    send("That room is for implementors only.\n");
     return ReturnValue::eFAILURE;
   }
 
@@ -523,7 +523,7 @@ int do_at(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   /* a location has been found. */
-  if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;

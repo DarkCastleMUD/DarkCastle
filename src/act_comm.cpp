@@ -156,7 +156,7 @@ int send_to_gods(QString message, quint64 god_level, DC::LogChannel type)
     return (0);
   }
 
-  if ((god_level > IMPLEMENTER) || (god_level < 0))
+  if ((god_level > IMPLEMENTOR) || (god_level < 0))
   { // Outside valid god levels
     return (0);
   }

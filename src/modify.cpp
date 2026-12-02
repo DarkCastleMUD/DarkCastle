@@ -165,7 +165,7 @@ int do_string(CharacterPtr ch, char *arg, cmd_t cmd)
     switch (field)
     {
     case 1:
-      if (mob->isPlayer() && ch->getLevel() < IMPLEMENTER)
+      if (mob->isPlayer() && ch->getLevel() < IMPLEMENTOR)
       {
         ch->send("You can't change that field for players.");
         return 1;
@@ -191,7 +191,7 @@ int do_string(CharacterPtr ch, char *arg, cmd_t cmd)
         return 1;
       }
       sprintf(message, "%s just restrung short on %s", GET_NAME(ch), GET_NAME(mob));
-      logentry(message, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+      logentry(message, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
       if (mob->isNonPlayer())
         ch->desc->hashstr = &mob->short_desc;
       else
@@ -237,7 +237,7 @@ int do_string(CharacterPtr ch, char *arg, cmd_t cmd)
 
     if (isSet(obj->obj_flags.more_flags, ITEM_NO_RESTRING))
     {
-      if (ch->getLevel() < IMPLEMENTER)
+      if (ch->getLevel() < IMPLEMENTOR)
       {
         ch->sendln("That item is not restringable.");
         return 1;

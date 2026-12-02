@@ -790,23 +790,23 @@ void Character::check_hw(void)
   heightweight(false);
   if (this->height > races[this->race].max_height)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d > max %d. height set to max.", GET_NAME(this), GET_HEIGHT(this), races[this->race].max_height);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d > max %d. height set to max.", GET_NAME(this), GET_HEIGHT(this), races[this->race].max_height);
     this->height = races[this->race].max_height;
   }
   if (this->height < races[this->race].min_height)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d < min %d. height set to min.", GET_NAME(this), GET_HEIGHT(this), races[this->race].min_height);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d < min %d. height set to min.", GET_NAME(this), GET_HEIGHT(this), races[this->race].min_height);
     this->height = races[this->race].min_height;
   }
 
   if (this->weight > races[this->race].max_weight)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d > max %d. weight set to max.", GET_NAME(this), GET_WEIGHT(this), races[this->race].max_weight);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d > max %d. weight set to max.", GET_NAME(this), GET_WEIGHT(this), races[this->race].max_weight);
     this->weight = races[this->race].max_weight;
   }
   if (this->weight < races[this->race].min_weight)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d < min %d. weight set to min.", GET_NAME(this), GET_WEIGHT(this), races[this->race].min_weight);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d < min %d. weight set to min.", GET_NAME(this), GET_WEIGHT(this), races[this->race].min_weight);
     this->weight = races[this->race].min_weight;
   }
   heightweight(true);
@@ -1025,7 +1025,7 @@ void DC::nanny(class Connection *d, QString arg)
       {
         if (ad != d && d->getPeerOriginalAddress() == ad->getPeerOriginalAddress())
         {
-          if (ad->character && ad->character->getLevel() == IMPLEMENTER && ad->character->isPlayer())
+          if (ad->character && ad->character->getLevel() == IMPLEMENTOR && ad->character->isPlayer())
           {
             password = ad->character->player->pwd;
             logf(OVERSEER, DC::LogChannel::LOG_SOCKET, "Using %s's password for authentication.", GET_NAME(ad->character));
@@ -1747,7 +1747,7 @@ void DC::nanny(class Connection *d, QString arg)
         break;
       }
 
-      if (cf.isPrimaryImplementer(GET_NAME(ch)))
+      if (cf.isPrimaryImplementor(GET_NAME(ch)))
       {
         ch->setLevel(110);
       }

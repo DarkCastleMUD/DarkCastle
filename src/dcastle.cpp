@@ -82,7 +82,7 @@ DC::config parse_arguments(int argc, char **argv)
     case 't':
       cf.testing = true;
     case 'i':
-      cf.primary_implementer_ = QString(optarg).trimmed();
+      cf.primary_implementor_ = QString(optarg).trimmed();
       break;
     case 'v':
       cf.verbose_mode = true;

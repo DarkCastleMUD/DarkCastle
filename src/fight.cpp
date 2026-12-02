@@ -335,7 +335,7 @@ void DC::perform_violence(void)
       {
         // if this happened, most likely the mob died somehow during the proc and didn't return ReturnValue::eCH_DIED and is
         // now invalid memory.  report what class we were and return
-        logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "Crash bug!!!!  fight.cpp last_class changed (%d) Mob=%d", last_class, last_virt);
+        logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "Crash bug!!!!  fight.cpp last_class changed (%d) Mob=%d", last_class, last_virt);
         break;
       }
       // DEBUG CODE
@@ -944,7 +944,7 @@ bool do_frostshield(CharacterPtr ch, CharacterPtr vict)
 {
   if (!ch || !vict)
   {
-    logentry(QStringLiteral("Null ch or vict sent to do_frostshield"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict sent to do_frostshield"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return (false);
   }
   if (!IS_AFFECTED(vict, AFF_FROSTSHIELD))
@@ -971,7 +971,7 @@ int do_lightning_shield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict)
   {
-    logentry(QStringLiteral("Null ch or vict sent to do_lightning_shield"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict sent to do_lightning_shield"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return ReturnValue::eFAILURE | ReturnValue::eINTERNAL_ERROR;
   }
 
@@ -1053,7 +1053,7 @@ int do_vampiric_aura(CharacterPtr ch, CharacterPtr vict)
 {
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_vampiric_aura!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_vampiric_aura!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1086,7 +1086,7 @@ int do_fireshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_fireshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_fireshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1175,7 +1175,7 @@ int do_acidshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_acidshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_acidshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1260,7 +1260,7 @@ int do_boneshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_boneshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_boneshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -4247,7 +4247,7 @@ void stop_fighting(CharacterPtr ch, int clearlag)
 
   if (!ch)
   {
-    logentry(QStringLiteral("Null ch in stop_fighting.  This would have crashed us."), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch in stop_fighting.  This would have crashed us."), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return;
   }
 
@@ -7098,9 +7098,9 @@ int can_be_attacked(CharacterPtr ch, CharacterPtr vict)
         return true;
     }
     /* Imps ignore safe flags  */
-    if (ch->isPlayer() && (ch->getLevel() == IMPLEMENTER))
+    if (ch->isPlayer() && (ch->getLevel() == IMPLEMENTOR))
     {
-      vict->sendln("There is no safe haven from an angry IMPLEMENTER!");
+      vict->sendln("There is no safe haven from an angry IMPLEMENTOR!");
       return true;
     }
 

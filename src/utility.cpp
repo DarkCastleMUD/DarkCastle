@@ -1926,7 +1926,7 @@ command_return_t Character::save(cmd_t cmd)
   // 9 = save with a round of lag
   // -pir 3/15/1999
 
-  if (this->isNonPlayer() || level_ > IMPLEMENTER)
+  if (this->isNonPlayer() || level_ > IMPLEMENTOR)
     return ReturnValue::eFAILURE;
 
   if (cmd != cmd_t::SAVE_SILENTLY)
@@ -3233,7 +3233,7 @@ void special_log(QString message)
 
   if (!special_logfile.open(QIODevice::Append | QIODevice::Text))
   {
-    logentry(QStringLiteral("Unable to open SPECIAL LOG FILE in special_log."), IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(QStringLiteral("Unable to open SPECIAL LOG FILE in special_log."), IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     return;
   }
 

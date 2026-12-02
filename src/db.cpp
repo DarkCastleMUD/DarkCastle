@@ -836,7 +836,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
           "(:) == Honorary Immortals == (:)",
           "(:) == Coordinators == (:)",
           "(:) == Senior Coordinators == (:)",
-          "(:) == Implementers == (:)"};
+          "(:) == Implementors == (:)"};
 
   for (sp = 0; sp < 80; sp++)
     space[sp] = ' ';
@@ -850,7 +850,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   buf[0] = '\0';
-  for (current_level = IMPLEMENTER; current_level >= IMMORTAL; current_level--)
+  for (current_level = IMPLEMENTOR; current_level >= IMMORTAL; current_level--)
   {
     if (gods_each_level[current_level - IMMORTAL] == 0)
       continue;
@@ -2261,7 +2261,7 @@ CharacterPtr DC::read_mobile(int nr, FILEPtr fl)
   mob->raw_intel = mob->intel = BASE_STAT + mob_race_mod[GET_RACE(mob)][3];
   mob->raw_wis = mob->wis = BASE_STAT + mob_race_mod[GET_RACE(mob)][4];
 
-  mob->setLevel(fread_int(fl, 0, IMPLEMENTER));
+  mob->setLevel(fread_int(fl, 0, IMPLEMENTOR));
 
   mob->hitroll = 20 - fread_int(fl, -64000, 64000);
   mob->armor = 10 * fread_int(fl, -64000, 64000);
@@ -3224,7 +3224,7 @@ ObjectPtr DC::read_object(int nr, QTextStream &fl, bool ignore)
       break;
 
     default:
-      logentry(QStringLiteral("Illegal obj addon flag [%1] in obj [%2].").arg(chk).arg(obj->Name()), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+      logentry(QStringLiteral("Illegal obj addon flag [%1] in obj [%2].").arg(chk).arg(obj->Name()), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
       break;
     } // switch
       // read in next flag
@@ -3315,7 +3315,7 @@ ObjectPtr DC::read_object(int nr, FILEPtr fl, bool ignore)
   obj->obj_flags.value[1] = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.value[2] = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.value[3] = fread_int(fl, -1000, 2147483467);
-  obj->obj_flags.eq_level = fread_int(fl, -1000, IMPLEMENTER);
+  obj->obj_flags.eq_level = fread_int(fl, -1000, IMPLEMENTOR);
   obj->obj_flags.weight = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.cost = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.more_flags = fread_bitvector(fl, -1000, 2147483467);
@@ -3451,7 +3451,7 @@ std::ifstream &operator>>(std::ifstream &in, ObjectPtr obj)
   obj->obj_flags.value[1] = fread_int(in, -1000, 2147483467);
   obj->obj_flags.value[2] = fread_int(in, -1000, 2147483467);
   obj->obj_flags.value[3] = fread_int(in, -1000, 2147483467);
-  obj->obj_flags.eq_level = fread_int(in, -1000, IMPLEMENTER);
+  obj->obj_flags.eq_level = fread_int(in, -1000, IMPLEMENTOR);
   obj->obj_flags.weight = fread_int(in, -1000, 2147483467);
   obj->obj_flags.cost = fread_int(in, -1000, 2147483467);
   obj->obj_flags.more_flags = fread_bitvector(in, -1000, 2147483467);

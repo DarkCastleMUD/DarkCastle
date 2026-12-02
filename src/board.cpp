@@ -179,7 +179,7 @@ boards_t populate_boards()
   board_struct.type = ANY_BOARD;
   board_struct.owner = NO_OWNER;
   board_struct.save_file = "board/imp";
-  board_tmp["board implementer"] = board_struct;
+  board_tmp["board implementor"] = board_struct;
 
   board_struct.min_read_level = IMMORTAL;
   board_struct.min_write_level = IMMORTAL;

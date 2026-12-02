@@ -273,7 +273,7 @@ command_return_t Character::do_who(QStringList arguments, cmd_t cmd)
       "   --------  ",
       " Coordinator ",
       "   --------  ",
-      " Implementer "};
+      " Implementor "};
 
   quint64 lowlevel{}, highlevel{UINT64_MAX}, numPC{}, numImmort{};
   bool anoncheck{}, sexcheck{}, guidecheck{}, lfgcheck{}, charcheck{}, nomatch{}, charmatchistrue{}, addimmbuf{};
