@@ -478,6 +478,7 @@ int move_char(CharacterPtr ch, int dest, bool stop_all_fighting = true);
 
 int dice(int number, int size, QRandomGenerator *rng = QRandomGenerator::global());
 int str_cmp(const char *arg1, const char *arg2);
+int str_cmp(QString arg1, QString arg2);
 int str_nosp_cmp(const char *arg1, const char *arg2);
 int str_nosp_cmp(QString arg1, QString arg2);
 int str_n_nosp_cmp(const char *arg1, const char *arg2, int size);
@@ -840,8 +841,8 @@ public:
   CharacterPtr rndm; // $r
 
   // new mppause crap below..
-  CharacterPtr tMob; // it should NOT throw it to another similar mob :P
-  int ifchecks[256]; // Let's hope noone nests more ifs than that.
+  CharacterPtr tMob;              // it should NOT throw it to another similar mob :P
+  DC::IfReturnType ifchecks[256]; // Let's hope noone nests more ifs than that.
   int startPos;
   int cPos;
   char *orig;

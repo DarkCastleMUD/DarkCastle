@@ -823,6 +823,13 @@ bool is_number(QString str)
 // Multiline arguments, used for mobprogs
 char *one_argument_long(char *argument, char *first_arg)
 {
+  if (!argument)
+  {
+    if (first_arg)
+      *first_arg = {};
+    return {};
+  }
+
   int begin, look_at;
   bool end = false;
   begin = 0;
@@ -932,6 +939,17 @@ char *one_argument(char *argument, char *first_arg)
   } while (fill_word(first_arg));
 
   return (argument + begin);
+}
+
+QString one_argument(QString argument, QString *first_arg)
+{
+  if (!first_arg)
+    return argument;
+
+  auto arguments = argument.trimmed().split(' ');
+  *first_arg = arguments.value(0);
+  arguments.removeFirst();
+  return arguments.join(' ');
 }
 
 const char *one_argument(const char *argument, char *first_arg)
@@ -1320,7 +1338,7 @@ bool Character::can_use_command(cmd_t cmd)
 
 void pulse_command_lag()
 {
-  command_lag *cmdl{}, *cmdlp = nullptr, *cmdlnext = nullptr;
+  command_lag *cmdl{}, *cmdlp = nullptr, *cmdlnext = {};
 
   for (cmdl = DC::getInstance()->getCommandLag(); cmdl; cmdl = cmdlnext)
   {
