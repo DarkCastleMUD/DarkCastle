@@ -414,13 +414,15 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
       // Normal dispatch
       if (found->getFunction1())
       {
-        auto c = strdup(command_arguments.toStdString().c_str());
+        command_arguments.truncate(MAX_INPUT_LENGTH - 1);
+        auto c = strdup(qPrintable(command_arguments));
         retval = (*(found->getFunction1()))(this, c, found->getNumber());
         free(c);
       }
       else if (found->getFunction1b())
       {
-        auto c = strdup(command_arguments.toStdString().c_str());
+        command_arguments.truncate(MAX_INPUT_LENGTH - 1);
+        auto c = strdup(qPrintable(command_arguments));
         retval = (*(found->getFunction1b()))(this, c, found->getNumber());
         free(c);
       }
