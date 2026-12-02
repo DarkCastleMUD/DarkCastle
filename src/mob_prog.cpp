@@ -2953,9 +2953,9 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
       return {};
 
     if (legal == DC::IfReturnType::FALSE)
-      return {};
-
-    flag = true;
+      flag = false;
+    else
+      flag = true;
   }
   else
   {
@@ -2963,11 +2963,10 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
     cIfs[ifpos++] = legal;
     if (legal == DC::IfReturnType::ILLEGAL)
       return {};
-
     if (legal == DC::IfReturnType::FALSE)
-      return {};
-
-    flag = true;
+      flag = false;
+    else
+      flag = true;
   }
 
   while (loopdone == false) /*scan over any existing or statements */
