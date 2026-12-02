@@ -124,7 +124,7 @@ int do_string(CharacterPtr ch, char *arg, cmd_t cmd)
   char name[MAX_STRING_LENGTH], string[MAX_STRING_LENGTH];
   char message[100];
   int field, type, ctr;
-  CharacterPtr mob = nullptr;
+  CharacterPtr mob = {};
   ObjectPtr obj;
 
   if (ch->isNonPlayer())
@@ -424,7 +424,7 @@ void DC::free_help_from_memory(void)
       dc_free(help_index[i].keyword);
 
   dc_free(help_index);
-  help_index = nullptr;
+  help_index = {};
 }
 
 help_index_element *build_help_index(FILEPtr fl, int *num)
@@ -500,12 +500,11 @@ help_index_element *build_help_index(FILEPtr fl, int *num)
 const char *next_page(const char *str)
 {
   int col = 1, line = 1, spec_code = false;
-  int chars = 0;
   for (;; str++)
   {
-    // If end of string, return nullptr.
+    // If end of string, return {}.
     if (*str == '\0')
-      return nullptr;
+      return {};
 
     // Check for $ ANSI codes.  They have to be kept together
     // Might wanna put a && *(str+1) != '$' so that $'s are wrapped...
@@ -515,11 +514,10 @@ const char *next_page(const char *str)
       { // this should never happen
         logentry(QStringLiteral("String ended in $ in next_page"), ANGEL, DC::LogChannel::LOG_BUG);
         //*str = '\0'; // overwrite the $ so it doesn't mess up anything
-        return nullptr;
+        return {};
       }
       str++; // skip the $
              // This causes the next char to get skipped in the loop iteration
-      chars += 7;
     }
     // Check for the begining of an ANSI color code block.
     else if (*str == '\x1B' && !spec_code)
@@ -534,16 +532,15 @@ const char *next_page(const char *str)
     // beep color into the pager menu (hopefully)
     else if (line > PAGE_LENGTH)
       return str;
-    else if (chars > 2048)
-      return str;
     // Check for everything else.
     else if (!spec_code)
     {
-      chars += 1;
-
       // Newline puts us on the next line.
       if (*str == '\n')
+      {
         line++;
+        col = 1;
+      }
 
       // We need to check here and see if we are over the page width,
       // and if so, compensate by going to the begining of the next line.
@@ -554,7 +551,7 @@ const char *next_page(const char *str)
       }
     }
   }
-  return nullptr;
+  return {};
 }
 
 // Function that returns the number of pages in the string.
@@ -650,9 +647,7 @@ void page_string_dep(class Connection *d, const char *str, int keep_internal)
 /* The call that displays the next page. */
 void show_string(class Connection *d, const char *input)
 {
-  char buffer[MAX_STRING_LENGTH];
   char buf[MAX_STRING_LENGTH];
-  int diff;
 
   one_argument(input, buf);
 
@@ -696,15 +691,13 @@ void show_string(class Connection *d, const char *input)
     if (d->showstr_head)
     {
       dc_free(d->showstr_head);
-      d->showstr_head = nullptr;
+      d->showstr_head = {};
     }
   }
   /* Or if we have more to show.... */
   else
   {
-    strncpy(buffer, d->showstr_vector[d->showstr_page], diff = (d->showstr_vector[d->showstr_page + 1]) - (d->showstr_vector[d->showstr_page]));
-    buffer[diff] = '\0';
-    d->character->send(buffer);
+    d->character->send(QString::fromUtf8(d->showstr_vector[d->showstr_page], d->showstr_vector[d->showstr_page + 1] - d->showstr_vector[d->showstr_page]));
     d->showstr_page++;
   }
 }

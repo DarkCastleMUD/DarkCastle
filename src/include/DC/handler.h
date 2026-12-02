@@ -23,6 +23,7 @@
 
 #include "DC/structs.h" // uint8_t, etc..
 #include "DC/comm.h"
+#include "DC/types.h"
 #include "DC/Trace.h"
 #include "DC/DC.h"
 #include "DC/Index.h"
@@ -47,7 +48,7 @@ affected_type *affected_by_random(CharacterPtr ch);
 #define SUPPRESS_ALL (SUPPRESS_CONSEQUENCES | SUPPRESS_MESSAGES)
 
 /* utility */
-ObjectPtr create_money(int amount);
+ObjectPtrs create_money(quint64 amount);
 QString fname(QString namelist);
 int isprefix(const char *str, const char *namel);
 int get_max_stat(CharacterPtr ch, attribute_t stat);
@@ -64,10 +65,13 @@ int move_obj(ObjectPtr obj, ObjectPtr dest_obj);
 int obj_to_char(ObjectPtr object, CharacterPtr ch);
 int obj_from_char(ObjectPtr object);
 
-int obj_to_room(ObjectPtr object, room_t room);
+bool obj_to_room(ObjectPtr object, room_t room);
+bool obj_to_room(ObjectPtrs objects, room_t room);
+
 int obj_from_room(ObjectPtr object);
 
-int obj_to_obj(ObjectPtr obj, ObjectPtr obj_to);
+bool obj_to_obj(ObjectPtr obj, ObjectPtr obj_to);
+bool obj_to_obj(ObjectPtrs obj, ObjectPtr obj_to);
 int obj_from_obj(ObjectPtr obj);
 
 ObjectPtr get_obj_in_list(char *name, ObjectPtr list);

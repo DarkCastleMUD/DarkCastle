@@ -15,8 +15,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <cstring>
-#include <string>
-#include <utility>
 
 #include "DC/obj.h"
 #include "DC/character.h"
@@ -774,7 +772,7 @@ int do_hide(CharacterPtr ch, const char *argument, cmd_t cmd)
   if (ch->isPlayer() && (a = ch->has_skill(SKILL_HIDE)))
   {
     for (i = 0; i < MAX_HIDE; i++)
-      ch->player->hiding_from[i] = nullptr;
+      ch->player->hiding_from[i] = {};
     i = 0;
     for (temp = DC::getInstance()->world[ch->in_room].people; temp; temp = temp->next_in_room)
     {
@@ -821,7 +819,7 @@ int do_steal(CharacterPtr ch, char *argument, cmd_t cmd)
   int eq_pos;
   int _exp;
   int retval;
-  ObjectPtr has_item = nullptr;
+  ObjectPtr has_item = {};
   bool ohoh = false;
   int chance = GET_HITROLL(ch) + ch->has_skill(SKILL_STEAL) / 4;
 
@@ -1611,7 +1609,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
   char arg[MAX_INPUT_LENGTH];
   int amount;
   CharacterPtr vict;
-  ObjectPtr obj, tmp_object, container;
+  ObjectPtr obj, container;
 
   extern int weight_in(ObjectPtr);
 
@@ -1698,7 +1696,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
       if (ch->isNonPlayer() || (ch->getLevel() < DEITY))
         ch->removeGold(amount);
 
-      tmp_object = create_money(amount);
+      auto tmp_object = create_money(amount);
       obj_to_room(tmp_object, ch->in_room);
       ch->save();
     } // failure
