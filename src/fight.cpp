@@ -4429,7 +4429,7 @@ static constexpr quint64 MAX_PC_CORPSE_TIME = 30;
 void make_corpse(CharacterPtr ch)
 {
   ObjectPtr corpse{}, o{}, o_in_container{}, next_o_in_container{};
-  ObjectPtr money{}, next_obj{};
+  ObjectPtr next_obj{};
 
   char buf[MAX_STRING_LENGTH]{};
   int i{};
@@ -4557,7 +4557,7 @@ void make_corpse(CharacterPtr ch)
 
     if (ch->getGold() > 0)
     {
-      money = create_money(ch->getGold());
+      auto money = create_money(ch->getGold());
       ch->setGold(0);
       obj_to_obj(money, corpse);
     }
@@ -4678,7 +4678,7 @@ void make_corpse(CharacterPtr ch)
 void make_dust(CharacterPtr ch)
 {
   ObjectPtr o, tmp_o, blah;
-  ObjectPtr money, next_obj;
+  ObjectPtr next_obj;
   int i;
 
   for (i = 0; i < MAX_WEAR; i++)
@@ -4687,7 +4687,7 @@ void make_dust(CharacterPtr ch)
 
   if (ch->getGold() > 0)
   {
-    money = create_money(ch->getGold());
+    auto money = create_money(ch->getGold());
     ch->setGold(0);
     obj_to_room(money, ch->in_room);
   }
