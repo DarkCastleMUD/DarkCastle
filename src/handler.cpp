@@ -15,6 +15,7 @@
 /* $Id: handler.cpp,v 1.208 2013/03/27 03:32:58 jhhudso Exp $ */
 
 #include <qlogging.h>
+#include <qsize.h>
 #include <sys/time.h>
 #include <qcompare.h>
 #include <qchar.h>
@@ -3373,8 +3374,18 @@ int obj_from_char(ObjectPtr object)
   return 1;
 }
 
+// put objects in a room
+bool obj_to_room(ObjectPtrs objects, room_t room)
+{
+  for (const auto &object : objects)
+    if (!obj_to_room(object, room))
+      return false;
+
+  return true;
+}
+
 // put an object in a room
-int obj_to_room(ObjectPtr object, room_t room)
+bool obj_to_room(ObjectPtr object, room_t room)
 {
   ObjectPtr obj;
 
@@ -3392,11 +3403,10 @@ int obj_to_room(ObjectPtr object, room_t room)
     DC::getInstance()->world[room].light++;
   }
 
-  // combine any cash amounts
-  if (GET_ITEM_TYPE(object) == ITEM_MONEY)
+  if (GET_ITEM_TYPE(object) == ITEM_MONEY && object->obj_flags.value[0] != std::numeric_limits<object_value_t>::max())
   {
     for (obj = DC::getInstance()->world[room].contents; obj; obj = obj->next_content)
-      if (GET_ITEM_TYPE(obj) == ITEM_MONEY)
+      if (GET_ITEM_TYPE(obj) == ITEM_MONEY && obj->obj_flags.value[0] != std::numeric_limits<object_value_t>::max())
       {
         object->obj_flags.value[0] += obj->obj_flags.value[0];
         object->long_description = str_hsh("A pile of $B$5gold$R coins.");
@@ -3497,8 +3507,18 @@ int obj_from_room(ObjectPtr object)
   return 1;
 }
 
+// put objects in an object (quaint)
+bool obj_to_obj(ObjectPtrs objects, ObjectPtr obj_to)
+{
+  for (const auto &object : objects)
+    if (!obj_to_obj(object, obj_to))
+      return false;
+
+  return true;
+}
+
 // put an object in an object (quaint)
-int obj_to_obj(ObjectPtr obj, ObjectPtr obj_to)
+bool obj_to_obj(ObjectPtr obj, ObjectPtr obj_to)
 {
   ObjectPtr tobj;
 
@@ -4713,13 +4733,25 @@ ObjectPtr get_obj_vis(CharacterPtr ch, const char *name, bool loc)
   return (0);
 }
 
-ObjectPtr create_money(int amount)
+ObjectPtrs create_money(quint64 amount)
 {
-  if (amount <= 0)
+  if (!amount)
+    return {};
+
+  qsizetype piles = amount / std::numeric_limits<object_value_t>::max();
+  gold_t remainder = amount % std::numeric_limits<object_value_t>::max();
+  ObjectPtrs objects;
+
+  if (piles && remainder)
   {
-    logentry(QStringLiteral("ERROR: Try to create negative money."), ANGEL, DC::LogChannel::LOG_BUG);
-    return (0);
+    for (auto i = 0; i < piles; ++i)
+      objects.append(create_money(std::numeric_limits<object_value_t>::max()));
+
+    objects.append(create_money(remainder));
+    return objects;
   }
+  else if (piles == 1 && !remainder)
+    remainder = std::numeric_limits<object_value_t>::max();
 
   auto obj = new Object;
   clear_object(obj);
@@ -4748,14 +4780,14 @@ ObjectPtr create_money(int amount)
 
   obj->obj_flags.type_flag = ITEM_MONEY;
   obj->obj_flags.wear_flags = {TAKE};
-  obj->obj_flags.value[0] = amount;
-  obj->obj_flags.cost = amount;
+  obj->obj_flags.value[0] = remainder;
+  obj->obj_flags.cost = remainder;
   obj->vnum_ = 0;
 
   obj->next = DC::getInstance()->object_list;
   DC::getInstance()->object_list = obj;
 
-  return (obj);
+  return {obj};
 }
 
 /* Generic Find, designed to find any object/character                    */

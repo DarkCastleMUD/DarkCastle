@@ -242,7 +242,6 @@ void DC::load_corpses(void)
   ObjectPtr temp = nullptr, obj = nullptr, next_obj = nullptr;
   char buf1[256] = {0}, buf2[256] = {0}, buf3[256] = {0};
   bool end = false;
-  ObjectPtr money;
   int debug = false;
 
   if (!(fp = dc_fopen(CORPSE_FILE, "r")))
@@ -450,7 +449,7 @@ void DC::load_corpses(void)
         {
           if (debug == 1)
             sprintf(buf3, "GOLD FOUND: %d total", t[1]);
-          money = create_money(t[1]);
+          auto money = create_money(t[1]);
           obj_to_room(money, real_room(frozen_start_room));
           continue;
         }

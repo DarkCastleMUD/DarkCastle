@@ -12,6 +12,7 @@
 #include <qminmax.h>
 #include <qstring.h>
 #include <qswap.h>
+#include <qtypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1071,7 +1072,6 @@ int contains_no_trade_item(ObjectPtr obj)
 int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
-  int amount;
   char buffer[MAX_STRING_LENGTH];
   ObjectPtr tmp_object;
   ObjectPtr next_obj;
@@ -1096,7 +1096,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    amount = atoi(arg);
+    auto amount = QString(arg).toULong();
     argument = one_argument(argument, arg);
     if (str_cmp("coins", arg) && str_cmp("coin", arg) && str_cmp("gold", arg))
     {
@@ -1118,7 +1118,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eSUCCESS;
 
     act("$n drops some gold.", ch, 0, 0, TO_ROOM, 0);
-    tmp_object = create_money(amount);
+    auto tmp_object = create_money(amount);
     obj_to_room(tmp_object, ch->in_room);
     ch->removeGold(amount);
     if (ch->isImmortalPlayer())

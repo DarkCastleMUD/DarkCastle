@@ -1611,7 +1611,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
   char arg[MAX_INPUT_LENGTH];
   int amount;
   CharacterPtr vict;
-  ObjectPtr obj, tmp_object, container;
+  ObjectPtr obj, container;
 
   extern int weight_in(ObjectPtr);
 
@@ -1698,7 +1698,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
       if (ch->isNonPlayer() || (ch->getLevel() < DEITY))
         ch->removeGold(amount);
 
-      tmp_object = create_money(amount);
+      auto tmp_object = create_money(amount);
       obj_to_room(tmp_object, ch->in_room);
       ch->save();
     } // failure
