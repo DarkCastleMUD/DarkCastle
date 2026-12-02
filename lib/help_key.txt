@@ -1397,7 +1397,7 @@ A name swap between two more more characters still costs
 The immortal changing your name may also allow a gender change,
 but do not assume you will get it automatically.
 
-Contact an implementer for a rename.
+Contact an implementor for a rename.
 
 See Also: RULES
 
@@ -1446,7 +1446,7 @@ Below is some suggestions we have made up for protecting your password:
         they can use to do so.  More than likely anyone asking for the
         password is impersonating a god (see help impersonate).  Ignore
         any threats of zappage or bodily harm from such a person. Log
-        the interaction and mail it to your favorite implementer.
+        the interaction and mail it to your favorite implementor.
      9. Any instance in which you allow your password to be captured by
         a computer program, such as a mud client, you are in danger of
         it being stolen by whatever means.  We are not responsible for
@@ -1612,7 +1612,7 @@ EMAIL MAIL
 
 Immortal    Email                             Title
 
-Julian      julian@dcastle.org               Lead Implementer, Coder
+Julian      julian@dcastle.org               Lead Implementor, Coder
 
 More immortals and their contact information is listed once you enter
 the game.
@@ -2885,7 +2885,7 @@ you want to ask a god to restring your items, you're welcome to, but
 be aware that they are under absolutely no obligation to do so.  Some
 gods have different policies.  Some gods charge a fee per restring.
 Other might reserve the right to decide what the items are
-renamed to.  Be aware that implementers often have things on the mud
+renamed to.  Be aware that implementors often have things on the mud
 they'd rather be doing than restrings.  Only patrons and up have the
 ability to do restrings.  Do NOT pester gods for restrings.  This will
 only result in an incredibly cranky god and no restring.  Do not pray
@@ -3480,7 +3480,7 @@ See Also: SKILLS, ORDER
 #
 WIZLIST 
 
-This command provides a list of the implementers and higher immortals.
+This command provides a list of the implementors and higher immortals.
 They are the people responsible for running the mud. If you have a
 problem, try to eliminate all possible explanations to it before you
 approach an immortal. While they are here to help you enjoy the mud,
@@ -3488,7 +3488,7 @@ make sure you don't hassle them with trivial requests.
 
 Syntax:   wizlist
 
-See Also: IMPLEMENTER, IMMORTAL.
+See Also: Implementor, IMMORTAL.
 
 #
 CHANNEL CHANNELS 
@@ -3604,7 +3604,7 @@ choosing when to pray.
 
 It's better to see if any gods are visible and tell then
 what you need assistance with first, before praying. In addition
-most of the implementer level gods request that you seek assistance
+most of the implementor level gods request that you seek assistance
 with a lower level god prior to asking them.
 
 Syntax:   pray <message>
@@ -4906,7 +4906,7 @@ See Also: IWANTAPLAYERSHOP
 IWANTAPLAYERSHOP 
 
 Shops can be opened by players by purchasing a stall location from an
-implementer for a fee in platinum coins.  A rent of platinum is charged
+implementor for a fee in platinum coins.  A rent of platinum is charged
 on the first of each month(RL) for the space.  The cost of the rent is
 taken directly from the 'till' of the shop so make sure you have at
 least 2 million gold in there at all times to cover your rent.  Shops
@@ -5110,7 +5110,7 @@ Syntax:   time
 #
 BUG TYPO IDEA 
 
-For making useful suggestions to the implementers.
+For making useful suggestions to the implementors.
 
 Examples:
     bug the entire game crashes when I type 'put bag in bag'
@@ -5305,7 +5305,7 @@ supply vague information, your plea is likely to be disregarded.
 POLICY: You will receive what you can wear at your level and 3 items
         in your inventory.  Items that you cannot otherwise get your-
         self will not be reimbed until you talk to a Greater God, Overseer
-        or Implementer.  Items which no longer load in the game will *not*
+        or Implementor.  Items which no longer load in the game will *not*
         be reimbursed (i.e. pre-revised equipment) for the simple reason
         that they no longer exist in that format.
 
@@ -5403,11 +5403,11 @@ Syntax:   cast 'dispel good' <target>
 See Also: SPELLS, DISPEL EVIL
 
 #
-IMPLEMENTER IMPLEMENTOR IMMORTAL IMMORT 
+Implementor IMPLEMENTOR IMMORTAL IMMORT 
 
-The Implementers are listed on the top of the wizlist (type wizlist).
+The Implementors are listed on the top of the wizlist (type wizlist).
 This mud is based on MERC Diku code, modified extensively by the
-implementers.
+implementors.
 
 If you have a problem with the game, see if an immortal is available
 and ask them for help.  In general, start with the lowest level visible
@@ -6198,7 +6198,7 @@ Chain is a mobile (computer generated character) who's primary purpose
 
 is to spout off amusing, anecdotal, or down right idiotic comments over
 the gossip channel.  It is also the name of one of the very first
-Implementers on Dark Castle.  Many of his comments are associated with
+Implementors on Dark Castle.  Many of his comments are associated with
 the rich and intricate history of Dark Castle...like Apocalypse puking
 his guts out for example!
 
@@ -8955,7 +8955,7 @@ to a new player. Here is a brief list which you might want to familarize
 yourself with.
 
 imm     - Immortal
-imp     - Implementer, the highest level immortal
+imp     - Implementor, the highest level immortal
 imp'ed  - Not to be confused with the past tense of an implementor,
           which makes no sense.
           It actually refers to some procedure or bit of code, or a new
@@ -9259,7 +9259,7 @@ DROP  ORDER  LIST  BUY  SELL  RENT  WEATHER  READ  REMOVE  "NEWBIE SHOP"
 PLAYERSHOPS  IWANTAPLAYERSHOP  MAP  PRACTISE  EXITS  LEAVE  ENTER
 TIME  BUG  IDEAHELP  GET  PUT  BOARD  NEWS  SLEEPING  POUR  GRAB  FOLLOW
 FLEE  REIMB  SPAM  THIRST  REGEN  "CONTROL WEATHER"  INFRAVISION
-HASTE  "DISPEL GOOD"  IMPLEMENTER  GUILD  INFO  WHERE  GAIN  LEVELS
+HASTE  "DISPEL GOOD"  Implementor  GUILD  INFO  WHERE  GAIN  LEVELS
 BRIEF  !    CONSIDER  EXPERIENCE  GROUP  SOLO  QUAFF  RECITE  USE  ARMOR
 TELEPORT  BLESS  BLINDNESS  "FULL HEAL"  "POWER HARM"  "CREATE FOOD"
 "METEOR SWARM"  "WIZARD'S EYE"  "SOLAR GATE"  "HEROES FEAST"

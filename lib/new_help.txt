@@ -355,8 +355,7 @@ policy. Please enjoy the game and follow what small rules there are.
 
 Direct questions about this policy to Urizen or Apocalypse.
 To register your router please email:
-  $BElder$R: dcelder@gmail.com
-  $BApocalypse$R: dc_apoc@hotmail.com
+   $BJulian$R: julian@dcastle.org
 #
 ~
 IMMUNE
@@ -1252,11 +1251,13 @@ E:
 The following kinds of botting actions are NOT allowed on Dark Castle:
 - No triggers while AFK.
 - No actions that benefit yourself or others to gain XP or gold while AFK.
-- No triggers that target a mob by name.
+- No auto-walking through an area while also auto-killing NPCs.
 
-The following kinds of botting actions are allowed on Dark Castle:
+The following kinds of botting actions are allowed on Dark Castle while at
+keyboard:
 - Triggers that target objects.
 - Triggers that target players.
+- Triggers that target NPCs while not auto-walking through an area.
 #
 ~
 CHARACTER SELLING
@@ -1294,7 +1295,7 @@ NONE
 NONE
 NONE
 NONE
-HELP
+BARD, ITEM SETS
 L: 1
 E:
 If you have vt100 color, then type toggle vt100 for the color to show up
@@ -1826,8 +1827,9 @@ your settings.
  
 You can toggle the following options: brief, compact, beep, anonymous,
 ansi, vt100, wimpy, pager-off, bard-songs, auto-eat, summonable, lfg,
-notell, notax, guide, news-up, damage and ascii.  In addition you can
-toggle the different communication channels by typing 'channel'.
+notell, notax, guide, news-up, damage, ascii, nodupekeys.
+In addition you can toggle the different communication channels by typing
+'channel'.
  
 When you type toggle you see the current settings, in order
 to change a setting, for example anonymous, you would type
@@ -1863,7 +1865,7 @@ The immortal changing your name will not provide either a
 gender or sex change as these can ONLY be purchased at the
 temple in Sorpigal.
  
-Politely contact an Implementer for a name change and have
+Politely contact an Implementor for a name change and have
 your 500 plats ready.
  
 Immortal note: The admin helpfile for this command is listed as "IMM RENAME".
@@ -1919,7 +1921,7 @@ Below is some suggestions we have made up for protecting your password:
         they can use to do so.  More than likely anyone asking for the
         password is impersonating a god (see help impersonate).  Ignore
         any threats of zappage or bodily harm from such a person. Log
-        the interaction and mail it to your favorite implementer.
+        the interaction and mail it to your favorite implementor.
      9. Any instance in which you allow your password to be captured by
         a computer program, such as a mud client, you are in danger of
         it being stolen by whatever means.  We are not responsible for
@@ -2152,21 +2154,18 @@ E:
 $B$0The Dark Castle Development Team...$R
  
   $B$4Management Team:$R
-$B$7Julian$R      julian@dcastle.org           $B$7Lead Implementer/$R
+$B$7Julian$R      julian@dcastle.org           $B$7Lead Implementor/$RSite Host
+ 
+$B$2Game Development:$R
 
- 
-  $B$2Game Development:$R
- 
-  $B$5World Development:$R
- 
+$B$5World Development:$R
+
   $B$3Player Relations:$R
-$B$7Petra$R       Troub11@yahoo.com            $B$7Quest Coordinator/$RPlayer Support
+$B$7Petra$R       petra@dcastle.org            $B$7Quest Coordinator/$RPlayer Support
  
   $5Other Immortals:$R
 $B$7Urizen$R      -unlisted-                   $B$7Legendary Immortal$R
-$B$7Wynn$R        -unlisted-                   $B$7Legendary Immortal$R
-$B$7Pirahna$R     dcpirahna@hotmail.com        $B$7Legendary Immortal$R
-$B$7Scyld$R       scyld@dcastle.com            $B$7Web Implementer/$RCode Support
+$B$7Pirahna$R     pirahna@dcastle.org        $B$7Legendary Immortal$R
 #
 ~
 CLAN HALL
@@ -3556,7 +3555,7 @@ MULTIPLAY
 ROUTER, NEWS, RULES, EMAIL, IMM TRANS
 L: 1
 E:
-You cannot multiplay at all. If you want to do that play on the other Dark Castle at port 6666.
+You are only allowed to login to multiple characters at the same time in order to transfer gold or items between them.
 #
 ~
 ROLL
@@ -3884,31 +3883,7 @@ NONE
 WEB, EMAIL
 L: 1
 E:
-$BDonations are available now for your Dark Castle character!$R
-For details please see: $B$3http://www.dcastle.org/donate.php$R
- 
-$B$0-------------------------------------------------------------[$R 
-$B$4DONATION BONUS STRUCTURE:$R
-$BAll donations receive a platinum/1000% bonus!$R
-(Bonus is calculated for each donation with NO restrictions!)
-$B$0-------------------------------------------------------------[$R
- 
-$BDetails:$R
- 
- $B#$R All donations receive a platinum/1000% bonus and are tracked
-   by the email address from which you donated.$B$5$R
- 
- $B#$R For example: a donation for 10,000 platinum would receive
-   11,000 platinum or a donation for 30,000 would receive 39,000!  
- 
- $B#$R This means that if your donation totalled 100,000 platinum
-   you would receive $Ba platinum bonus of 100% for 200,000 plats!$R
- 
- $B#$R The minimum bonus is 10%.  Thus, no matter how much you donate for,
-   you are guaranteed at least a 10% platinum bonus!
- 
-This structure is be the standard for our donation system.
-Contact Apocalypse ($B$6apocalypse@dcastle.org$R) with questions.
+
 #
 ~
 RACE
@@ -3996,7 +3971,6 @@ $BRace Creation Modifiers:$R -1 Str, +1 Dex, -1 Con, +1 Int
  
 $BInnate Ability:$R  Focus
  
-$BNote:$R Elves are one of only 3 races that can be Paladins or Anti-Paladins.
 #
 ~
 DWARF
@@ -4020,8 +3994,8 @@ addition, they have a heightened resistance to acid and poison,
 but are weaker against fire and cold.
  
    $BMinimum Requirements:$R 10 Con, 10 Wis
-     $BMaximum Attributes:$R 27 Str, 22 Dex, 28 Con, 26 Wis, 22 Int
-$BRace Creation Modifiers:$R +2 Str, -2 Dex, +1 Con, +1 Wis, -2 Int
+     $BMaximum Attributes:$R 27 Str, 22 Dex, 28 Con, 22 Int, 26 Wis
+$BRace Creation Modifiers:$R +2 Str, -2 Dex, +1 Con, -2 Int, +1 Wis
                          +1 Melee Mitigation
  $B          Height Range:$R 48 to 65
  $B          Weight Range:$R 85 to 124
@@ -4122,7 +4096,7 @@ resistance to fire and cold, but are weaker against energy and
 magic.
  
 $BMinimum Requirements:$R 12 Str
-$BMaximum Attributes:$R 30 Str, 23 Dex, 27 Con, 22 Int, 23 Wis
+$BMaximum Attributes:$R      30 Str, 23 Dex, 27 Con, 22 Int, 23 Wis
 $BRace Creation Modifiers:$R +3 Str, -2 Dex, +1 Con, -2 Int
                          +2 Melee Mitigation
            $BHeight Range:$R 103 to 120
@@ -4697,7 +4671,7 @@ NONE
 IMMORTAL, EMAIL
 L: 1
 E:
-This command provides a list of the implementers and higher immortals.
+This command provides a list of the implementors and higher immortals.
 They are the people responsible for running the mud. If you have a
 problem, try to eliminate all possible explanations to it before you
 approach an immortal. While they are here to help you enjoy the mud,
@@ -4874,7 +4848,7 @@ choosing when to pray.
 
 It's better to see if any gods are visible and tell then
 what you need assistance with first, before praying. In addition
-most of the implementer level gods request that you seek assistance
+most of the implementor level gods request that you seek assistance
 with a lower level god prior to asking them.
 
 Keep in mind that spamming the pray channel is a good way to get zapped.
@@ -5294,6 +5268,9 @@ that you are in.  To change your title, type title followed by the text
 that you want to appear as your title.
 
 Syntax:   title <message>
+          notitle
+
+Use the "notitle" command to specify that you don't want a title.
 #
 ~
 GIVE
@@ -5453,8 +5430,11 @@ $B%x$R - Experience                 $B%g$R - Current gold
 $B%X$R - Experience to next level   $B%G$R - Current gold/20000
 $B%a$R - Alignment                  $B%s$R - Sector type of room you are in
 $B%A$R - Alignment with color       $B%d$R - Indicate time of day
-                                $B%D$R - Indicate weather conditions
- 
+$B%$$$R - Current platinum           $B%D$R - Indicate weather conditions
+$B%Z$R - Zone number                $B%R$R - Room number
+$B%S$R - Last mob edited            $B%O$R - Last object edited
+$B%z$R - Wizinvis # (immortal only)
+
 These codes also work, but they will only be displayed during combat:
  
 $B%c$R - Your condition             $B%C$R - Your condition with color
@@ -5463,6 +5443,10 @@ $B%t$R - Tank's condition           $B%T$R - Tank's condition with color
 $B%y$R - Follower's condition       $B%Y$R - Follower's condition with color
 $B%p$R - Name of current tank       $B%P$R - Name of tank in "condition" colors
 $B%q$R - Name of current opponent   $B%Q$R - Name of opponent with color
+$B%b$R - Group member 1 name        $B%B$R - Group member 1 HP
+$B%e$R - Group member 2 name        $B%E$R - Group member 2 HP
+$B%j$R - Group member 3 name        $B%J$R - Group member 3 HP
+$B%u$R - Group member 4 name        $B%U$R - Group member 4 HP
  
 These codes allow you to set the colors used in your prompt:
  
@@ -5491,6 +5475,7 @@ $BFor Bards and Monks (Ki using classes)-$R
 prompt %i/%Hhp %l/%Kki %w/%Vmv %A %X>%r %t %F>
  
 (This gives you the same info as above but with ki)
+
 #
 ~
 SCORE
@@ -5564,17 +5549,26 @@ take less.
 #
 ~
 REPORT
-NONE
+REPORT XP
 NONE
 NONE
 NONE
 SCORE, ANONYMOUS
 L: 1
 E:
-Gives a one-line description of your character's stats to
-everyone in the room.
+Gives a one-line description of your character's stats to everyone in the room.
+With the optional 'xp' argument it reports how much XP you have, how much XP
+you need to gain a level and how many levels you could gain right now.
 
-Syntax:   report
+Syntax:   report [xp]
+
+Usage examples:
+> report
+You report: 49/49 hps, 102/102 mana, 77/85 movement, and 1/1 ki.
+
+> report xp
+You report: XP: 1, XP till level: 2499, Levels to gain: 0
+
 #
 ~
 AUCTION
@@ -6958,7 +6952,7 @@ IDEAS
 IDEAHELP
 L: 1
 E:
-For making useful suggestions to the implementers.
+For making useful suggestions to the implementors.
 
 Examples:
     bug the entire game crashes when I type 'put bag in bag'
@@ -7210,7 +7204,7 @@ supply vague information, your plea is likely to be disregarded.
 POLICY: You will receive what you can wear at your level and 3 items
         in your inventory.  Items that you cannot otherwise get your-
         self will not be reimbed until you talk to a Greater God, Overseer
-        or Implementer.  Items which no longer load in the game will *not*
+        or Implementor.  Items which no longer load in the game will *not*
         be reimbursed (i.e. pre-revised equipment) for the simple reason
         that they no longer exist in that format.
 
@@ -7345,15 +7339,15 @@ the damage they receive.
 Syntax:   cast 'dispel good' <target>
 #
 ~
-IMPLEMENTER
-IMPLEMENTER
+IMPLEMENTOR
+Implementor
 IMMORTAL
 IMMORT
 IMMORTALS
 WIZLIST, PRAY, EMAIL, IMPERSONATE, PASSWORD, CONTRIBUTE
 L: 1
 E:
-The Implementers are listed on the top of the wizlist (type wizlist).
+The Implementors are listed on the top of the wizlist (type wizlist).
 This mud is based on MERC Diku code, modified extensively by the
 implementors.
 
@@ -7578,7 +7572,7 @@ killing monsters.  Experience points will only be shared among group
 members that are in the same location, at the time of the killing blow.
 Sharing is regardless of whether the group members have been participating
 in the fight.  Also, you will not receive XP while grouped with a person
-21 or more levels above you. In addition, XP is divided according to
+51 or more levels above you. In addition, XP is divided according to
 level, ie, a higher level gets a larger percentage of the experience than
 a lower level in the same group.
  
@@ -8199,7 +8193,7 @@ NONE
 NONE
 NONE
 SPELLS
-L: 1
+L: 75
 E:
 This spell is currently being redesigned and will be explained in detail
 when it is completed.
@@ -8468,7 +8462,7 @@ E:
 Chain is a mobile (computer generated character) who's primary purpose
 is to spout off amusing, anecdotal, or down right idiotic comments over
 the gossip channel.  It is also the name of one of the very first
-Implementers on Dark Castle.  Many of his comments are associated with
+Implementors on Dark Castle.  Many of his comments are associated with
 the rich and intricate history of Dark Castle...like Apocalypse puking
 his guts out for example!
 
@@ -9036,11 +9030,19 @@ NONE
 NOTE OF KNOWLEDGE, ITEM FLAGS, EQUIPMENT FLAGS
 L: 1
 E:
+Identify is a command and a spell. 
+
+The command is available to anyone and can identify an object in your
+inventory or in a room.
+
+Syntax:   identify <item>
+
 This spell will reveal to the caster many unapparent properties of the
 item or person on which it has been cast. Some items have been imbued
 with magical properties which prevent their being identified.
 
 Syntax:   cast 'identify' <item or person>
+
 #
 ~
 NOBITS
@@ -9969,10 +9971,6 @@ Your "+ to hit" as well as many spells, skills, and other abilities can
 significantly affect your armour class or chances of hitting a player
 or mob based on their armour class.
  
-$BNote:$R the actual calculation "formula" for your chances "to hit" a
-target is currently under some revision, no changes have been put in
-as of yet other than the class bases listed above, keep an eye on the
-news for updates on this issue.
 #
 ~
 MANA
@@ -10350,101 +10348,98 @@ $B$5*$R denotes a helpfile is available for this area.
                                                        
   $B$7Newbie Areas               $B$7Novice Areas
   $B$0------------               ------------$R
-  Mud School $B$5*$R              Seaport of Sanderling $B$5*$R
-  Gangland $B$5*$R                 Dreamland $B$5*$R
-  Graveyard $B$5*$R                Gnome Village $B$5*$R
-  Aerial Castle $B$5*$R            Hobgoblin Mines $B$5*$R
-  Newtonia $B$5*$R                 High Seas $B$5*$R
-  Chess Match $B$5*$R              Sorpigal Sewers
-  Mushroom Caverns $B$5*$R         Midsummer Night's Wood $B$5*$R
+  Mud School $B$5*$R               Seaport of Sanderling $B$5*$R
+  Gangland $B$5*$R                 The Nysdawn Forest $B$5*$R
+  Kilderry $B$5*$R                 Gnome Village $B$5*$R
+  Chess Match $B$5*$R              Hobgoblin Mines $B$5*$R
   Mighty Tree $B$5*$R              Mayfair and Underneath Gnomes $B$5*$R
-  Kilderry $B$5*$R                 Apiary $B$5*$R
-                             Astoria $B$5*$R
+  Newtonia $B$5*$R                 Apiary $B$5*$R
+  Graveyard $B$5*$R                Dreamland $B$5*$R
+  Mushroom Caverns $B$5*$R         Sorpigal Sewers
+  Aerial Castle $B$5*$R            Zykeia $B$5*$R
+                             Midsummer Night's Wood $B$5*$R
                              The Universe
-                             Zykeia $B$5*$R
-                             The Nysdawn Forest $B$5*$R
+                             Astoria $B$5*$R
+                             High Seas $B$5*$R
                                                         
   $B$7Intermediate               $B$7Advanced
   $B$0------------               --------$R
-  Arachnos                   Castle of Dark $B$5*$R
-  Lizard Caverns             Castle of Light $B$5*$R
-  Silverdale                 Everwinter
-  Twilight Woods of Aborlon  Hill Giants
-  Mound of the Minotaurs $B$5*$R   Mantari Tower
-  Centaur Woods              The Blight
-  Rivendell                  Anfract Shipyards
-  Sorpigal City Walls        Druid's Keep
-  Elemental Canyon           Etemophobia (Giant Forest)
-  Mines of Moria             $B$3P$B$7a$B$6r$B$2a$B$5d$B$3i$B$4s$B$7e$R Toy Store
-  Newt Nativity              Pridith $B$5*$R
-  Tower of High Sorcery      Mount Parnassus and Maenads
-  Chapel Catacombs           Orcish Hordes
-  Desolate Swamp             Ruins of Damar
-  Trail to Mintia            Tarin
-  Krys'kath Kingdom          Sienna Carnival $B$5*$R
-  Loch Fin                   Cloud Giants
-  St. Colins' Monastary      Crystal Keep
-  Behind the Mirror          Naiad's Pool
-  Kryzhtyn's Rock            $B$3P$B$7a$B$6r$B$2a$B$5d$B$3i$B$4s$B$7e$R Mall
-  New York City              Charwarma Forest
-  Rainbow's Edge             Northern Frozen Sea
-                             Clock Tower of Bale'Nor
-                             Troglodyte Caves;
+  Sorpigal City Walls        Anfract Shipyards
+  Newt Nativity              Castle of Light $B$5*$R
+  the Halflings' Shire       Everwinter
+  Tower of High Sorcery      Hill Giants
+  Centaur Woods              Mantari Tower
+  Lizard Caverns             Pridith $B$5*$R
+  Silverdale                 Sienna Carnival $B$5*$R
+  Twilight Woods of Aborlon  The Blight
+  Mines of Moria             Castle of Dark $B$5*$R
+  Mound of the Minotaurs $B$5*$R   Etemophobia (Giant Forest)
+  Rivendell                  Clock Tower of Bale'Nor
+  Behind the Mirror          Orcish Hordes
+  Chapel Catacombs           Cloud Giants
+  Trail to Mintia            Druid's Keep
+  Arachnos                   Naiad's Pool
+  Desolate Swamp             $B$3P$B$7a$B$6r$B$2a$B$5d$B$3i$B$4s$B$7e$R Mall
+  New York City              $B$3P$B$7a$B$6r$B$2a$B$5d$B$3i$B$4s$B$7e$R Toy Store
+  Rainbow's Edge             Charwarma Forest
+  Krys'kath Kingdom          Northern Frozen Sea
+  Loch Fin                   Mount Parnassus and Maenads
+  Kryzhtyn's Rock            Ruins of Damar
+  Crystal Keep               Troglodyte Caves
                                                                                    
   $B$7Expert                     $B$7Veteran
   $B$0------                     -------$R
-  Iceberg Palace             Lizard Rock
-  Afterlife                  Qritcil Clutch
-  Vhryllian Cleft            Harpies in the Clouds
-  Wastelands/Underworld      Circle of Five
-  Island Spire of Pseudaluce Pikipsi Dungeons
-  Olympus                    Klingon Homeworld
-  Sorpigal Museum            Myrnhael Keep
-  Tundralands                Birdman's Castle
-  Main/Auxiliary Matrix      City of Zamar
-  Nightmare Mansion          Ironforge
-  Valhalla                   Kingdom of Naryia
-  Waterford & Oakdale        Meresis Mermen
-  Negative Astral Plane      Shyntoa's Diary of the Daine
-  Stargazer's Tower          Starship Enterprise
-  The Dark Castle            Sorpigal Assayer's Office
-  Zombie Cathedral           Battle of Troy
-  Nethrol                    The Island-City of Woodbey
-  Evermist                   The Cheerful Git & Black Lily
-  Positive Astral Plane      Woodbey's Forgotten Woods & Chicken Realm
-  Shaolin Monastery          The Underdark
-  Fairview High School       The Drearwood
-                             Lower Thalos
-                             The Scab of Kyu Shi'i Kaze
-                             Bones of Gotaimbra
-                             The Jade Sea & The Windchaser
+  Sorpigal Museum            The Island-City of Woodbey
+  Iceberg Palace             Castle of Thelia
+  Main/Auxiliary Matrix      Antmen Village
+  Olympus                    Bones of Gotaimbra
+  Wastelands/Underworld      Ironforge
+  Island Spire of Pseudaluce Meresis Mermen
+  Shaolin Monastery          Myrnhael Keep
+  Tundralands                The Battlefield of Jundlehem
+  Waterford & Oakdale        Vhryllian Cleft
+  Zombie Cathedral           Chaos Realm
+  Afterlife                  Lizard Rock
+  Fairview High School       The Scab of Kyu Shi'i Kaze
+  Nightmare Mansion          Klingon Homeworld
+  The Dark Castle            Pikipsi Dungeons
+  Evermist                   Templar Catacombs
+  Positive Astral Plane      The Dark Castle Prison Pit
+  Stargazer's Tower          The Drearwood
+  Valhalla                   The Jade Sea & The Windchaser
+  Negative Astral Plane      Sorpigal Assayer's Office
+  Nethrol                    Tarin
+  Battle of Troy             Circle of Five
+  Birdman's Castle           Kingdom of Naryia
+  Lower Thalos               Pikipsi
+  St. Colins' Monastary      Starship Enterprise
                              The Jade Forest
-                             The Dark Castle Prison Pit
-                             Pikipsi
-                             Castle of Thelia
+                             The Underdark
+                             Harpies in the Clouds
+                             Woodbey's Forgotten Woods & Chicken Realm
+                             The Cheerful Git & Black Lily
+                             City of Zamar
+                             Shyntoa's Diary of the Daine
                                                         
   $B$7Suicidal                   $B$7Areas for Everyone
   $B$0--------                   ------------------$R
-  $B$4Antmen Village$R             Dwarf Forest
-  Death Kingdom              Sorpigal City
-  Enfania                    Sorpigal River
-  Hu'uti Headhunters         South Sorpigal City
-  Chaos Realm                Deeper in the Haon-Dor Forest
-  Assassin's Guild           In the Air
-  Demon Dryads               Sea of Dreams
-  Githyanki                  Naryian Sea and Crystal Shores
-  Lower Enfans               Guildhalls of Sorpigal
-  Battlefield of Jundlehem   Township of New Thalos
-  Crystal Dungeon            $B$7Platinum Towers Hotel and Casino$R
-  Tower of Phyraz            The Outpost of Far Reach
-  Empire of Khromilldor      Guildhalls of Far Reach
-  Damnation
-  Templar Catacombs
-  $5The Pagoda of the Stonefist$R
+  Death Kingdom              In the Air
+  Githyanki                  Sorpigal City Walls
+  Damnation                  South Sorpigal City
+  Assassin's Guild           Anfract River
+  Enfania                    Deeper in the Haon-Dor Forest
+  Lower Enfans               Sea of Dreams
+  Qritcil Clutch             Naryian Sea and Crystal Shores
+  Tower of Phyraz            Township of New Thalos
+  Hu'uti Headhunters         Platinum Towers Hotel and Casino
+  The House of Horrors       Dwarf Forest
+  The Port of Highgarden     Guildhalls of Sorpigal
+  Crystal Dungeon            Guildhalls of Far Reach
+  Empire of Khromilldor      The Outpost of Far Reach
+  Shadowfast
   Draconia
-  The Port of Highgarden
+  The Szrildor Burial Grounds
   Na'llaedra
-  $5Maestro's Palace Theatre$R
                                                       
 Legend:
   $B$5*$R = Helpfile available for this area.
@@ -10454,7 +10449,6 @@ Legend:
                                                       
 $B$7Note:$R Simply entering the word "AREAS" and hitting enter
 will also provide you with the output of this file.
-
 #
 ~
 CREDIT
@@ -10986,6 +10980,9 @@ SPECIALIZE
 CLASSES, SKILLS, SPELLS, GAIN, LEVEL, PRACTICE, META
 L: 1
 E:
+$B$4Although this information is what was planned, no work has been done on it in some time
+and at present, there is no definitive path to completion.$R
+
 $B$3ABOUT PROFESSIONS$R
 Once your character has achieved level 50 and is ready to "gain" to
 level 51, you will be asked to select one of the professions
@@ -11201,6 +11198,7 @@ Ki Speed      - Level 27  |  Trip            - Level 5
 Whipping      - Level 30  |  Martial Defense - Level 10
 Hand to Hand  - Level 30  |  Rescue          - Level 12
 Ki Agility    - Level 31  |  Dual Wield      - Level 20
+Counter Strike- Level 55  |
  
 $B- Crane Style (CON, WIS)$R  |  $B- Dragon Style (INT, CON)$R
 Ki Purify     - Level 8   |  Stun            - Level 33
@@ -11209,6 +11207,7 @@ Ki Sense      - Level 21  |  Quiver          - Level 40
 Ki Stance     - Level 24  |  Ki Blast        - Level 45
 Blindfighting - Level 38  |  Ki Disrupt      - Level 47
 Meditation    - Quest 50  |
+Ki Transfer   - Level 51  |
  
 See $Bhelp NEWBIE MONK$R for more detailed information about
 playing this class.
@@ -11249,6 +11248,7 @@ Cure Critical        - Level 20  |  Group Fly      - Level 27
 Remove Paralysis     - Level 22  |  Heroes Feast   - Level 31
 Heal                 - Level 28  |  Portal         - Level 38
 Full Heal            - Level 40  |  Group Recall   - Level 47
+$0.                             $R   |  Commune        - Level 51
  
 $B- Augury (INT, DEX)$R              |  $B- Castigation (INT, STR)$R
 Continual Light      - Level 4   |  Cause Light    - Level 2
@@ -11259,7 +11259,7 @@ Detect Invisibility  - Level 12  |  Harm           - Level 29
 Sense Life           - Level 17  |  Bludgeoning    - Level 30
 Locate Object        - Level 23  |  Crushing       - Level 30
 True Sight           - Level 39  |  Power Harm     - Level 41
-                                 |  Flamestrike    - Level 46
+Scribe Scroll        - Level 55  |  Flamestrike    - Level 46
  
 $B- Intercession (WIS, CON)$R        |  $B- Theurgy (CON, STR)$R
 Armor                - Level 3   |  Dispel Minor   - Level 14
@@ -11284,57 +11284,54 @@ WIZARD
 CLASSES, RACES, CAST, NEWBIE MAGE, SPELLBINDER, WARMAGE
 L: 1
 E:
-Mages on Dark Castle are spellcasters and magic users of potentially
-limitless power.  They live, and occasionally die, by their incantations.
-Most of their time is spent in intense study, and therefore, mages tend
-to be fairly weak and frail.
- 
-Due to their lack of allegiance to any of the pantheonn of deities, they
-possess little healing power.  Without magical augmentation, a mage has
-the least number of attacks of any of the other classes.  As compensation
-for these fairly significant restrictions, mages have at their disposal
-an arsenal of spells unmatched by any others.
- 
-Be they a powerful and commanding $BWARMAGE$R or mysterious and lethal
-$BSPELLBINDER$R, mages are among the greatest forces throughout the realms.
- 
-Minimum Attribute Requirements:  $B15 Int$R
- 
-Mages have the following $BABILITY GROUPS$R and $BABILITIES$R:
- 
-$BAbjuration (WIS, CON)$R         |  $BInvocation (DEX, WIS)$R
-Armor             - Level 7   |  Ventriloquate       - Level 2
-Fear              - Level 15  |  Invisibility        - Level 5
-Shield            - Level 21  |  Refresh             - Level 9
-Dispel Minor      - Level 25  |  Chill Touch         - Level 20
-Focused Repelance - Level 30  |  Soul Drain          - Level 22
-Resist Magic      - Level 31  |  Mass Invisibility   - Level 26
-Dispel Magic      - Level 35  |  Teleport            - Level 38
-Resist Fire       - Level 36  |  Word of Recall      - Level 42
-Stoneskin         - Level 39  |  
- 
-$BConjuration (STR, CON)$R        |  $BDivination (INT, WIS)$R
-Continual Light   - Level 8   |  Detect Magic        - Level 3
-Call Familiar     - Level 18  |  Detect Invisibility - Level 4
-Dismiss Familiar  - Level 18  |  Infravision         - Level 11
-Portal            - Level 28  |  Identify            - Level 16
-Meteor Swarm      - Level 40  |  Locate Object       - Level 17
-Create Golem      - Level 43  |  True Sight          - Level 34
-Release Golem     - Level 43  |  Wizard Eye          - Level 37
-Mend Golem        - Level 44  |  Spellcraft          - Quest 50
- 
-$BEvocation (INT, STR)$R          |  $BEnchantment (INT, DEX)$R
-Magic Missile     - Level 1   |  Clarity             - Level 2
-Burning Hands     - Level 6   |  Fly                 - Level 12
-Lightning Bolt    - Level 10  |  Strength            - Level 13
-Firestorm         - Level 27  |  Piercing            - Level 30
-Fireball          - Level 29  |  Bludgeoning         - Level 30
-Hellstream        - Level 45  |  Haste               - Level 33
-Fireshield        - Level 47  |  Paralyze            - Level 48
-Solar Gate        - Level 49  |  
- 
-See $Bhelp NEWBIE MAGE$R for more detailed information about
-playing this class.
+       Due to their lack of allegiance to any of the pantheon of deities, they
+   possess little healing power.  Without magical augmentation, a mage has
+   the least number of attacks of any of the other classes.  As compensation
+   for these fairly significant restrictions, mages have at their disposal
+  an arsenal of spells unmatched by any others.
+    
+   Be they a powerful and commanding $BWARMAGE$R or mysterious and lethal
+   $BSPELLBINDER$R, mages are among the greatest forces throughout the realms.
+   
+   Minimum Attribute Requirements:  $B15 Int$R
+    
+   Mages have the following $BABILITY GROUPS$R and $BABILITIES$R:
+    
+   $BAbjuration (WIS, CON)$R         |  $BInvocation (DEX, WIS)$R
+   Armor             - Level 7   |  Ventriloquate       - Level 2
+   Fear              - Level 15  |  Invisibility        - Level 5
+   Shield            - Level 21  |  Refresh             - Level 9
+   Dispel Minor      - Level 25  |  Chill Touch         - Level 20
+   Focused Repelance - Level 30  |  Soul Drain          - Level 22
+   Resist Magic      - Level 31  |  Mass Invisibility   - Level 26
+   Dispel Magic      - Level 35  |  Teleport            - Level 38
+   Resist Fire       - Level 36  |  Word of Recall      - Level 42
+   Stoneskin         - Level 39  |  Elemental Filter    - Level 55  
+   Life Leech        - Level 41  |
+    
+   $BConjuration (STR, CON)$R        |  $BDivination (INT, WIS)$R
+   Continual Light   - Level 8   |  Detect Magic        - Level 3
+   Call Familiar     - Level 18  |  Detect Invisibility - Level 4
+   Dismiss Familiar  - Level 18  |  Infravision         - Level 11
+   Portal            - Level 28  |  Identify            - Level 16
+   Meteor Swarm      - Level 40  |  Locate Object       - Level 17
+   Create Golem      - Level 43  |  True Sight          - Level 34
+   Release Golem     - Level 43  |  Wizard Eye          - Level 37
+   Mend Golem        - Level 44  |  Spellcraft          - Quest 50
+                                 |  Imbue Wand          - Level 51
+    
+   $BEvocation (INT, STR)$R          |  $BEnchantment (INT, DEX)$R
+   Magic Missile     - Level 1   |  Clarity             - Level 2
+   Burning Hands     - Level 6   |  Fly                 - Level 12
+   Lightning Bolt    - Level 10  |  Strength            - Level 13
+   Firestorm         - Level 27  |  Piercing            - Level 30
+   Fireball          - Level 29  |  Bludgeoning         - Level 30
+   Hellstream        - Level 45  |  Haste               - Level 33
+   Fireshield        - Level 47  |  Paralyze            - Level 48
+   Solar Gate        - Level 49  |  
+    
+   See $Bhelp NEWBIE MAGE$R for more detailed information about
+   playing this class.
 #
 ~
 THIEF
@@ -11379,7 +11376,8 @@ Dodge         - Level 15  |  Piercing     - Level 30
 Appraise      - Level 21  |  Slashing     - Level 30
 Pick Lock     - Level 22  |  Bludgeoning  - Level 30
 Blindfighting - Level 28  |  Stinging     - Level 30
-Deceit        - Level 31  |
+Deceit        - Level 31  |  Critical Hit - Level 55
+Escape        - Level 51  |
  
 See $Bhelp NEWBIE THIEF$R for more detailed information about
 playing this class.
@@ -11422,7 +11420,7 @@ Hide                - Level 17  |  Fear                 - Level 37
 Trip                - Level 19  |  Dispel Good          - Level 38
 Dodge               - Level 23  |  Unholy Aegis         - Level 44
 Blindfighting       - Level 32  |  Protection From Good - Level 45
-Globe of Darkness   - Level 33  |  
+Globe of Darkness   - Level 33  |  Desecrate            - Level 55 
  
 $B- Necromancy (CON, WIS)$R         |  $B- Combat (STR, DEX)$R
 Harmtouch           - Level 1   |  Kick                 - Level 2
@@ -11442,6 +11440,7 @@ Chill Touch         - Level 20  |
 Acid Shield         - Level 40  |  
 Resist Acid         - Level 46  |  
 Acid Blast          - Level 48  |  
+Villainy            - Level 51  |
  
 See help $BNEWBIE ANTI$R for more detailed information about
 playing this class.
@@ -11484,6 +11483,7 @@ Create Water        - Level 13  |  Remove Poison        - Level 18
 Cure Serious        - Level 15  |  Sanctuary            - Level 40
 Cure Critical       - Level 22  |  Protection From Evil - Level 45
 Heal                - Level 37  |  Holy Aura            - Quest 50
+$0.                           $R    |  Heroism              - Level 51
  
 $B- Consecration (WIS, STR)$R       |  $B- Battle (DEX, INT)$R
 Detect Poison       - Level 11  |  Double               - Level 5
@@ -11494,6 +11494,7 @@ Strength            - Level 28  |  Crushing             - Level 30
 Blessed Halo        - Level 31  |  Triple               - Level 33
 Holy Aegis          - Level 42  |  Two Handers          - Level 35
 Resist Cold         - Level 46  |  Behead               - Level 49
+Consecrate          - Level 55  |
 
 $B- Judgment (STR, CON)$R           |  
 Kick                - Level 2   |  
@@ -11546,6 +11547,7 @@ Frenzy           - Level 18  | Berserk          - Level 40
 Enhanced Regen   - Level 22  | Hitall           - Level 45
 Blindfighting    - Level 28  | Bullrush         - Quest 50
 Magic Resistance - Level 47  |
+Vigor            - Level 55  |
  
 $B- Aggression (STR, INT)        - Arsenal (DEX, WIS)$R
 Bash             - Level 2   | Double           - Level 8
@@ -11556,6 +11558,7 @@ Headbutt         - Level 33  | Bludgeoning      - Level 30
 Knockback        - Level 48  | Crushing         - Level 30
                              | Two Handers      - Level 35
                              | Archery          - Level 38
+$0.                            $R| Batter / Brace   - Level 51
  
 See $Bhelp NEWBIE BARBARIAN$R for more detailed information about
 playing this class.
@@ -11569,57 +11572,57 @@ NONE
 CLASSES, RACES, HAIKU, NEWBIE RANGER, SCOUT, TRACKER
 L: 1
 E:
-Rangers are adventurers who have come to acquire a very strong love
-for,and knowledge of, the natural world.  Often struck with the
-desire to wander the forest and hug the occasional tree, Rangers
-possess a variety of powerful abilities that allow them to deal with
-most any situation that might arise.
- 
-While not quite as in tune with the spirits of nature as the druids,
-rangers can still exercise a very potent control over the beasts and
-plants of the woods. They can tame the wild animals with but a look,
-and, although they may -look- fragile, their skills in battle are
-incredible.
- 
-Rangers are often known to make a clever and dangerous $BSCOUT$R or
-fearsome and silent $BTRACKER$R.
-  
-Minimum Attribute Requirements:  $B14 Dex, 14 Con$R
- 
-Rangers have the following $BABILITY GROUPS$R and $BABILITIES$R:
- 
-$B- Natural Affinity (INT, WIS)  |  - Protective Instincts (WIS, CON)$R
-Forage          - Level 16     |  Hide            - Level 2
-Entangle        - Level 18     |  Redirect        - Level 7
-Herb Lore       - Level 23     |  Sense Life      - Level 9
-Poison          - Level 25     |  Dodge           - Level 10
-Barkskin        - Level 29     |  Blindfighting   - Level 21
-Stun            - Level 40     |  Parry           - Level 22
-Forest Meld     - Level 45     |  Disarm          - Level 42
-Camouflage      - Level 46     |  Staunchblood    - Level 44
- 
-$B- Feral Summoning (CON, STR)   |  - Physical Prowess (STR, DEX)$R
-Bee Sting       - Level 1      |  Kick              - Level 3
-Eyes of the Owl - Level 8      |  Dual Wield        - Level 5
-Tame            - Level 11     |  Double            - Level 12
-Release Animal  - Level 13     |  Slashing          - Level 30
-Feline Agility  - Level 14     |  Whipping          - Level 30
-Bee Swarm       - Level 15     |  Piercing          - Level 30
-Call Follower   - Level 38     |  Rescue            - Level 32
-Creeping Death  - Level 48     |  Trip              - Level 33
- 
-$B- Hunter's Lore (DEX, INT)     |$R
-Archery           - Level 20   |
-Tempest Arrows    - Level 26   |
-Track             - Level 28   |
-Ice Arrows        - Level 31   |
-Ambush            - Level 35   |
-Fire Arrows       - Level 36   |
-Granite Arrows    - Level 41   |
-Natural Selection - Quest 50   |
- 
-See help $BNEWBIE RANGER$R for more detailed information about
-playing this class.
+      Rangers are adventurers who have come to acquire a very strong love
+    for, and knowledge of, the natural world.  Often struck with the
+    desire to wander the forest and hug the occasional tree, Rangers
+    possess a variety of powerful abilities that allow them to deal with
+    most any situation that might arise.
+     
+    While not quite as in tune with the spirits of nature as the druids,
+    rangers can still exercise a very potent control over the beasts and
+    plants of the woods. They can tame the wild animals with but a look,
+   and, although they may -look- fragile, their skills in battle are
+   incredible.
+         
+   Minimum Attribute Requirements:  $B14 Dex, 14 Con$R
+    
+   Rangers have the following $BABILITY GROUPS$R and $BABILITIES$R:
+   
+  $B- Natural Affinity (INT, WIS)  |  - Protective Instincts (WIS, CON)$R
+  Forage          - Level 16     |  Hide            - Level 2
+  Entangle        - Level 18     |  Redirect        - Level 7
+  Herb Lore       - Level 23     |  Sense Life      - Level 9
+  Poison          - Level 25     |  Dodge           - Level 10
+  Barkskin        - Level 29     |  Blindfighting   - Level 21
+  Stun            - Level 40     |  Parry           - Level 22
+  Forest Meld     - Level 45     |  Disarm          - Level 42
+  Camouflage      - Level 46     |  Staunchblood    - Level 44
+  $0.                              $R|  Make Camp       - Level 51
+   
+  $B- Feral Summoning (CON, STR)   |  - Physical Prowess (STR, DEX)$R
+  Bee Sting       - Level 1      |  Kick              - Level 3
+  Eyes of the Owl - Level 8      |  Dual Wield        - Level 5
+  Tame            - Level 11     |  Double            - Level 12
+  Release Animal  - Level 13     |  Slashing          - Level 30
+  Feline Agility  - Level 14     |  Whipping          - Level 30
+  Bee Swarm       - Level 15     |  Piercing          - Level 30
+  Call Follower   - Level 38     |  Rescue            - Level 32
+  Creeping Death  - Level 48     |  Trip              - Level 33
+  $0.                              $R|  Offhand Double    - Level 55
+   
+  $B- Hunter's Lore (DEX, INT)     |$R
+  Archery           - Level 20   |
+  Tempest Arrows    - Level 26   |
+  Track             - Level 28   |
+  Ice Arrows        - Level 31   |
+  Ambush            - Level 35   |
+  Fire Arrows       - Level 36   |
+  Granite Arrows    - Level 41   |
+  Natural Selection - Quest 50   |
+   
+  See help $BNEWBIE RANGER$R for more detailed information about
+  playing this class.
+
 #
 ~
 WARRIOR
@@ -11656,6 +11659,8 @@ Dual Wield     - Level 28  |  Triple      - Level 23
 Tactics        - Level 31  |  Hitall      - Level 25
 Stun           - Level 35  |  Deathstroke - Level 39
 Combat Mastery - Quest 50  |  Skewer      - Level 45
+Onslaught      - Level 51  |
+Triage         - Level 55  |
  
 $B- Defensive (STR, CON)$R     |  $B- Weapons (CON, WIS)$R
 Shield Block   - Level 15  |  Piercing    - Level 30
@@ -11707,17 +11712,20 @@ Soothing Rememberance   - Level 31  |  Disarming Limerick   - Level 43
 Submariners Anthem      - Level 33  |  Shattering Resonance - Level 48
 Jig of Alacrity         - Level 38  |  Hypnotic Harmony     - Quest 50
 Vigilant Siren          - Level 40  |
+Orchestrate             - Level 51  |
  
 $B- Detection (INT, WIS)              |  - Melee (DEX, STR)$R
 Irresistable Ditty      - Level 3   |  Dodge                - Level 5
 Glitter Dust            - Level 15  |  Sneak                - Level 7
 Synchronous Chord       - Level 17  |  Trip                 - Level 10
 Note of Knowledge       - Level 21  |  Kick                 - Level 11
-Revealing Staccato      - Level 25  |  Double               - Level 26
-Searching Song          - Level 32  |  Slashing             - Level 30
-Astral Chanty           - Level 45  |  Bludgeoning          - Level 30
-Summoning Song          - Level 50  |  Whipping             - Level 30
-                                    |  Piercing             - Level 30
+Revealing Staccato      - Level 25  |  Double               - Level 12
+Searching Song          - Level 32  |  Triple               - Level 26
+Astral Chanty           - Level 45  |  Slashing             - Level 30
+Summoning Song          - Level 50  |  Bludgeoning          - Level 30
+                                    |  Whipping             - Level 30
+                                    |  Piercing             - Level 30                                   
+$0.                                $R   |  Tumbling             - Level 55
  
 $B- Assault (CON, DEX)$R                |  
 Whistle Sharp           - Level 1   |  
@@ -11776,7 +11784,7 @@ Barkskin        - Level 37  |  Spiritwalk          - Level 43
 Iron Roots      - Level 38  |  Greater Stoneshield - Level 47
 Resist Fire     - Level 39  |  Conjure Elemental   - Quest 50
 Stoneskin       - Level 44  |  Release Elemental   - Quest 50
-Summon          - Level 49  |
+Summon          - Level 49  |  Brew Potion         - Level 55
  
 $B- Medicinal (WIS, INT)$R      |  $B- Retribution (DEX, STR)$R
 Cure Light      - Level 3   |  Blue Bird           - Level 1
@@ -11787,6 +11795,7 @@ Cure Critical   - Level 23  |  Bludgeoning         - Level 30
 Rapid Mend      - Level 31  |  Sun Ray             - Level 35
 Herb Lore       - Level 32  |  Call Lightning      - Level 35
 Power Heal      - Level 45  |  Colour Spray        - Level 48
+$0.                        $R   |  Icestorm            - Level 51
  
 See help $BNEWBIE DRUID$R for more detailed information about
 playing this class.
@@ -12094,7 +12103,7 @@ to a new player. Here is a brief list which you might want to familarize
 yourself with.
 
 imm     - Immortal
-imp     - Implementer, the highest level immortal
+imp     - Implementor, the highest level immortal
 imp'ed  - Not to be confused with the past tense of an implementor,
           which makes no sense.
           It actually refers to some procedure or bit of code, or a new
@@ -12653,7 +12662,7 @@ Syntax:   rflag <flag names>
  
 Note: In addition to the above flags, there are also available "class specific"
 guild flags for use in safe rooms that are a specific class' guild.
-No safe rooms or guild flagging should used without permission from an Implementer.
+No safe rooms or guild flagging should used without permission from an Implementor.
 #
 ~
 SECTOR
@@ -13002,8 +13011,17 @@ The following flags are all found under the 'medit actflags' command.
   NOMAGIC - Makes the room that the mob is in no_magic.
   DRAINY - The mob will drain experience points off of the PC.
   BARDCHARM - The mob is charmable by bards.
+  NOKI - Makes the room that the mob is in no_ki.
   NOMATRIX - The mob will ignore the matrix at load.
   BOSS - Gives a stat boost to the mob if it loads an item.
+  NOHEADBUTT - The mob cannot be headbutted.
+  NOATTACKS - The mob cannot be attacked.
+  IS_SWARM - The mob cannot be headbutted, knockedback, stunned, backstabbed, circled, jabbed, crippled or bashed.
+  IS_TINY - The mob cannot be headbutted, knockedback, stunned, backstabbed, circled, jabbed, crippled or bashed.
+  NODISPEL - The mob cannot be dispelled.
+  POISONOUS - Mob will attempt to poison during fight.
+  NO_GOLD_BONUS - Mob will not receive are repop gold bonus.
+  NO_HUNT - Mob will not be used in hunts.
 #
 ~
 MEDIT AFFECT
@@ -13023,7 +13041,7 @@ These flags can be found in the 'medit affectflag' command.
   DETECT-MAGIC - The mob will have 'detect-magic'.
   SENSE-LIFE - The mob will have 'sense-life'.
   REFLECT - The mob will have a % chance of reflecting spells.
-  SANCTUARY - The mob will have sanctuary.
+  SANCTUARY - The mob will have 'sanctuary'.
   GROUP - The mob will show as being 'grouped'.
   EAS - The mob will have the EAS flag.
   CURSE - The mob will load cursed.
@@ -13032,7 +13050,7 @@ These flags can be found in the 'medit affectflag' command.
   PROTECT-EVIL - The mob is affected by PFE.
   PARALYSIS - The mob will load paralyzed.
   DETECT-GOOD - The mob will have 'detect-good'.
-  FIRESHIELD - The mob will be affected by fireshield.
+  FIRESHIELD - The mob will have 'fireshield'.
   SLEEP - The mob will be sleeping.
   TRUE-SIGHT - The mob will have 'true-sight'.
   SNEAK - The mob will sneak.
@@ -13041,14 +13059,54 @@ These flags can be found in the 'medit affectflag' command.
   CHARM - The mob is charmed.
   RAGE - The mob will rage in combat.
   SOLIDITY - The mob will not be able to be recalled or teleported.
-  INFARED - The mob will have infravision.
+  INFARED - The mob will have 'infravision'.
   CANTQUIT - Do not use.
   KILLER - Do not use.
   FLYING - The mob will be flying.
-  LIGHTNING_SHIELD - The mob will be affected by lightning-shield.
+  LIGHTNING_SHIELD - The mob will be have 'lightning-shield'.
   HASTE - The mob will be hasted.
-  FAMILIAR - The mob is a familiar.
-  PROTECT-GOOD - The mob will be affected by PFG.
+  UNUSED - Do not use.
+  SHADOWSLIP - The mob will be affected by shadowslip.
+  INSOMNIA - The mob will be affected by insomnia.
+  FREEFLOAT - The mob will be affected by freefloat.
+  FARSIGHT - The mob will be affected by farsight.
+  CAMOUFLAGE - The mob will have 'camouflage'.
+  STABILITY - The mob will be affected by stability.
+  NOT-USED - Do not use.
+  GOLEM - Do not use.
+  FOREST_MELD - The mob will be have 'forest meld'.
+  INSANE - The mob will be affected by insane.
+  GLITTER - The mob will be affected by glitter dust.
+  UTILITY - Do not use.
+  ALERT - The mob cannot be backstabbed or ambushed.
+  NO_FLEE - The mob cannot flee.
+  FAMILIAR_NO_SET - Do not use.
+  PROTECT_VS_GOOD - The mob will be affected by PFG.
+  POWERWIELD - Do not use.
+  REGENERATION -  - The mob will be affected by regeneration.
+  FOCUS - The mob will not lose concentration.
+  ILLUSION - The mob will be invisible.
+  KNOW_ALIGN - The mob will have 'know alignment'.
+  JAB_ALERT - The mob cannot be jabbed.
+  WATERBREATHING - The mob will have 'waterbreathing'.
+  AMBUSH_ALERT - The mob cannot be ambushed.
+  FEARLESS - The mob cannot be feared.
+  NO_PARA - The mob cannot be paralyzed.
+  NO_CIRCLE - The mob cannot be circled.
+  NO_BEHEAD - The mob cannot be beheaded.
+  BOUNT_SONNET_HUNGER - Do not use.
+  BOUNT_SONNET_THIRST - Do not use.
+  CMAST_WEAKEN - Do not use.
+  RESERVEDBAD - Do not use.
+  BULLRUSHCD - Do not use.
+  CRIPPLE - The mob will be affected by cripple.
+  CHAMPION - Do not use.
+  JAB - Do not use.
+  NO_REGEN - Do not use.
+  ACID_SHIELD - The mob will have 'acid shield'
+  PRIMAL_FURY - The mob will be affected by primal fury.
+  IS_ELEMENTAL - Do not use.
+  ONSLAUGHT - The mob will be affected by onslaught.
 #
 ~
 MEDIT MORE
@@ -13444,9 +13502,7 @@ Syntax:  To add a new line    - oedit af new yes
          To change the amount - oedit af 2 <line#> <amount>
          To list the affects  - oedit af list
          To remove an affect  - oedit af delete <line#>
-
 The following are valid affect numbers for use in 'oedit affect':
-
   0) NONE                   51) CAUSE LIGHT
   1) STR                    52) CAUSE CRITICAL
   2) DEX                    53) PARALYZE
@@ -13497,7 +13553,15 @@ The following are valid affect numbers for use in 'oedit affect':
  47) SLEEP                  98) MELEE MITIGATION
  48) FEAR                   99) SPELL MITIGATION
  49) DISPEL MAGIC           100) SONG MITIGATION
- 50) WEAKEN
+ 50) WEAKEN                 101) RESIST MAGIC
+                            102) ALL SAVES
+                            103) SPELLDAMAGE
+                            104) FREEDOM FROM HUNGER
+                            105) FREEDOM FROM THIRST
+                            106) AFF BLIND
+                            107) WATERBREATHING
+                            108) DETECT MAGIC
+                            109) WILD MAGIC
 #
 ~
 ZEDIT TYPE
@@ -14912,6 +14976,9 @@ amtitems(vnum) == integer   Are there <integer> items in game
 isage($$)     == integer     Is the age (in years) of $$ equal to integer
 
 isdaytime() == checks day/night (useful for quests or ghost/ghoul cansee)
+
+israining() == checks if it is raining, useful for spells requiring rain
+
 clan(var)                    returns clan #
 insamezone($$)               Is victim in same zone as mob - true/false
 
@@ -15195,7 +15262,7 @@ NONE
 BELLOW, CHANNELS, GOSSIP
 L: 1
 E:
-A communication channel available only to Implementers.
+A communication channel available only to Implementors.
 If you see one of these, you better listen.
 
 syntax: thunder <message>
@@ -15511,30 +15578,30 @@ ADVANCE COMMAND
 NONE
 NONE
 NONE
-IMPLEMENTER, WIZHELP
+IMPLEMENTOR, WIZHELP
 L: 108
 E:
 To advance a player to a level higher or lower than his or her present.
 
 syntax: advance <player> <level>
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 IMPCHAN
 IMP CHAN
-IMPLEMENTER CHANNEL
-IMPLEMENTER CHANNEL
+IMPLEMENTOR CHANNEL
+Implementor CHANNEL
 NONE
 CHANNEL, IMMCHAN, TELL, GOSSIP, SAY, BESTOW
 L: 110
 E:
-Impchan is the channel reserved for the Implementers.
-It can only be accessed or seen if it has been turned on for you by an Implementer.
+Impchan is the channel reserved for the Implementors.
+It can only be accessed or seen if it has been turned on for you by an Implementor.
  
 You speak on the impchan by preceeding your comments with a /.
 
-Syntax: / Hi Implementers! Thanks for letting me use your special channel!
+Syntax: / Hi Implementors! Thanks for letting me use your special channel!
 #
 ~
 PRIZE ARENA
@@ -16202,7 +16269,7 @@ seen by looking at the token in question):
  
 $B$7a $2Cloverleaf$7 Token of the Immortals$R
 1. ONE rename of a character.
-2. The re-creation and exchange of up to TWO pieces of equipment
+2. The reroll (re-creation and exchange) of up to TWO pieces of equipment
    that you currently own back onto the SAME character.
 3. ONE restring.
 4. Three of THESE tokens may be redeemed for any one OTHER token.
@@ -16214,9 +16281,9 @@ $B$7Genuine Wendy $B$3W$5i$6n$3g$7d$4i$3n$5g$R
 3. ONE restring
 4. Two of THESE tokens may be redeemed for any ONE other token.
  
-$BElder's $5Old Man$R$B Cane$R
-1. ONE question, answered by an Implementer, about the DC World.
-$R   (Remember, the Imp will use their discretion when answering.)
+a token of $BImmortal Insight$R
+1. ONE question, answered by an Immortal, about the DC World.
+$R   (Remember, the Immortal will use their discretion when answering.)
 2. ONE attribute point added to the skill/spell of your choice.
 3. ONE restring
 4. Two of THESE tokens may be redeemed for any ONE other token.
@@ -16231,7 +16298,6 @@ $B$7a Symbol of the $4Apocalypse$R *
 4. Six of THESE tokens may be redeemed for ONE gameload item that is
    UNDER level 60.
 
- * Symbols of the Apocalypse can ONLY be redeemed by Apocalypse.
    Note these cannot be traded for: Quest items, NO_TRADE items,
    or other "special" items (i.e. assemble components).
 
@@ -16246,7 +16312,7 @@ at any time choose not to honor the request of the bearer in
 instances where such redemption attempts are evaluated to be
 suspicious. In the event such a redemption attempt is denied, the
 token will still be valid for redemption.  Further clarifications
-should be directed to an Implementer or Coordinator.
+should be directed to an Implementor or Coordinator.
 #
 ~
 HAIKU
@@ -17679,7 +17745,8 @@ $B(the related helpfile is listed in caps beside the name)$R
 12) The Blacksteel Battlegear ($BBATTLEGEAR$R)
 13) The Titanic Gear ($BTITANIC$R)
 14) The Mossy Garments ($BMOSSY$R)
- 
+15) The Troubadour's Finery ($BFINERY$R)
+
 More are scheduled for release in an ongoing effort by the Immortal staff.
 #
 ~
@@ -17898,27 +17965,25 @@ NONE
 ARMOURS, VETERAN, ITEM SETS
 L: 1
 E:
+        Write your help entry and stay within the line.  (/s saves /h for help)
+   |--------------------------------------------------------------------------------|
 The legend of the Mother of all Dragons (MOAD for short) has been told
 through generations in whispered stories to children and in boastful tales
 of warriors who claim to be unspeakably brave.  Few however, have actually
 seen or witnessed the fury of this beast of legend, let alone survived to
 tell the tale.
-
 Should a group of brave adventurers successfully find and slay this terrible
 and mighty beast, a hoard of ages and countless treasures is sure to be
 theirs.  It is even said that the MOAD crafts some of the skins and bodies
 of her victims into items of great magical power.
-
 Should such adventurers manage to defeat her a sufficient number of times
 as to acquire a set of such trophies, extraordinary power will surely follow.
-
 ----------
 Set Summary:
 Name: The Mother of all Dragon's Trophies
 Items: 7
 Min Level: 55
-Wearable By: Good and Neutral Alignment, Medium and Large Sizes, Warrior, Barbarian,
-             Druid, Ranger
+Wearable By: Warrior, Barbarian
 Set Bonus: +4/+4 Hit'n'Dam, +15 Fire Saves, 5 Melee Mitigation, 5 Song Mitigation
 ----------
  *Note: Items in this set can be worn by other certain classes as well,
@@ -18747,7 +18812,7 @@ WIZ LOCK
 WIZLOCK COMMAND
 NONE
 NONE
-IMPLEMENTER, WIZHELP
+IMPLEMENTOR, WIZHELP
 L: 108
 E:
 The wizlock command locks the game to all but Immortals.
@@ -18755,7 +18820,7 @@ Once the game is wizlocked only level 101+ can log in.
 
 Simply type "wizlock" to lock the game, and repeat to unlock it.
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 BESTOW
@@ -18763,10 +18828,10 @@ REVOKE
 NONE
 NONE
 NONE
-IMPLEMENTER, WIZHELP
+IMPLEMENTOR, WIZHELP
 L: 108
 E:
-There are many immortal commands that can only be granted by an Implementer.
+There are many immortal commands that can only be granted by an Implementor.
 
 The BESTOW and REVOKE commands grant and remove these abilities at the
 discretion of the Imps.  The granted commants appear as "GFT" listings on
@@ -18777,7 +18842,7 @@ Note: 'bestow <god>' will list all available commands for that god.
 
 Syntax:  revoke <god> <command|all>
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 CHPWD
@@ -18785,10 +18850,10 @@ CHANGE PASSWORD
 CHPWD COMMAND
 NONE
 NONE
-IMPLEMENTER, WIZHELP
+IMPLEMENTOR, WIZHELP
 L: 108
 E:
-This command is used by Implementers to change a target player's password.
+This command is used by Implementors to change a target player's password.
 Note that the target player must be IN the game, either connected or linkdead,
 in order for the command to work.
 
@@ -18799,7 +18864,7 @@ This command should NEVER be used without good cause or thorough investigation.
 
 Syntax: chpwd <character> <new password>
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 FAKELOG
@@ -18807,7 +18872,7 @@ FAKE LOG
 FAKELOG COMMAND
 NONE
 NONE
-IMPLEMENTER, WIZHELP
+IMPLEMENTOR, WIZHELP
 L: 110
 E:
 The FAKELOG command is used to cause a "bug log" message to appear to all
@@ -18816,7 +18881,7 @@ fun with an immortal, or to trick an immortal when cheating is suspected.
 
 Syntax: fakelog <level> <message>
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 DO_THE_THING
@@ -18824,7 +18889,7 @@ DO THE THING
 META STAT
 METASTAT
 CHECKMETA
-WIZHELP, IMPLEMENTER, META, STAT, CHECK, PLATINUM
+WIZHELP, IMPLEMENTOR, META, STAT, CHECK, PLATINUM
 L: 108
 E:
 This command, with a really useless name, is made to stat a player's metaed
@@ -18834,7 +18899,7 @@ so much now.
 
 Syntax: do_the_thing <player>
 
-$BImplementer Command Only$R
+$BImplementor Command Only$R
 #
 ~
 RENAME COMMAND
@@ -19934,7 +19999,7 @@ SKILLS, SPELLS, SET, RULES, PRAC
 L: 108
 E:
 This immortal command is used for adding, removing, and setting skills on players.
-It should NOT BE EVER USED without prior approval from an Implementer.  It should
+It should NOT BE EVER USED without prior approval from an Implementor.  It should
 also not ever be used without a specific reason in mind (ie testing on a test char).
 It is NOT for buffing up your morts.
 
@@ -19942,7 +20007,7 @@ The syntax for this command can be found by entering "sedit" with no arguments.
 If you need further clarification this either means:
 a) you shouldn't be using this command
 or
-b) you need to talk to an Implementer.
+b) you need to talk to an Implementor.
 
 Note that changes that are not part of a class' actual stats or over a char's max
 will NOT save on relog and will reset.
@@ -20808,10 +20873,8 @@ Third, when the warrior is wielding a stinging weapon, they have a
 chance to land a "stinging blow" that temporarily blinds their opponent
 for the next round of combat.
 
-Finally, as their expertise with all weapons and armours is honed to
-the peak of its potential, the warrior receives a bonus to their
-armor class (AC) based upon how well they have developed their mastery
-of combat.
+Warriors receive a bonus to their armor class (AC) based upon how well they
+have learned the Combat Mastery skill.
 
 Much like skewer, this is an automatic skill and requires no command
 to activate.
@@ -21927,6 +21990,11 @@ Syntax: MPPAUSE <delay>
 
 Execution of mob prog is paused for delay in seconds.
 Normal execution continues in same prog after pause is complete.
+
+Syntax: MPPAUSE all <delay>
+
+Execution of all mob programs within the mob are paused for delay in seconds.
+Normal execution continues in same prog after pause is complete.
 #
 ~
 NEWBIE WARRIOR
@@ -22187,7 +22255,7 @@ VAR_STAT
 VIEW VARS
 CHECK VARS
 MPSETTEMP, MPTHROW, MPVARS
-L: 104
+L: 103
 E:
 Syntax:     varstat <name>
  
@@ -23310,7 +23378,7 @@ GUILD, REDIT, RFLAG, RDELETE, SECTOR
 L: 103
 E:
 The "Guild Flags" or "Class Flags" are available for builders to use
-with permission from an Implementer or their supervising Immortal.
+with permission from an Implementor or their supervising Immortal.
 
 These flags will prevent all but the specificed classes from entering the
 designated rooms.  Turning off all classes from entering a room will make
@@ -23760,11 +23828,11 @@ L: 103
 E:
 MPADDLAG <victim> <duration>
 
-Only works on PC's so far.
+Lags the <victim> for <duration>.
 
-Lags the person for <duration> pulses.
-One second is 4 pulses
-One fightround is 2 seconds (8 pulses).
+Where <duration> of 100 = 1 second.
+One fightround is 2 seconds (<duration> of 200).
+Use the formula '<seconds> * 100' to determine the <duration> you would like.
 
 Useful in conjunction with MPFORCE, as forced commands are not lagged.
 #
@@ -23905,7 +23973,7 @@ or even logged out completely.
  
 Each house is managed by a Consignment Broker who will allow you to buy,
 sell, search, identify, or view items for sale.  The Broker also charges
-a commission of 2.5% for any item posted, and 2.5% for any item purchased.
+a commission of 2.5% for any item sold.
  
 Consignment Brokers will respond to the "VEND" command and offer the
 following options:
@@ -24024,8 +24092,7 @@ for sale at the Consignment Broker.  The item you post will be given a
 to the space in your personal vault/100.  Thus, meta'ing your vault
 size will also increase the number of tickets you can use at once.
  
-The seller is charged a total of 5% for any sale.  2.5% upon posting
-an item for sale, and 2.5% upon collecting payment from any sold item.
+The seller is charged a total of 2.5% for any sale once completed.
  
 Each sale has an maximum duration of two weeks, but may be removed
 before expiration.  All items, be they $B$2ACTIVE$R, $4EXPIRED$R, or $B$0SOLD$R
@@ -24034,11 +24101,10 @@ will count against your maximum number of available tickets.
 Only certain item "types" (armor, wields, treasure, etc) can be posted
 for sale.  No, you cannot sell a chewy salted fish.
  
-$B$5Syntax: vend sell <item> <price> [person | advertise]$R
+$B$5Syntax: vend sell <item> <price> [person]$R
  
 $Bvend sell <item> <price>$R
 This will post an item from your inventory for sale at a price you select.
-
 The minimum price is 1,000 gold, the maximum is 2,000,000,000 gold.
  
 $Bvend sell <item> <price> <playername>$R
@@ -24046,14 +24112,8 @@ This will post an item from your inventory for sale that can ONLY be
 purchased by the name you indicate.  Note that using a non-existant name
 or spelling a name incorrectly can result in the wrong person buying
 your item or no one being able to buy it at all!
- 
-$Bvend sell <item> <price> advertise$R
-This posts an item for sale as normal but will also cause the Broker to
-auction (advertise) that you have posted this particular item for sale.
-This service costs 200,000 gold that is immediately removed from your
-inventory.  The price you post the item at will not be auctioned as to
-encourage people to visit the Broker to view your items for sale.
- 
+There is a posting price of 500,000 gold coins when selling to a specific player.
+
 $BNote:$R
 Items must be in $B$2Excellent$R condition to be posted for sale.
 Restrung items may not be posted for sale.
@@ -24194,42 +24254,43 @@ NONE
 AREAS, SORPIGAL, DIAMOND ISLE, OCCORAN, UNDERDARK, CREDITS
 L: 1
 E:
-   The continent of Kyu Shi'i Kaze lies far to the southwest of Sorpigal across
-the Sea of Dreams.  Until the founding of the Far Reach Outpost by the
-Templars, the interior of this harsh land had remained largely unexplored.  
-Even now, much of it remains a mystery as Templar scouts fail to return from
-their reconnaissance missions.  While the Outpost serves as a place where
-adventurers can rest safely, the continent is quite dangerous and should be
-explored by the experienced with care.    
 
+    The continent of Kyu Shi'i Kaze lies far to the southwest of Sorpigal across
+    the Sea of Dreams.  Until the founding of the Far Reach Outpost by the
+    Templars, the interior of this harsh land had remained largely unexplored.  
+    Even now, much of it remains a mystery as Templar scouts fail to return from
+    their reconnaissance missions.  While the Outpost serves as a place where
+    adventurers can rest safely, the continent is quite dangerous and should be
+    explored by the experienced with care.    
+    
+    
+   
+           $BAreas within Kyu Shi'i Kaze
+           $B$0---------------------------$R
+   
+   $B Expert                     Areas for Everyone$R
+   $B$0 ------                     ------------------$R
+    Shaolin Monastery          Outpost of Far Reach
+                               Guildhalls of Far Reach
+   
+   $B Veteran                    Suicidal$R
+   $B$0 -------                    ---------$R
+  The Drearwood              Port of Highgarden
+  Scab of Kyu Shi'i Kaze$R     Death Kingdom
+  Bones of Gotaimbra         $2$BThe Szrildor Burial Grounds$R
+  The Jade Sea                    
+  The Windchaser
+  The Jade Forest
+  The Templar Catacombs
+    
+    
+   
+  28: Legend:
+  29:   $B$5*$R = Helpfile available for this area.
+  30:   $B$2green$R = Recently installed area.
+  31:   $B$4red$R = Scheduled for overhaul.
+  32:   $5yellow$R = Under construction.
 
-
-        $BAreas within Kyu Shi'i Kaze
-        $B$0---------------------------$R
-
-$B Expert                     Areas for Everyone$R
-$B$0 ------                     ------------------$R
- Shaolin Monastery          Outpost of Far Reach
-                            Guildhalls of Far Reach
-
-$B Veteran                    Suicidal$R
-$B$0 -------                    ---------$R
- Drearwood                  Templar Catacombs
- Scab of Kyu Shi'i Kaze$R     Death Kingdom
- Bones of Gotaimbra         Port of Highgarden
- The Jade Sea &
-     The Windchaser
- $B$2The Jade Forest$R
-
-Legend:
-  $B$5*$R = Helpfile available for this area.
-  $B$2green$R = Recently installed area.
-  $B$4red$R = Scheduled for overhaul.
-  $5yellow$R = Under construction.
-
-
-$BOther Continent Helpfiles:$R
-Planes of Existence, Behind the Mirror
 #
 ~
 DIAMOND ISLE
@@ -24277,16 +24338,17 @@ to create a vast wasteland that stains the continent's western shore.
   $B$0 --------$R
   Crystal Dungeon
   Tower of Phyraz
-
-Legend:
+  $B$2Shadowfast$R
+ 
+ Legend:
   $B$5*$R = Helpfile available for this area.
   $B$2green$R = Recently installed area.
   $B$4red$R = Scheduled for overhaul.
   $5yellow$R = Under construction.
-
-
-$BOther Continent Helpfiles:$R
-Behind the Mirror, Planes of Existence
+ 
+ 
+ $BOther Continent Helpfiles:$R
+ Behind the Mirror, Planes of Existence
 #
 ~
 CONTINENT
@@ -25446,6 +25508,10 @@ NONE
 PROFESSIONS, NEWS, WWW
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.
+Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any
+development will be done on this project in the near future.$R
+
 $B$3OVERVIEW$R
 This temporary helpfile contains updates and information on the
 ongoing status of level 51-60 skills and the profession system.
@@ -25681,6 +25747,10 @@ NONE
 PROFESSIONS, WARMAGE, MAGE, SPELLS, SKILLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Mages trained as Spellbinders are able to better manipulate the
 flow of magical energy.  Through intense study of the aether from
 which mages draw their power, Spellbinders have built a
@@ -25717,6 +25787,10 @@ NONE
 PROFESSIONS, GLADIATOR, WARRIOR, SKILLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Forged upon the battlefield, Legionnaires are exemplars of the
 professional soldier.  These highly regarded warriors have learned
 discipline, camaraderie, and leadership as a necessity for survival 
@@ -25752,6 +25826,10 @@ NONE
 PROFESSIONS, CHIEFTAN, BARBARIAN, SKILLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Said to be favored by the gods of battle, Battleragers are able to
 perform deeds which would otherwise seem impossible of a mortal's 
 might.  Whether by building themselves into a fit of fury or imbibing
@@ -25787,6 +25865,10 @@ NONE
 PROFESSIONS, RITUALIST, CLERIC, SPELLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Some sects of religious practitioners, unable to convert
 the masses through speech and deed alone, seek a more
 'direct' route to sway non-believers.  Referred to as Zealots,
@@ -25822,6 +25904,10 @@ WAR_MAGE
 PROFESSIONS, SPELLBINDER, MAGE, SPELLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 With its far reaching interests, the Tower of High Sorcery created
 a cadre of mages to defend those ideals when diplomacy, trickery
 traditional magicks prove inefficient.  
@@ -25856,6 +25942,10 @@ NONE
 PROFESSIONS, THIEF, ASSASSIN, SKILLS, CLASSES, META
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Some rogues eschew the more violent aspects of the criminal
 lifestyle and instead choose to ply their trade through more a
 subtle method.  These miscreants, referred to as Pilferers, have
@@ -25892,6 +25982,10 @@ NONE
 PROFESSIONS, DRUIDS, SHAPESHIFTER, SPELLS, SKILLS
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Elementalists represent an order of druids who focus their powers
 more towards the arcane and fundamental forces of natural magic
 than their brethren.  Such druids connect directly with nature at
@@ -25929,6 +26023,10 @@ NONE
 PROFESSIONS, PALADIN, INQUISITOR, SPELLS, SKILLS, CLASSES
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Distinctive in both their bearing and character, Templars
 represent righteousness in its purest form.  Bred for battle
 against the forces of evil, Templars find ultimate satisfaction
@@ -25965,6 +26063,10 @@ NONE
 PROFESSIONS, ANTIPAL, CULTIST, CLASSES, SPELLS, SKILLS
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Reavers are the embodiment of evil and chaos.  Twisted fighters
 who live not only to defeat, but also torture and humiliate their
 prey, Reavers are feared throughout the realms by beings good
@@ -26001,6 +26103,10 @@ NONE
 PROFESSIONS, SCOUT, RANGER, SPELLS, SKILLS, CLASSES
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Unlike Druids, who seek to fully become a part of their natural
 environment, Trackers are among an elite group of Rangers
 who focus their abilities towards a strong cooperation with
@@ -26039,6 +26145,10 @@ NONE
 PROFESSIONS, SENSEI, MONK, KI, SKILLS, CLASSES
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Spiritualists are a sect of Monk that have, through countless
 hours of study and practice, honed their abilities to contact
 and maniupulate the core spirit of mortal beings.  This spirit,
@@ -26077,6 +26187,10 @@ NONE
 PROFESSIONS, MINSTREL, BARD, KI, SKILLS, CLASSES
 L: 1
 E:
+$B$4NOTE: No work has been done on this in quite some time and we have no path to completion.$R
+$B$4Some skills have been impletemented (ex: consecrate/desecrate etc) but it is unlikely any$R
+$B$4development will be done on this project in the near future.$R
+
 Eschewing the traditional life of the itinerant minstrel or
 wanderer, Troubadours are a variety of Bard who instead seeks
 to ply their trade in cities, palaces, and other highly-populated
@@ -26114,7 +26228,7 @@ SPIRIT_SHIELD
 NONE
 NONE
 PALADIN, TEMPLAR, SPELLS, EQUIPMENT, SHIELD BLOCK
-L: 1
+L: 75
 E:
 $B$3Name:$R Spirit Shield
 $B$3Type:$R Spell
@@ -26147,7 +26261,7 @@ NONE
 NONE
 NONE
 WARRIOR, LEGIONNAIRE, SKILLS, GROUP, MOVES
-L: 1
+L: 75
 E:
 $B$3Name:$R Leadership
 $B$3Type:$R Skill
@@ -26189,7 +26303,7 @@ QS
 QUICK_STAB
 NONE
 BACKSTAB, THIEF, PILFERER, PIERCE, STING, ASSASSINATE
-L: 1
+L: 75
 E:
 $B$3Name:$R Quickstab
 $B$3Type:$R Skill
@@ -26225,7 +26339,7 @@ NONE
 NONE
 NONE
 ZEALOT, CLERIC, CAST, SPELLS, SKILLS, COMMUNICATION
-L: 1
+L: 75
 E:
 $B$3Name:$R Silence
 $B$3Type:$R Spell
@@ -26298,7 +26412,7 @@ can lead to both benign and perilous places.
 
 $B  Novice Areas               Advanced Areas$R
 $B$0  ------------               --------------$R
-$B$4  The Universe$R               Mt. Parnassus & Maenads              
+  The Universe               Mt. Parnassus (Maenads)
 
 $B  Expert                     Veteran$R
 $B$0  ------                     -------$R
@@ -26310,7 +26424,7 @@ $B$0  ------                     -------$R
 
 $B  Suicidal$R
 $B$0 --------$R
-  Gityanki
+  Githyanki
   Damnation
 
 
@@ -26375,34 +26489,35 @@ NONE
 AREAS, OCCORAN, DIAMOND ISLE, CREDIT
 L: 1
 E:
-   While the world of Dark Castle has a strong fantasy theme, there are a
-number of areas that do not quite fit this mold.  These areas have been grouped
-together under the banner of Behind the Mirror.    
+     While the world of Dark Castle has a strong fantasy theme, there are a
+   number of areas that do not quite fit this mold.  These areas have been grouped
+   together under the banner of Behind the Mirror.    
+   
+   
+           $BAreas Behind the Mirror
+           $0-----------------------$R
+   
+     $BIntermediate Areas            Advanced Areas
+    $0------------------            --------------$R
+    Behind the Mirror             $B$3P$7a$6r$2a$5d$3i$4s$7e$R Mall
+    New York City                 $B$3P$7a$6r$2a$5d$3i$4s$7e$R Toy Store
+  
+    $BExpert                        Veteran$R
+    $B$0------                        -------$R
+    Main/Auxiliary Matrix         Klingon Homeworld
+    Fairview High School          Starship Enterprise
+                                  $B$2The House of Horrors$R
+   
+   Legend:
+    $B$5*$R = Helpfile available for this area.
+    $B$2green$R = Recently installed area.
+    $B$4red$R = Scheduled for overhaul.
+    $5yellow$R = Under construction.
+  
+  
+  $BOther Continent Helpfiles:$R
+  Kyu Shi'i Kaze, Planes of Existence, Underdark
 
-
-        $BAreas Behind the Mirror
-        $0-----------------------$R
-
-  $BIntermediate Areas            Advanced Areas
-  $0------------------            --------------$R
-  Behind the Mirror             $B$3P$7a$6r$2a$5d$3i$4s$7e$R Mall
-  New York City                 $B$3P$7a$6r$2a$5d$3i$4s$7e$R Toy Store
-
-  $BExpert                        Veteran$R
-  $B$0------                        -------$R
-  Main/Auxiliary Matrix         Klingon Homeworld
-  Fairview High School          Starship Enterprise
-
-
-Legend:
-  $B$5*$R = Helpfile available for this area.
-  $B$2green$R = Recently installed area.
-  $B$4red$R = Scheduled for overhaul.
-  $5yellow$R = Under construction.
-
-
-$BOther Continent Helpfiles:$R
-Kyu Shi'i Kaze, Planes of Existence, Underdark
 #
 ~
 ARCANE SURGE
@@ -26411,7 +26526,7 @@ SURGE
 ARCANE_SURGE
 NONE
 MAGE, WARMAGE, SPELL DAMAGE, MANA, REQUISITES, CAST
-L: 1
+L: 75
 E:
 $B$3Name:$R Arcane Surge
 $B$3Type:$R Spell
@@ -26497,6 +26612,214 @@ to detect movement that would otherwise be impossible.  In this magical
 animalistic focus, reaction becomes the bodies most important feature leading
 to responses before any other thought can occur.  A mage's entire group gains
 this advantage while active.
+#
+~
+UNDERDARK
+NONE
+NONE
+NONE
+NONE
+CONTINENTS
+L: 1
+E:
+  Not so much a continent as 'what lies beneath the continents', the
+Underdark is a subterranean series of tunnels and caverns that some of the
+Realm's more furtive denizens lurk.  This vast lawless expanse is no place for
+unseasoned adventurers as those who dwell within are fearful and often hostile
+to outsiders.  It has been said that it is even possible to cross oceans by
+using the warrens of the Underdark.    
+           $BAreas in the Underdark
+           $0-----------------------$R
+     
+    $BExpert                        Veteran$R
+    $B$0------                        -------$R
+  Troglodyte Caverns            Meresis Lake
+                                Tunnels of the Underdark and the City of Rockforge
+  $BSuicidal
+   $B$0------$R
+  The Drow City of Na'llaedra
+
+   Legend:
+    $B$5*$R = Helpfile available for this area.
+    $B$2green$R = Recently installed area.
+    $B$4red$R = Scheduled for overhaul.
+    $5yellow$R = Under construction.
+  
+  
+  $BOther Continent Helpfiles:$R
+  Kyu Shi'i Kaze, Planes of Existence, Underdark, Diamond Isle
+#
+~
+FINERY
+TROUBADOUR
+NONE
+NONE
+NONE
+BARD, ITEM SETS
+L: 1
+E:
+   The bards of the Realm are a funny lot.  Equal parts trickers and musician, bards
+from all over the world have cobbled together this set of gaudy garments mostly 
+for purposes of calling attention to themselves (but also to enhance their singing
+capabilities).
+
+   It is said that a bard wearing these garments will be able to sing louder, longer
+and more obnoxiously than their brethren.  Something I'm sure we all can 
+appreciate.
+
+
+----------
+Set Summary:
+Name: The Troubadour's Finery
+Items: 15 items total (4 worn in 2 locations}
+Min Level: 50
+Wearable By: Bard
+Set Bonus: +5 ki regeneration
+----------
+#
+~
+SZRILDOR
+BURIALGROUNDS
+GROUNDS
+NONE
+NONE
+AREAS DEATH RDEATH
+L: 50
+E:
+THE SZRILDOR BURIAL GROUNDS
+
+   Long ago, far to the East of Sorpigal stood the fabulous Szrildor estate.  
+Its inhabitants were rumored to tbe the reclusive remnants of a long-lost royal
+family descended from some unknown line of kings.  So secretive was the family
+that no one even noticed when all communicatons from its denizens with the 
+outside world abruptly ceased and it is rumored that the property is now vacant
+and up for sale to the highest bidder.  There are rumblings of dark, unknowable
+entities that stalk the ruins and no one who has ever attempted to explore the
+property has ever returned to tell the tale.
+
+A friendly word of caution should you attempt to uncover the zone's secrets:
+
+Good luck, you have been warned!
+(If you encounter any bugs, please notify a member of the Immortal staff)
+#
+~
+NODUPEKEYS
+NONE
+NONE
+NONE
+NONE
+NONE
+L: 75
+E:
+Toggle has an option called nodupekeys.  If nodupekeys is toggled on then
+whenever you attempt to attach a key to a keyring that already contains the
+same key it will not attach another copy of the same key.    
+#
+~
+TEST
+NONE
+NONE
+NONE
+NONE
+NONE
+L: 75
+E:
+Blank help file!
+
+    test
+    test2
+     test2
+ 
+         test4
+test5
+#
+~
+SEARCH
+NONE
+NONE
+NONE
+NONE
+NONE
+L: 0
+E:
+The search command allows you to search Dark Castle's online object database. It can also search the visible world. When searching the world it will search your equipment, inventory, containers, room, vault and clan vault.
+                               
+Usage: search <search terms> <other options>
+       Searches object database.
+
+Usage: search world <search terms> <other options>
+       Searches your reachable world.
+
+Search terms:
+level=50      show objects that are level 50.
+level=50-60   show objects with level including and between 50 to 60.
+level=?       show objects with level including and between 50 to 60.
+type=weapon   show objects of type weapon.
+type=?        show available object types.
+wear=neck     show objects that can be worn on the neck.
+wear=?        show available wear locations.
+size=small    show objects that can be worn on the neck.
+size=?        show available sizes.
+extra=mage    show objects that have the extra flag for mage set.
+extra=?       show available extra flags.
+more=unique   show objects that have the extra flag for mage set.
+more=?        show available extra flags.
+name=moss     show objects matching keyword moss.
+xyz           show objects matching keyword xyz.
+
+Search terms can be combined.
+Example: search level=1-10 type=ARMOR golden
+
+Other options:
+limit=10       limit output to only 10 results.
+#
+~
+MEDIT IMMUNE
+MEDIT SUSCEPT
+MEDIT RESIST
+MEDIT SUSCEPTIBLE
+MEDIT RESISTS
+NONE
+L: 103
+E:
+The following flags are all found under:
+'medit immune'
+'medit resist'
+'medit suscept'
+
+  HIT - Barehand and all weapons.
+  BLUDGEON - Bludgeoning weapons.
+  PIERCE - Piercing weapons.
+  SLASH - Slashing weapons.
+  WHIP - Whipping weapons.
+  CLAW - Not used.
+  BITE - Not used.
+  STING - Stinging weapons.
+  CRUSH - Crushing weapons.
+  NON-MAGIC - Weapons without 'magical' flag on them.
+  MAGIC - Spells with magic damage.
+  CHARM - Tame/charm skill or spell
+  FIRE - Spells with fire damage.
+  ENERGY - Spells with energy damage.
+  ACID - Spells with acid damage.
+  POISON - Spells with poison damage.
+  SLEEP - Doesn't seem to do anything.
+  PARA - Paralyze spell.
+  KI - Ki attacks.
+  SONG - Singing attacks.
+  PHYSICAL - Physical magic.
+  WATER - Spells with water damage
+#
+~
+FSCORE
+NONE
+NONE
+NONE
+NONE
+NONE
+L: 75
+E:
+The fscore command shows the score of any follower affected by CHARMIE.
 #
 ~
 SUSTAIN
