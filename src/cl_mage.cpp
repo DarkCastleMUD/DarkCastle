@@ -4,7 +4,6 @@
 */
 #include <qlist.h>
 #include <stdio.h>
-#include <string>
 
 #include "DC/spells.h"
 #include "DC/obj.h"

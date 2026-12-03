@@ -10,7 +10,6 @@
 #include <qswap.h>
 #include <qtypes.h>
 #include <stdio.h>
-#include <utility>
 
 #include "DC/obj.h"
 #include "DC/structs.h"
