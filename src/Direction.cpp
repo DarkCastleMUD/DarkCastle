@@ -18,7 +18,7 @@ Direction::Direction(QString dirstr)
 {
   if (StringToType_.contains(dirstr))
   {
-    value_ = StringToType_[dirstr];
+    value_ = StringToType_.value(dirstr);
     valid_ = true;
   }
   value_ = Type::UNDEFINED;
@@ -57,6 +57,8 @@ cmd_t Direction::toCommand(void) const
     break;
   case Direction::DOWN:
     return cmd_t::DOWN;
+    break;
+  case UNDEFINED:
     break;
   }
 
@@ -129,6 +131,8 @@ Direction Direction::getReverse(void) const
     break;
   case Direction::DOWN:
     return Direction::UP;
+    break;
+  case UNDEFINED:
     break;
   }
   return {};
