@@ -108,17 +108,7 @@
         "**/*.yml": true
     },
     "C_Cpp.codeAnalysis.clangTidy.checks.enabled": [
-        "clang-analyzer-core.NullDereference"
-    ],
-    "C_Cpp.codeAnalysis.clangTidy.checks.disabled": [
-        "clang-analyzer-cplusplus.*",
-        "clang-analyzer-deadcode.DeadStores",
-        "clang-analyzer-nullablity.*",
-        "clang-analyzer-optin.*",
-        "clang-analyzer-osx.*",
-        "clang-analyzer-security.*",
-        "clang-analyzer-unix.*",
-        "clang-analyzer-valist.*"
+        "*"
     ],
     "editor.formatOnSave": true,
     "gitlens.telemetry.enabled": false,
@@ -136,4 +126,5 @@
         "--clang-tidy",
         "--background-index"
     ],
+    "C_Cpp.codeAnalysis.clangTidy.enabled": true,
 }
