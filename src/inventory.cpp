@@ -2080,15 +2080,6 @@ bool search_container_for_vnum(ObjectPtr obj, int vnum)
 int find_door(CharacterPtr ch, char *type, char *dir)
 {
   int door;
-  const char *dirs[] =
-      {
-          "north",
-          "east",
-          "south",
-          "west",
-          "up",
-          "down",
-          "\n"};
 
   if (*dir) /* a direction was specified */
   {
