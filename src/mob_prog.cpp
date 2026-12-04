@@ -3854,35 +3854,18 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
   return;
 }
 
-/***************************************************************************
- * Global function code and brief comments.
- */
-
-/* The next two routines are the basic trigger types. Either trigger
- *  on a certain percent, or trigger on a keyword or word phrase.
- *  To see how this works, look at the various trigger routines..
- */
-// Returns true if match
-// false if no match
 int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, ObjectPtr obj, void *vo, int type, bool reverse)
 // reverse ALSO IMPLIES IT ALSO ONLY CHECKS THE FIRST WORD
 {
+  if (arg.isEmpty() || (actor && actor->isNonPlayer()))
+    return false;
 
-  char temp1[MAX_STRING_LENGTH]{};
-  char temp2[MAX_STRING_LENGTH]{};
-  char word[MAX_INPUT_LENGTH]{};
-  mob_prog_data *mprg{};
-  mob_prog_data *next{};
-  char *list{};
-  char *start{};
-  char *dupl{};
-  char *end{};
-  int i{};
+  arg = arg.remove('\n').trimmed().toLower();
+  qDebug("[%s]", qPrintable(arg));
   int retval{};
-  bool done{};
-  //  for ( mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs; mprg != nullptr; mprg
-  //= next )
-  mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;
+
+  auto mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;
+  bool done = false;
   if (!mprg)
   {
     done = true;
@@ -3890,79 +3873,46 @@ int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, 
   }
 
   mprog_command_num = 0;
+  mob_prog_data *next{};
   for (; mprg != nullptr; mprg = next)
   {
     mprog_command_num++;
     next = mprg->next;
     if (mprg->type & type)
     {
-      if (!reverse)
-        strcpy(temp1, qPrintable(mprg->arglist));
-      else
-        strcpy(temp1, arg.toStdString().c_str());
-
-      list = temp1;
-      for (i = 0; i < (signed)strlen(list); i++)
-        list[i] = LOWER(list[i]);
-
-      if (!reverse)
-        strcpy(temp2, arg.toStdString().c_str());
-      else
-        strcpy(temp2, qPrintable(mprg->arglist));
-
-      dupl = temp2;
-      for (i = 0; i < (signed)strlen(dupl); i++)
-        dupl[i] = LOWER(dupl[i]);
-      if ((list[0] == 'p') && (list[1] == ' '))
+      QStringList needles;
+      if (mprg->arglist.startsWith("p "))
       {
-        list += 2;
-        while ((start = strstr(dupl, list)))
-          if ((start == dupl || *(start - 1) == ' ') && (*(end = start + strlen(list)) == ' ' || *end == '\n' || *end == '\0'
-                                                         // allow punctuation at the end
-                                                         || *end == '.' || *end == '?' || *end == '!'))
-          {
-            retval = 1;
-            auto buffer = strdup(qPrintable(mprg->comlist));
-            mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
-            free(buffer);
-            if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-              return retval;
-            break;
-          }
-          else
-            dupl = start + 1;
+        auto buffer = mprg->arglist;
+        buffer.remove(0, 2);
+        needles.append(buffer);
       }
       else
       {
-        list = one_argument(list, word);
-        for (; word[0] != '\0'; list = one_argument(list, word))
+        needles = mprg->arglist.toLower().split(' ');
+      }
+
+      for (const auto &needle : needles)
+      {
+        if (needle == arg)
         {
-          while ((start = strstr(dupl, word)))
-            if ((start == dupl || *(start - 1) == ' ') && (*(end = start + strlen(word)) == ' ' || *end == '\n' || *end == '\0'
-                                                           // allow punctuation at the end
-                                                           || *end == '.' || *end == '?' || *end == '!'))
-            {
-              retval = 1;
-              auto buffer = strdup(qPrintable(mprg->comlist));
-              mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
-              free(buffer);
-              if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-                return retval;
-              break;
-            }
-            else
-              dupl = start + 1;
-          if (reverse)
-            break;
+          retval = 1;
+          auto buffer = strdup(qPrintable(mprg->comlist));
+          mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
+          free(buffer);
+          if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
+            return retval;
         }
       }
     }
+
     if (next == nullptr && !done)
     {
       done = true;
       next = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobspec;
     }
   }
+
   return retval;
 }
 
