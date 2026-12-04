@@ -3950,11 +3950,23 @@ void zone_update(void)
       continue;
     }
 
-    if ((zone.age < zone.lifetime) &&
-        ((zone.reset_mode == 1 && zone.isEmpty()) ||
-         zone.reset_mode == 2))
+    if (zone.age < zone.lifetime)
     {
-      zone.age++;
+      switch (zone.reset_mode)
+      {
+      case 0: // Dont update
+        zone.age++;
+        continue;
+        break;
+      case 1: // Repopifempty
+        if (zone.isEmpty())
+          zone.age++;
+        break;
+      case 2: // always repop
+        zone.age++;
+        break;
+      }
+
       continue;
     }
 
@@ -3972,6 +3984,7 @@ void zone_update(void)
     {
       zone.num_mob_first_repop = zone.num_mob_on_repop;
     }
+    zone.age = 0;
   }
 
   DC::getInstance()->removeDead();

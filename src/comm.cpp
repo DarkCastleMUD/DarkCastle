@@ -182,7 +182,6 @@ void report_debug_logging();
 
 /* extern fcnts */
 void pulse_takeover(void);
-void zone_update(void);
 void point_update(void); /* In limits.c */
 void food_update(void);  /* In limits.c */
 void object_activity(quint64 pulse_type);
