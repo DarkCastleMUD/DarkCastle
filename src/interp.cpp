@@ -630,12 +630,12 @@ int search_block(QString needle, QStringList list, bool exact)
     for (auto i = 0; i < list.size(); i++)
     {
       auto haystack = list[i];
-      if (haystack.size() == 0 && needle.size() == 0)
+      if (haystack.isEmpty() && needle.isEmpty())
       {
         return i;
       }
 
-      if (needle.size() > 0 && !haystack.compare(needle))
+      if (!needle.isEmpty() && haystack.startsWith(needle))
       {
         return i;
       }
