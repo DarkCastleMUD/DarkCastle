@@ -56,90 +56,62 @@ void Zone::setDiedThisTick(quint64 died)
 
 bool Zone::isModified(void)
 {
-  return isSet(zone_flags, MODIFIED);
+  return isSet(zone_flags, Zone::Flag::MODIFIED);
 }
 
 void Zone::setModified(bool flag)
 {
   if (flag)
   {
-    SET_BIT(zone_flags, MODIFIED);
+    SET_BIT(zone_flags, Zone::Flag::MODIFIED);
   }
   else
   {
-    REMOVE_BIT(zone_flags, MODIFIED);
+    zone_flags.setFlag(Zone::Flag::MODIFIED, false);
   }
 }
 
 bool Zone::isTown(void)
 {
-  return isSet(zone_flags, IS_TOWN);
+  return isSet(zone_flags, Zone::Flag::IS_TOWN);
 }
 
-void Zone::setTown(bool flag)
+void Zone::setTown(bool enable)
 {
-  if (flag)
-  {
-    SET_BIT(zone_flags, IS_TOWN);
-  }
-  else
-  {
-    REMOVE_BIT(zone_flags, IS_TOWN);
-  }
+  zone_flags.setFlag(Zone::Flag::IS_TOWN, enable);
 }
 
 bool Zone::isNoTeleport(void)
 {
-  return isSet(zone_flags, NO_TELEPORT);
+  return isSet(zone_flags, Zone::Flag::NO_TELEPORT);
 }
 
-void Zone::setNoTeleport(bool flag)
+void Zone::setNoTeleport(bool enable)
 {
-  if (flag)
-  {
-    SET_BIT(zone_flags, NO_TELEPORT);
-  }
-  else
-  {
-    REMOVE_BIT(zone_flags, NO_TELEPORT);
-  }
+  zone_flags.setFlag(Zone::Flag::NO_TELEPORT, enable);
 }
 
 bool Zone::isNoClaim(void)
 {
-  return isSet(zone_flags, NOCLAIM);
+  return isSet(zone_flags, Zone::Flag::NOCLAIM);
 }
 
-void Zone::setNoClaim(bool flag)
+void Zone::setNoClaim(bool enable)
 {
-  if (flag)
-  {
-    SET_BIT(zone_flags, NOCLAIM);
-  }
-  else
-  {
-    REMOVE_BIT(zone_flags, NOCLAIM);
-  }
+  zone_flags.setFlag(Zone::Flag::NOCLAIM, enable);
 }
 
 bool Zone::isNoHunt(void)
 {
-  return isSet(zone_flags, NOHUNT);
+  return isSet(zone_flags, Zone::Flag::NOHUNT);
 }
 
-void Zone::setNoHunt(bool flag)
+void Zone::setNoHunt(bool enable)
 {
-  if (flag)
-  {
-    SET_BIT(zone_flags, NOHUNT);
-  }
-  else
-  {
-    REMOVE_BIT(zone_flags, NOHUNT);
-  }
+  zone_flags.setFlag(Zone::Flag::NOHUNT, enable);
 }
 
-void Zone::setZoneFlags(quint64 flags)
+void Zone::setZoneFlags(Flags flags)
 {
   zone_flags = flags;
 }

@@ -534,14 +534,14 @@ command_return_t zedit_lifetime(CharacterPtr ch, QStringList arguments, Zone &zo
   bool ok = false;
   quint64 ticks = text.toULongLong(&ok);
 
-  if (!ok || ticks > 32000)
+  if (!ok || !ticks || ticks > 32000)
   {
     ch->sendln("You much choose between 1 and 32000.");
     return ReturnValue::eFAILURE;
   }
 
-  ch->send(QStringLiteral("Zone %1's lifetime changed from %2 to %3.\n").arg(zone.getID()).arg(zone.lifespan).arg(ticks));
-  zone.lifespan = ticks;
+  ch->send(QStringLiteral("Zone %1's lifetime changed from %2 to %3.\n").arg(zone.getID()).arg(zone.lifetime).arg(ticks));
+  zone.lifetime = ticks;
 
   return ReturnValue::eSUCCESS;
 }

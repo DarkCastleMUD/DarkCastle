@@ -1910,7 +1910,7 @@ void Zone::write(FILEPtr fl)
   dc_fprintf(fl, "V2\n");
   dc_fprintf(fl, "#%llu\n", (id_ ? (bottom / 100) : 0));
   dc_fprintf(fl, "%s~\n", NameC());
-  dc_fprintf(fl, "%llu %llu %d %llu %d\n", top, lifespan, reset_mode, zone_flags, continent);
+  dc_fprintf(fl, "%llu %llu %d %llu %d\n", top, lifetime, reset_mode, zone_flags, continent);
 
   for (int i = 0; i < cmd.size(); i++)
   {
@@ -2044,9 +2044,9 @@ zone_t DC::read_one_zone(FILEPtr fl, QString zone_filename)
   zone.repops_without_deaths = -1;
   zone.repops_with_bonus = 0;
 
-  zone.lifespan = fread_int(fl, 0, 64000);
+  zone.lifetime = fread_int(fl, 0, 64000);
   zone.reset_mode = fread_int(fl, 0, 64000);
-  zone.setZoneFlags(fread_bitvector(fl, 0, 2147483467));
+  zone.setZoneFlags(Zone::Flags::fromInt(fread_bitvector(fl, 0, 2147483467)));
 
   // if its old version set the altered flag so that
   // this zone will be saved with new format soon
@@ -3950,7 +3950,7 @@ void zone_update(void)
       continue;
     }
 
-    if (zone.age < zone.lifespan && !(zone.reset_mode == 1 && !zone.isEmpty()))
+    if (zone.age < zone.lifetime && !(zone.reset_mode == 1 && !zone.isEmpty()))
     {
       zone.age++;
       continue;
