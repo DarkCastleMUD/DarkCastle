@@ -215,7 +215,7 @@ void Connection::parse_action(parse_t action, QString str)
   }
 
   case parse_t::INSERT:
-    if (!line_low)
+    if (line_low < 1)
     {
       write_to_output("Line number must be higher than 0.\n");
       return;
@@ -239,7 +239,7 @@ void Connection::parse_action(parse_t action, QString str)
       write_to_output("Buffer is empty, nothing to change.\n");
       return;
     }
-    if (!line_low)
+    if (line_low < 1)
     {
       write_to_output("Line number must be higher than 0.\n");
       return;
