@@ -74,7 +74,7 @@ bool obj_to_obj(ObjectPtr obj, ObjectPtr obj_to);
 bool obj_to_obj(ObjectPtrs obj, ObjectPtr obj_to);
 int obj_from_obj(ObjectPtr obj);
 
-ObjectPtr get_obj_in_list(char *name, ObjectPtr list);
+ObjectPtr get_obj_in_list(const char *name, ObjectPtr list);
 ObjectPtr get_obj_in_list_num(int num, ObjectPtr list);
 ObjectPtr get_obj(char *name);
 ObjectPtr get_obj(int vnum);

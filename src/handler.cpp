@@ -443,7 +443,7 @@ bool still_affected_by_poison(CharacterPtr ch)
   return 0;
 }
 
-const set_data set_list[] = {
+const QList<set_data> DC::set_list = {
     {"Ascetic's Focus",
      19,
      {2700, 6904, 8301, 8301, 9567, 9567, 12108, 14805, 15621, 21718, 22302, 22314, 22600, 22601, 22602, 24815, 24815, 24816, 26237},
@@ -558,24 +558,24 @@ void add_set_stats(CharacterPtr ch, ObjectPtr obj, int flag, int pos)
   int z = 0, y;
   // Quadruple nested for. Annoying, but it's gotta be done.
 
-  for (; *(set_list[z].SetName) != '\n'; z++)
-    for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
-      if (set_list[z].vnum[y] == obj_vnum)
+  for (; z < DC::set_list.size(); z++)
+    for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
+      if (DC::set_list[z].vnum[y] == obj_vnum)
       { // Aye, 'tis part of a set.
         if ((obj_vnum == 4818 || obj_vnum == 4819) && pos == WEAR_HANDS)
           continue;
-        for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
+        for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
         {
-          if (set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
+          if (DC::set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
             continue;
-          if (set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
+          if (DC::set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
             continue;
           bool found = false, doublea = false;
           for (i = 0; i < MAX_WEAR; i++)
           {
-            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == set_list[z].vnum[y])
+            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == DC::set_list[z].vnum[y])
             {
-              if (y > 0 && !doublea && set_list[z].vnum[y] == set_list[z].vnum[y - 1])
+              if (y > 0 && !doublea && DC::set_list[z].vnum[y] == DC::set_list[z].vnum[y - 1])
               {
                 doublea = true;
                 continue;
@@ -598,8 +598,8 @@ void add_set_stats(CharacterPtr ch, ObjectPtr obj, int flag, int pos)
         // By gawd, they just completed the set.
         if (ch->affected_by_spell(BASE_SETS + z))
           return;
-        if (!flag && set_list[z].Set_Wear_Message != nullptr)
-          send_to_char(set_list[z].Set_Wear_Message, ch);
+        if (!flag && DC::set_list[z].Set_Wear_Message != nullptr)
+          send_to_char(DC::set_list[z].Set_Wear_Message, ch);
         switch (z)
         {
         case SET_SAIYAN: // (aka Ascetic's Focus)
@@ -829,22 +829,22 @@ void remove_set_stats(CharacterPtr ch, ObjectPtr obj, int flag)
   int z = 0, y;
   // Quadruply nested for. Annoying, but it's gotta be done.
   // I'm sure "quadruply" is a word.
-  for (; *(set_list[z].SetName) != '\n'; z++)
-    for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
-      if (set_list[z].vnum[y] == obj_vnum)
+  for (; z < DC::set_list.size(); z++)
+    for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
+      if (DC::set_list[z].vnum[y] == obj_vnum)
       { // Aye, 'tis part of a set.
-        for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
+        for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
         {
-          if (set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
+          if (DC::set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
             continue;
-          if (set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
+          if (DC::set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
             continue;
           bool found = false, doublea = false;
           for (i = 0; i < MAX_WEAR; i++)
           {
-            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == set_list[z].vnum[y])
+            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == DC::set_list[z].vnum[y])
             {
-              if (y > 0 && !doublea && set_list[z].vnum[y] == set_list[z].vnum[y - 1])
+              if (y > 0 && !doublea && DC::set_list[z].vnum[y] == DC::set_list[z].vnum[y - 1])
               {
                 doublea = true;
                 continue;
@@ -858,8 +858,8 @@ void remove_set_stats(CharacterPtr ch, ObjectPtr obj, int flag)
         }
         // Remove it
         affect_from_char(ch, BASE_SETS + z);
-        if (!flag && set_list[z].Set_Remove_Message != nullptr)
-          send_to_char(set_list[z].Set_Remove_Message, ch);
+        if (!flag && DC::set_list[z].Set_Remove_Message != nullptr)
+          send_to_char(DC::set_list[z].Set_Remove_Message, ch);
         break;
       }
 }
@@ -2797,7 +2797,7 @@ int get_number(char **name)
 }
 
 /* Search a given list for an object, and return a pointer to that object */
-ObjectPtr get_obj_in_list(char *name, ObjectPtr list)
+ObjectPtr get_obj_in_list(const char *name, ObjectPtr list)
 {
   ObjectPtr i;
   int j, number;
@@ -5228,9 +5228,9 @@ skill_results_t find_skills_by_name(QString name)
   }
 
   // sets?
-  for (auto i = 0; *set_list[i].SetName != '\n'; i++)
+  for (auto i = 0; i < DC::set_list.size(); i++)
   {
-    if (add_matching_results(results, name, set_list[i].SetName, i + BASE_SETS) == MatchType::Exact)
+    if (add_matching_results(results, name, DC::set_list[i].SetName, i + BASE_SETS) == MatchType::Exact)
     {
       return results;
     }
@@ -5370,8 +5370,8 @@ int find_skill_num(char *name)
       return (i + SKILL_SONG_BASE);
 
   // sets?
-  for (i = 0; *set_list[i].SetName != '\n'; i++)
-    if (name_length <= strlen(set_list[i].SetName) && !str_n_nosp_cmp(name, set_list[i].SetName, name_length))
+  for (i = 0; i < DC::set_list.size(); i++)
+    if (name_length <= DC::set_list[i].SetName.size() && !str_n_nosp_cmp(name, DC::set_list[i].SetName, name_length))
       return (i + BASE_SETS);
   // timers/other stuff
   switch (LOWER(*name))

@@ -530,6 +530,7 @@ public:
   static const QStringList dirs;
   static const QList<bestowable_god_commands_type> bestowable_god_commands;
   static const QMap<QString, mprog_ifs> ifcheck;
+  static const QList<class set_data> set_list;
 
   Connection *descriptor_list = {}; /* master desc list */
   server_descriptor_list_t server_descriptor_list;

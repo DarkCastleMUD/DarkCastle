@@ -1050,7 +1050,7 @@ int attempt_move(CharacterPtr ch, cmd_t cmd, int is_retreat)
 //   1 : If success.
 //   0 : If fail
 //  -1 : If dead.
-int do_move(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_move(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   return attempt_move(ch, cmd);
 }

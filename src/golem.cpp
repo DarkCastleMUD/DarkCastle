@@ -45,11 +45,11 @@ ObjectPtr obj_store_to_char(CharacterPtr ch, FILEPtr fpsave, ObjectPtr last_cont
 class golem_data
 { // This is how a golem looks.
 public:
-  char *keyword;
-  char *name;
-  char *short_desc;
-  char *long_desc;
-  char *description;
+  QString keyword;
+  QString name;
+  QString short_desc;
+  QString long_desc;
+  QString description;
   int max_hp;
   int roll1, roll2;  // Damage maxes
   int dam, hit;      // bonus maxes
@@ -57,12 +57,12 @@ public:
   int special_aff;   // Special affect(s). (iron)
   int special_res;   // Resists(stone).
   int ac;            // armor
-  char *creation_message;
-  char *shatter_message;
-  char *release_message;
+  QString creation_message;
+  QString shatter_message;
+  QString release_message;
 };
 
-const golem_data golem_list[] = {
+QList<golem_data> golem_list = {
     {"iron", "iron golem enchanted", "an enchanted iron golem", "A powerfully enchanted iron golem stands here, guarding its master.\n", "The iron golem is bound by its master's magics.  A mindless automaton,\nthe iron golem is one of the most powerful forces available in \na wizard's arsenal.  Nearly a full 8 feet tall and weighing several\ntons, this behemoth of pure iron is absolutely loyal to its master and\nsilently follows commands without fail.\n", 1400, 15, 5, 25, 50, {107, 108, 109, 0, 7004}, AFF_LIGHTNINGSHIELD, 0, -100, "There is a grinding and shrieking of metal as an iron golem is slowly formed.\n", "Unable to sustain further damage, the iron golem falls into unrecoverable scrap.", "As the magic binding it is released, the iron golem rusts to pieces."},
     {"stone", "stone enchanted golem", "an enchanted stone golem", "A powerfully enchanted stone golem stands here, guarding its master.\n", "The stone golem is bound by its caster's magics.  A mindless automaton,\nthe stone golem is one of the sturdiest and most resilliant creatures\nknown in the realms.  Nearly a full 8 feet tall and weighing several\ntons, this mountain of rock is absolutely loyal to its master and\nsilently follows orders without fail.\n", 2000, 5, 5, 25, 50, {104, 105, 106, 0, 7003}, -1, ISR_PIERCE, -100, "There is a deep rumbling as a stone golem slowly rises from the ground.\n", "Unable to sustain further damage, the stone golem shatters to pieces.", "As the magic binding it is released, the golem crumbles to dust."}};
 
@@ -227,10 +227,10 @@ void advance_golem_level(CharacterPtr golem)
 void set_golem(CharacterPtr golem, int golemtype)
 { // Set the basics.
   GET_RACE(golem) = RACE_GOLEM;
-  golem->short_desc = str_hsh(golem_list[golemtype].short_desc);
+  golem->short_desc = golem_list[golemtype].short_desc;
   golem->setName(golem_list[golemtype].name);
-  golem->long_desc = str_hsh(golem_list[golemtype].long_desc);
-  golem->description = str_hsh(golem_list[golemtype].description);
+  golem->long_desc = golem_list[golemtype].long_desc;
+  golem->description = golem_list[golemtype].description;
   golem->title = 0;
   golem->affected_by[0] = 0;
   golem->affected_by[1] = 0;

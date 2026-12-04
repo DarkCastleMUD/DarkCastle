@@ -283,6 +283,11 @@ int str_cmp(QString arg1, QString arg2)
   return arg1.compare(arg2, Qt::CaseInsensitive);
 }
 
+QString str_nospace(QString stri)
+{
+  return stri.replace(' ', '_');
+}
+
 // Tested in TestUtility::test_str_nospace
 char *str_nospace(const char *stri)
 {
@@ -318,6 +323,15 @@ int str_nosp_cmp(const char *arg1, const char *arg2)
 int str_nosp_cmp(QString arg1, QString arg2)
 {
   return str_nosp_cmp(arg1.toStdString().c_str(), arg2.toStdString().c_str());
+}
+
+int str_n_nosp_cmp(QString arg1, QString arg2, int size)
+{
+  auto tmp_arg1 = str_nospace(arg1);
+  tmp_arg1.truncate(size);
+  auto tmp_arg2 = str_nospace(arg2);
+  tmp_arg2.truncate(size);
+  return tmp_arg1.compare(tmp_arg2);
 }
 
 // Tested in TestUtility::test_str_n_nosp_cmp_c_string
@@ -2073,7 +2087,7 @@ QString get_skill_name(int skillnum)
   else if (skillnum >= SKILL_INNATE_BASE && skillnum <= SKILL_INNATE_MAX)
     return innate_skills[skillnum - SKILL_INNATE_BASE];
   else if (skillnum >= BASE_SETS && skillnum <= SET_MAX)
-    return set_list[skillnum - BASE_SETS].SetName;
+    return DC::set_list[skillnum - BASE_SETS].SetName;
   else if (skillnum >= RESERVED_BASE && skillnum <= RESERVED_MAX)
     return reserved[skillnum - RESERVED_BASE];
   return {};

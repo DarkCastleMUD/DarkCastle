@@ -233,7 +233,7 @@ int do_batter(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_brace(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_brace(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room;
   room_direction_data *back, *exit;

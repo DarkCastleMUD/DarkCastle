@@ -18,7 +18,7 @@ class follow_type;
 void debug_point();
 
 /* Here are our function prototypes */
-int noncombat_damage(CharacterPtr ch, int dam, char *char_death_msg, char *room_death_msg, char *death_log_msg, int type);
+int noncombat_damage(CharacterPtr ch, int dam, const char *char_death_msg, const char *room_death_msg, const char *death_log_msg, int type);
 int getRealSpellDamage(CharacterPtr ch);
 
 #define FIRST WEAR_WIELD

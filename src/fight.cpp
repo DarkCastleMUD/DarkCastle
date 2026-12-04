@@ -2890,8 +2890,7 @@ int DC::damage(CharacterPtr ch, CharacterPtr victim, int dam, int weapon_type, i
 
 // this function deals damage in noncombat situations (falls, drowning, etc.)
 // returns standard returnvals.h return codes
-int noncombat_damage(CharacterPtr ch, int dam, char *char_death_msg,
-                     char *room_death_msg, char *death_log_msg, int type)
+int noncombat_damage(CharacterPtr ch, int dam, const char *char_death_msg, const char *room_death_msg, const char *death_log_msg, int type)
 {
   int kill_type = TYPE_CHOOSE;
 
