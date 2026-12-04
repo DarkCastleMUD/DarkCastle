@@ -2507,10 +2507,6 @@ int do_mclone(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  // clone_mobile assigns the start of character_list to be mob
-  // This undos the change
-  DC::getInstance()->mob_index[src].qty--;
-
   auto &character_list = DC::getInstance()->character_list;
   character_list.erase(mob);
   mob->mobdata->vnum_ = dst;

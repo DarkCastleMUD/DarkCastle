@@ -299,6 +299,7 @@ QString fread_word(QTextStream &);
 void delete_item_from_index(vnum_t vnum);
 void delete_mob_from_index(vnum_t vnum);
 QString qDebugQTextStreamLine(QTextStream &stream, QString message = "Current line");
+quint64 countMobsInWorld(quint64 vnum);
 
 int64_t fread_int(FILEPtr fl, int64_t minval, int64_t maxval, bool warnings = true);
 int64_t fread_int(std::ifstream &in, int64_t beg_range, int64_t end_range);

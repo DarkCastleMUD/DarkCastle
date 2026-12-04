@@ -3967,8 +3967,12 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   if (ch->desc && ch->desc->original_character)
     do_return(ch, "", cmd_t::LOOK);
 
-  if (ch->isNonPlayer() && DC::getInstance()->mob_index.contains(ch->mobdata->vnum_))
+  if (ch->isNonPlayer() &&
+      DC::getInstance()->mob_index.contains(ch->mobdata->vnum_) &&
+      DC::getInstance()->mob_index[ch->mobdata->vnum_].qty > 0)
+  {
     DC::getInstance()->mob_index[ch->mobdata->vnum_].qty--;
+  }
 
   if (pull || isGolem)
   {

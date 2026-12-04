@@ -621,9 +621,10 @@ command_return_t mob_stat(CharacterPtr ch, CharacterPtr k)
   if (k->isNonPlayer())
   {
     sprintf(buf,
-            "$3%s$R - $3Name$R: [%s]  $3VNum$R: %llu  $3In room:$R %d $3Mobile type:$R ",
+            "$3%s$R - $3Name$R: [%s]  $3VNum$R: %llu  $3QTY:$R %llu  $3In room:$R %d $3Mobile type:$R ",
             (k->isPlayer() ? "PC" : "MOB"), GET_NAME(k),
-            (k->isNonPlayer() ? k->mobdata->vnum_ : 0),
+            (k->isNonPlayer() ? k->mobdata->vnum_ : 0ULL),
+            (k->isNonPlayer() ? countMobsInWorld(k->mobdata->vnum_) : 0ULL),
             k->in_room == DC::NOWHERE ? -1 : DC::getInstance()->world[k->in_room].number);
 
     sprinttype(GET_MOB_TYPE(k), mob_types, buf2);

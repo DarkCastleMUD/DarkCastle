@@ -5167,7 +5167,7 @@ void free_char(CharacterPtr ch, Trace trace)
   {
     if (ch->mobdata->vnum_ &&
         DC::getInstance()->mob_index.contains(ch->mobdata->vnum_) &&
-        DC::getInstance()->mob_index[ch->mobdata->vnum_].qty)
+        DC::getInstance()->mob_index[ch->mobdata->vnum_].qty > 0)
     {
       DC::getInstance()->mob_index[ch->mobdata->vnum_].qty--;
     }
