@@ -1908,7 +1908,7 @@ int process_input(class Connection *t)
       }
       else
       {
-        logsocket(u"Connection broken by peer %1 not playing a character."_s.arg(t->getPeerAddress().toString()));
+        // logsocket(u"Connection broken by peer %1 not playing a character."_s.arg(t->getPeerAddress().toString()));
       }
 
       return -1;
