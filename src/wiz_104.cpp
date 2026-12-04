@@ -469,13 +469,14 @@ int Zone::show_info(CharacterPtr ch)
   if (continent && (unsigned)continent < continent_names.size())
     continent_name = continent_names.at(continent);
 
-  ch->send(QString("$3Name:$R %1\n"
-                   "$3Filename:$R %2\n"
-                   "$3Starts:$R    %3 $3Ends:$R  %4     $3Continent:$R %5\n"
-                   "$3Starts:$R    %6 $3Ends:$R  %7\n"
-                   "$3Lifetime:$R  %8 $3Age:$R   %9     $3Left:$R   %10\n"
-                   "$3PC'sInZone:$R  %11 $3Mode:$R %12 $3Last full reset:$R %13 %14\n"
+  ch->send(QString("$3ID:$R %1\n$3Name:$R %2\n"
+                   "$3Filename:$R %3\n"
+                   "$3Starts:$R    %4 $3Ends:$R  %5     $3Continent:$R %6\n"
+                   "$3Starts:$R    %7 $3Ends:$R  %8\n"
+                   "$3Lifetime:$R  %9 $3Age:$R   %10     $3Left:$R   %11\n"
+                   "$3PC'sInZone:$R  %12 $3Mode:$R %13 $3Last full reset:$R %14 %15\n"
                    "$3Flags:$R ")
+               .arg(id_)
                .arg(Name())
                .arg(filename)
                .arg(bottom, 6)
