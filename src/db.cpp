@@ -3950,14 +3950,11 @@ void zone_update(void)
       continue;
     }
 
-    if (zone.age < zone.lifetime && !(zone.reset_mode == 1 && !zone.isEmpty()))
+    if ((zone.age < zone.lifetime) &&
+        ((zone.reset_mode == 1 && zone.isEmpty()) ||
+         zone.reset_mode == 2))
     {
       zone.age++;
-      continue;
-    }
-
-    if (zone.reset_mode == 1 && !zone.isEmpty())
-    {
       continue;
     }
 

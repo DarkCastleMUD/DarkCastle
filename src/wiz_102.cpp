@@ -542,6 +542,7 @@ command_return_t zedit_lifetime(CharacterPtr ch, QStringList arguments, Zone &zo
 
   ch->send(QStringLiteral("Zone %1's lifetime changed from %2 to %3.\n").arg(zone.getID()).arg(zone.lifetime).arg(ticks));
   zone.lifetime = ticks;
+  zone.age = 0;
 
   return ReturnValue::eSUCCESS;
 }
