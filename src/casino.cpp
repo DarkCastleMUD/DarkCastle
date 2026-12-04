@@ -795,13 +795,12 @@ void check_insurance(table_data *tbl)
     pulse_table_bj(tbl);
   }
 }
-char *hand_thing(player_data *plr)
+QString hand_thing(player_data *plr)
 {
   if (hands(plr) <= 1)
-    return "";
-  static char buf[MAX_STRING_LENGTH];
-  sprintf(buf, " for hand %d", hand_number(plr));
-  return &buf[0];
+    return {};
+
+  return u" for hand %1"_s.arg(hand_number(plr));
 }
 
 void pulse_table_bj(table_data *tbl, int recall)
@@ -815,10 +814,7 @@ void pulse_table_bj(table_data *tbl, int recall)
 
   if (tbl->cr)
   {
-    char buf[MAX_STRING_LENGTH];
-    sprintf(buf, "$B$7The dealer says 'It's your turn, %s, what would you like to do%s?'$R\n",
-            GET_NAME(tbl->cr->ch), hand_thing(tbl->cr));
-    send_to_table(buf, tbl);
+    send_to_table(u"$B$7The dealer says 'It's your turn, %1, what would you like to do%2?'$R\n"_s.arg(GET_NAME(tbl->cr->ch)).arg(hand_thing(tbl->cr)), tbl);
     tbl->handnr++;
     add_timer(tbl->cr);
   }
@@ -1650,7 +1646,7 @@ int has_pair(int hand[5])
   return false;
 }
 
-char *cardname(int card)
+QString cardname(int card)
 {
   switch (card)
   {
@@ -1682,50 +1678,47 @@ char *cardname(int card)
   return "Invalid";
 }
 
-char *hand_name(int hand[5])
+QString hand_name(int hand[5])
 {
-  char buf[MAX_STRING_LENGTH];
-  buf[0] = '\0';
   int i = 0;
   if (has_rsf(hand))
     return "Royal Straight Flush";
   else if ((i = has_sf(hand)))
   {
-    sprintf(buf, "%s-high Straight Flush", cardname(i));
+    return u"%1-high Straight Flush"_s.arg(cardname(i));
   }
   else if ((i = has_4kind(hand)))
   {
-    sprintf(buf, "Four of a kind, %ss", cardname(i));
+    return u"Four of a kind, %1s"_s.arg(cardname(i));
   }
   else if ((i = has_fhouse(hand)))
   {
-    sprintf(buf, "Full House, %s over %ss", cardname(i / 1000), cardname(i - (i / 1000) * 1000));
+    return u"Full House, %1 over %2s"_s.arg(cardname(i / 1000)).arg(cardname(i - (i / 1000) * 1000));
   }
   else if ((i = has_flush(hand)))
   {
-    sprintf(buf, "%s-high Flush", cardname(i));
+    return u"%1-high Flush"_s.arg(cardname(i));
   }
   else if ((i = has_straight(hand)))
   {
-    sprintf(buf, "%s-high Straight", cardname(i));
+    return u"%1-high Straight"_s.arg(cardname(i));
   }
   else if ((i = has_3kind(hand)))
   {
-    sprintf(buf, "Three of a kind, %ss", cardname(i));
+    return u"Three of a kind, %1s"_s.arg(cardname(i));
   }
   else if ((i = has_2pair(hand)))
   {
-    sprintf(buf, "Two Pair, %ss and %ss", cardname(i / 1000), cardname(i - (i / 1000) * 1000));
+    return u"Two Pair, %1s and %2s"_s.arg(cardname(i / 1000)).arg(cardname(i - (i / 1000) * 1000));
   }
   else if ((i = has_pair(hand)))
   {
-    sprintf(buf, "Pair of %ss", cardname(i));
+    return u"Pair of %1s"_s.arg(cardname(i));
   }
   else
   {
-    sprintf(buf, "%s high", cardname(highcard(hand)));
+    return u"%1 high"_s.arg(cardname(highcard(hand)));
   }
-  return str_dup(buf);
 }
 
 int get_hand(tplayer *tplr, int which)
@@ -1943,7 +1936,7 @@ public:
   bool button;
 };
 
-char *reel1[] = {
+const QStringList reel1 = {
     "$5Orange$R",
     "$B$2 Melon$R",
     "$B$6 Plum $R",
@@ -1965,7 +1958,7 @@ char *reel1[] = {
     "$B$0  BAR $R",
     "$B$6 Plum $R"};
 
-char *reel2[] = {
+const QStringList reel2 = {
     "$B$4Cherry$R",
     "$B$6 Plum $R",
     "$B$4Cherry$R",
@@ -1987,7 +1980,7 @@ char *reel2[] = {
     "$B$3 Bell $R",
     "$B$2Mln$R/$5Or$R"};
 
-char *reel3[] = {
+const QStringList reel3 = {
     "$B$3 Bell $R",
     "$5Orange$R",
     "$B$6 Plum $R",
@@ -2151,16 +2144,14 @@ void reel_spin(varg_t arg1, void *arg2, void *arg3)
   {
     stop1 = number(0, 19);
     send_to_room("You hear a loud clunk as the first stopper snaps into place.\n", machine->obj->in_room);
-    sprintf(buf, "%s    |      |\n", reel1[stop1]);
-    machine->ch->send(buf);
+    machine->ch->send(u"%1    |      |\n"_s.arg(reel1[stop1]));
     slot_timer(machine, stop1, -1, 2);
   }
   else if (stop2 < 0 && charExists(machine->ch) && verify_slot(machine))
   {
     stop2 = number(0, 19);
     send_to_room("You hear a loud clunk as the second stopper snaps into place.\n", machine->obj->in_room);
-    sprintf(buf, "%s %s    |\n", reel1[stop1], reel2[stop2]);
-    machine->ch->send(buf);
+    machine->ch->send(u"%1 %2    |\n"_s.arg(reel1[stop1]).arg(reel2[stop2]));
     slot_timer(machine, stop1, stop2, 2);
   }
   else if (charExists(machine->ch) && verify_slot(machine))
@@ -2168,8 +2159,7 @@ void reel_spin(varg_t arg1, void *arg2, void *arg3)
     int payout = 0;
     int stop3 = number(0, 19);
     send_to_room("You hear a loud clunk as the final stopper snaps into place.\n", machine->obj->in_room);
-    sprintf(buf, "%s %s %s\n", reel1[stop1], reel2[stop2], reel3[stop3]);
-    machine->ch->send(buf);
+    machine->ch->send(u"%1 %2 %3\n"_s.arg(reel1[stop1]).arg(reel2[stop2]).arg(reel3[stop3]));
 
     if (stop1 == 6 && stop2 == 3 && stop3 == 14)
       payout = 200;
@@ -2199,10 +2189,9 @@ void reel_spin(varg_t arg1, void *arg2, void *arg3)
       else
       {
         (DC::getInstance()->obj_index[machine->obj->vnum_].item)->obj_flags.value[1] = (int)machine->jackpot;
-        sprintf(buf, "A slot machine which displays '$R$BJackpot: %d %s!$1' sits here.", (int)machine->jackpot, machine->gold ? "coins" : "plats");
         // if(!ishashed(machine->obj->long_description)) dc_free(machine->obj->long_description);
-        machine->obj->long_description = str_dup(buf);
-        (DC::getInstance()->obj_index[machine->obj->vnum_].item)->long_description = buf;
+        machine->obj->long_description = u"A slot machine which displays '$R$BJackpot: %1 %2!$1' sits here."_s.arg(machine->jackpot).arg(machine->gold ? "coins" : "plats");
+        (DC::getInstance()->obj_index[machine->obj->vnum_].item)->long_description = machine->obj->long_description;
       }
     }
 
@@ -2386,7 +2375,7 @@ int slot_machine(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Cha
 
 /* Roulette! */
 
-char *roulette_display[] = {
+const QStringList roulette_display = {
     "$2$B0$R", "$4$B1$R", "$0$B2$R", "$4$B3$R", "$0$B4$R", "$4$B5$R", "$0$B6$R", "$4$B7$R", "$0$B8$R",
     "$4$B9$R", "$0$B10$R", "$0$B11$R", "$4$B12$R", "$0$B13$R", "$4$B14$R", "$0$B15$R", "$4$B16$R",
     "$0$B17$R", "$4$B18$R", "$4$B19$R", "$0$B20$R", "$4$B21$R", "$0$B22$R", "$4$B23$R", "$0$B24$R",
@@ -2438,7 +2427,7 @@ void send_wheel_bets(CharacterPtr ch, wheel_data *wheel)
 {
   int i, j;
   bool found = false;
-  char *bet_name[] = {
+  const QStringList bet_name = {
       "$B$0BLACK$R", "$4$BRED$R", "$BEVEN$R", "$BODD$R", "$B1-12$R", "$B13-24$R", "$B25-36$R", "$B1-9$R", "$B10-18$R",
       "$B19-27$R", "$B28-36$R"};
 
@@ -2457,7 +2446,7 @@ void send_wheel_bets(CharacterPtr ch, wheel_data *wheel)
           }
           else
             ch->send(" and");
-          csendf(ch, " a bet of %u on %s", wheel->plr[i]->bet_array[j], bet_name[j]);
+          ch->send(u" a bet of %1 on %2"_s.arg(wheel->plr[i]->bet_array[j]).arg(bet_name[j]));
         }
       }
       for (j = 11; j < 48; j++)
@@ -2471,7 +2460,7 @@ void send_wheel_bets(CharacterPtr ch, wheel_data *wheel)
           }
           else
             ch->send(" and");
-          csendf(ch, " a bet of %u on %s", wheel->plr[i]->bet_array[j], roulette_display[j - 11]);
+          ch->send(u" a bet of %1 on %2"_s.arg(wheel->plr[i]->bet_array[j]).arg(roulette_display[j - 11]));
         }
       }
     }
@@ -2564,7 +2553,7 @@ uint32_t check_roulette_wins(roulette_player *plr, int num)
     if (plr->bet_array[i] && num == i - 11)
     {
       tmp = 36 * plr->bet_array[i];
-      csendf(plr->ch, "You WIN %u coins on your bet of %s!\n", tmp, roulette_display[num]);
+      csendf(plr->ch, "You WIN %u coins on your bet of %s!\n", tmp, qPrintable(roulette_display[num]));
       winnings += tmp;
     }
   }
@@ -2575,17 +2564,17 @@ void send_roulette_message(wheel_data *wheel)
 {
   char buf[MAX_STRING_LENGTH];
 
-  char *introbuf[] = {
+  const QStringList introbuf = {
       "A silver blur rounds the outside of the wheel as it spins.\n",
       "The distinct sound of the metal ball rounding the wheel is heard.\n",
   };
-  char *middlebuf[] = {
+  const QStringList middlebuf = {
       "The ball bounces off of the",
       "The ball caroms off of the metal part of the",
       "The ball makes a clacking noise as it hits the",
       "Clacking noises fill the air as the ball hits the",
   };
-  char *endbuf[] = {
+  const QStringList endbuf = {
       "and immediately bounces out.\n",
       "and bounces almost straight up in the air.\n",
       "then short-hops a couple of spaces.\n",
@@ -2596,8 +2585,7 @@ void send_roulette_message(wheel_data *wheel)
     send_to_room(introbuf[number(0, 1)], wheel->obj->in_room);
   else
   {
-    sprintf(buf, "%s %s %s", middlebuf[number(0, 3)], roulette_display[number(0, 36)], endbuf[number(0, 3)]);
-    send_to_room(buf, wheel->obj->in_room);
+    send_to_room(u"%1 %2 %3"_s.arg(middlebuf[number(0, 3)]).arg(roulette_display[number(0, 36)]).arg(endbuf[number(0, 3)]), wheel->obj->in_room);
   }
 }
 
@@ -2607,7 +2595,7 @@ void wheel_stop(wheel_data *wheel)
   uint32_t payout = 0;
   char buf[MAX_STRING_LENGTH];
 
-  sprintf(buf, "The ball lands on %s!\n", roulette_display[num]);
+  sprintf(buf, "The ball lands on %s!\n", qPrintable(roulette_display[num]));
   send_to_room(buf, wheel->obj->in_room);
 
   for (int i = 0; i < 6; i++)
@@ -3060,16 +3048,16 @@ int roulette_table(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, C
         else
         {
           csendf(ch, "You add %u to your bet on %s.  The total bet is now %u coins.\n", bet,
-                 roulette_display[number], obj->wheel->plr[i]->bet_array[number + 11] + bet);
+                 qPrintable(roulette_display[number]), obj->wheel->plr[i]->bet_array[number + 11] + bet);
           sprintf(buf, "$n adds to $s bet on %s for a total of %u coins.",
-                  roulette_display[number], obj->wheel->plr[i]->bet_array[number + 11] + bet);
+                  qPrintable(roulette_display[number]), obj->wheel->plr[i]->bet_array[number + 11] + bet);
           act(buf, ch, 0, 0, TO_ROOM, 0);
         }
       }
       else
       {
-        csendf(ch, "You have placed a bet of %u on %s.\n", bet, roulette_display[number]);
-        sprintf(buf, "$n places a bet of %u on %s.", bet, roulette_display[number]);
+        csendf(ch, "You have placed a bet of %u on %s.\n", bet, qPrintable(roulette_display[number]));
+        sprintf(buf, "$n places a bet of %u on %s.", bet, qPrintable(roulette_display[number]));
         act(buf, ch, 0, 0, TO_ROOM, 0);
       }
       obj->wheel->plr[i]->bet_array[number + 11] += bet;
