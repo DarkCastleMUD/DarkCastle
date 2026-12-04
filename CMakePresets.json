@@ -51,7 +51,8 @@
             "description": "release build using Ninja generator",
             "inherits": "debug",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_CXX_FLAGS": "-Wno-write-strings"
             }
         },
         {
