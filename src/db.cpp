@@ -2875,11 +2875,11 @@ CharacterPtr DC::clone_mobile(vnum_t vnum)
   if (!vnum)
     return {};
 
-  if (mob_index[vnum].qty >= MAX_MOBS_SAME_VNUM)
-  {
-    logbug(u"Stopped attempt to clone mob %1 more than %2 times"_s.arg(vnum).arg(MAX_MOBS_SAME_VNUM));
-    return {};
-  }
+  // if (mob_index[vnum].qty >= MAX_MOBS_SAME_VNUM)
+  //{
+  //   logbug(u"Stopped attempt to clone mob %1 more than %2 times"_s.arg(vnum).arg(MAX_MOBS_SAME_VNUM));
+  //   return {};
+  // }
 
   auto mob = new Character(this);
   auto old = mob_index[vnum].mob;
