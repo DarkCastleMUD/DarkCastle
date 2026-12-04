@@ -4074,7 +4074,7 @@ void Zone::reset(ResetType reset_type)
         vnum_t mob_vnum = cmd[reset_cmd_index]->arg1;
         qsizetype mob_qty = cmd[reset_cmd_index]->arg2;
         room_t mob_room = cmd[reset_cmd_index]->arg3;
-        if (mob_qty == -1 || countMobsInWorld(mob_vnum) < mob_qty)
+        if (mob_qty > 0 && countMobsInWorld(mob_vnum) < mob_qty)
         {
           mob = DC::getInstance()->clone_mobile(mob_vnum);
           if (mob)
