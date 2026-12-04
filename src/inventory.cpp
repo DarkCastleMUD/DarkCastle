@@ -2201,6 +2201,7 @@ int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
       else
       {
         do_brace(EXIT(ch, door)->bracee, "");
+        EXIT(ch, door)->bracee = {};
         return do_open(ch, argument, cmd);
       }
     }

@@ -1869,6 +1869,11 @@ int reroll_trader(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
   {
     r = reroll_sessions[GET_NAME(ch)];
   }
+  if (r.state == reroll_t::reroll_states_t::PICKED_OBJ_TO_REROLL && r.orig_obj == nullptr)
+  {
+    reroll_sessions.erase(GET_NAME(ch));
+    r = {};
+  }
 
   obj_list_t obj_list = {};
   switch (cmd)

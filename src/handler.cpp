@@ -3877,6 +3877,16 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   if (ch->guarded_by)
     stop_guarding_me(ch);
 
+  if (ch->brace_at)
+    ch->brace_at->bracee = {};
+  if (ch->brace_exit)
+    ch->brace_exit->bracee = {};
+  ch->brace_at = {};
+  ch->brace_exit = {};
+
+  if (pull && ch->isPlayer() && ch->beacon)
+    extract_obj(ch->beacon);
+
   // make sure no eq left on char.  But only if pulling completely
   if (pull)
   {
