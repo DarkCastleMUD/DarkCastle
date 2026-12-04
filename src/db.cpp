@@ -4068,30 +4068,36 @@ void Zone::reset(ResetType reset_type)
       {
 
       case 'M': /* read a mobile */
-        if ((cmd[reset_cmd_index]->arg2 == -1 || cmd[reset_cmd_index]->lastPop == 0) && countMobsInWorld(cmd[reset_cmd_index]->arg1) < cmd[reset_cmd_index]->arg2 && (mob = DC::getInstance()->clone_mobile(cmd[reset_cmd_index]->arg1)))
+      {
+        last_cmd = 0;
+        last_mob = 0;
+        vnum_t mob_vnum = cmd[reset_cmd_index]->arg1;
+        qsizetype mob_qty = cmd[reset_cmd_index]->arg2;
+        room_t mob_room = cmd[reset_cmd_index]->arg3;
+        if (mob_qty == -1 || countMobsInWorld(mob_vnum) < mob_qty)
         {
-          char_to_room(mob, cmd[reset_cmd_index]->arg3);
-          cmd[reset_cmd_index]->lastPop = mob;
-          mob->mobdata->reset = cmd[reset_cmd_index];
-          GET_HOME(mob) = DC::getInstance()->world[cmd[reset_cmd_index]->arg3].number;
-          num_mob_on_repop++;
-          last_cmd = 1;
-          last_mob = 1;
-          selfpurge = false;
-          dc_->mprog_load_trigger(mob);
-          if (selfpurge)
+          mob = DC::getInstance()->clone_mobile(mob_vnum);
+          if (mob)
           {
-            mob = {};
-            last_mob = 0;
-            last_cmd = 0;
+            char_to_room(mob, mob_room);
+            cmd[reset_cmd_index]->lastPop = mob;
+            mob->mobdata->reset = cmd[reset_cmd_index];
+            GET_HOME(mob) = mob_room;
+            num_mob_on_repop++;
+            last_cmd = 1;
+            last_mob = 1;
+            selfpurge = false;
+            dc_->mprog_load_trigger(mob);
+            if (selfpurge)
+            {
+              mob = {};
+              last_mob = 0;
+              last_cmd = 0;
+            }
           }
         }
-        else
-        {
-          last_cmd = 0;
-          last_mob = 0;
-        }
-        break;
+      }
+      break;
 
       case 'O': /* Load object on the ground */
         if (cmd[reset_cmd_index]->arg2 == -1 || DC::getInstance()->obj_index[cmd[reset_cmd_index]->arg1].qty < cmd[reset_cmd_index]->arg2)
