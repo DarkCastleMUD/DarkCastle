@@ -1257,7 +1257,7 @@ int do_steal(CharacterPtr ch, char *argument, cmd_t cmd)
     if (ISSET(victim->mobdata->actflags, ACT_NICE_THIEF))
     {
       sprintf(buf, "%s is a bloody thief.", GET_SHORT(ch));
-      do_shout(victim, buf);
+      victim->do_shout(QString(buf).split(' '));
     }
     else
     {
@@ -1441,7 +1441,7 @@ int do_pocket(CharacterPtr ch, char *argument, cmd_t cmd)
     if (ISSET(victim->mobdata->actflags, ACT_NICE_THIEF))
     {
       sprintf(buf, "%s is a bloody thief.", GET_SHORT(ch));
-      do_shout(victim, buf);
+      victim->do_shout(QString(buf).split(' '));
     }
     else
     {

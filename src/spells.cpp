@@ -1149,7 +1149,7 @@ void stop_follower(CharacterPtr ch, follower_reasons_t reason)
   }
   /*
     if(ISSET(ch->affected_by, AFF_FAMILIAR)) {
-      do_emote(ch, "screams in pain as its connection with its master is broken.");
+      ch->do_emote("screams in pain as its connection with its master is broken.");
       extract_char(ch, true);
       return;
     }

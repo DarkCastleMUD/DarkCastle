@@ -831,7 +831,7 @@ int quest_handler(CharacterPtr ch, CharacterPtr qmaster, cmd_t cmd, char *name)
   switch (cmd)
   {
   case cmd_t::QUEST_LIST:
-    do_emote(qmaster, "looks at his notes and writes a scroll.");
+    qmaster->do_emote("looks at his notes and writes a scroll.");
     sprintf(buf, "%s Here are some currently available quests.", GET_NAME(ch));
     do_psay(qmaster, buf);
     show_available_quests(ch);
@@ -862,7 +862,7 @@ int quest_handler(CharacterPtr ch, CharacterPtr qmaster, cmd_t cmd, char *name)
       {
         sprintf(buf, "%s Excellent!  Let me write down the quest information for you.", GET_NAME(ch));
         do_psay(qmaster, buf);
-        do_emote(qmaster, "gives up the scroll.");
+        qmaster->do_emote("gives up the scroll.");
         show_quest_header(ch);
         show_one_quest(ch, quest, 0);
         show_quest_footer(ch);

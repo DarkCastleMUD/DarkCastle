@@ -756,7 +756,7 @@ int Character::skills_guild(const char *arg, CharacterPtr owner)
 
   if (known >= get_max(x))
   {
-    do_emote(owner, "eyes you up and down.");
+    owner->do_emote("eyes you up and down.");
     owner->do_say("Taking into account your current attributes, your");
     owner->do_say("maximum proficiency in this ability has been reached.");
     return ReturnValue::eSUCCESS;

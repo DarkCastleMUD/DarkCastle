@@ -202,6 +202,20 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
   auto command = pcomm_list.value(0).toLower();
   pcomm_list.pop_front();
   auto command_arguments = pcomm_list.join(' ');
+  if (command_arguments.length() > MAX_STRING_LENGTH - 192)
+  {
+    logmisc(u"input by %1 size %2 exceeds %3"_s.arg(name_).arg(command_arguments.length()).arg(MAX_STRING_LENGTH - 192));
+    command_arguments.truncate(MAX_STRING_LENGTH - 192);
+    qsizetype trailing_dollars = 0;
+    while (trailing_dollars < command_arguments.length() && command_arguments[command_arguments.length() - 1 - trailing_dollars] == '$')
+    {
+      trailing_dollars++;
+    }
+    if (trailing_dollars % 2)
+    {
+      command_arguments.chop(1);
+    }
+  }
 
   if (command.isEmpty())
   {

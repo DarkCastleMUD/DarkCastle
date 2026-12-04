@@ -952,7 +952,7 @@ int mob_arrow_response(CharacterPtr ch, CharacterPtr victim,
   if (ISSET(victim->mobdata->actflags, ACT_STUPID))
   {
     if (!number(0, 20))
-      do_shout(victim, "Duh George, someone keeps shooting me!");
+      victim->do_shout(u"Duh George, someone keeps shooting me!"_s.split(' '));
     return ReturnValue::eSUCCESS;
   }
 
@@ -1027,11 +1027,11 @@ int mob_arrow_response(CharacterPtr ch, CharacterPtr victim,
     {
       if (number(0, 1))
       {
-        do_shout(victim, "Where the fuck are these arrows coming from?!");
+        victim->do_shout(u"Where the fuck are these arrows coming from?!"_s.split(' '));
       }
       else
       {
-        do_shout(victim, "Quit shooting me dammit!");
+        victim->do_shout(u"Quit shooting me dammit!"_s.split(' '));
       }
     }
   }
