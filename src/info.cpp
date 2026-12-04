@@ -998,11 +998,11 @@ QString Character::getStatDiff(int base, int random, bool swapcolors)
     // if negative show "- difference"
     if (swapcolors)
     {
-      buf2 = QStringLiteral("%s%d$R").arg(color_good).arg(random - base);
+      buf2 = u"%1%2$R"_s.arg(color_good).arg(random - base);
     }
     else
     {
-      buf2 = QStringLiteral("%1%2$R").arg(color_bad).arg(random - base);
+      buf2 = u"%1%2$R"_s.arg(color_bad).arg(random - base);
     }
     buf += buf2;
   }
