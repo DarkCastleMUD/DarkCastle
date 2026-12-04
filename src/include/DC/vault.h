@@ -58,8 +58,8 @@ public:
 extern vault_data *vault_table;
 vault_data *has_vault(QString name);
 
-void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner);
-void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner);
+void vault_withdraw(CharacterPtr ch, gold_t amount, QString owner);
+void vault_deposit(CharacterPtr ch, gold_t amount, QString owner);
 void save_vault(QString name);
 void my_vault_access(CharacterPtr ch);
 void vault_get(CharacterPtr ch, QString object, QString owner);

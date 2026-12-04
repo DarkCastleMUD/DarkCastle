@@ -23,8 +23,6 @@
 #include <strings.h>
 #include <time.h>
 #include <cstring>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <list>
 #include <algorithm>
@@ -205,7 +203,7 @@ void Character::vault_myaccess(QString arg)
 {
   vault_data *vault;
 
-  if (arg[0] != '\0')
+  if (!arg.isEmpty())
   {
     if (!(vault = has_vault(arg)))
     {
@@ -400,7 +398,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     }
 
     bool ok = false;
-    auto amount = QString(argument).toUInt(&ok);
+    auto amount = QString(argument).toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
@@ -1713,24 +1711,28 @@ int search_vault_by_vnum(int vnum, vault_data *vault)
   return 0;
 }
 
-void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
+void vault_deposit(CharacterPtr ch, gold_t amount, QString owner)
 {
   if (!ch)
     return;
-  vault_data *vault;
-  char buf[MAX_INPUT_LENGTH];
-  int self = 0;
 
-  owner[0] = UPPER(owner[0]);
-  if (!strcmp(owner, GET_NAME(ch)))
-    self = 1;
+  if (!owner.isEmpty())
+  {
+    owner = owner.toLower();
+    owner[0] = owner[0].toUpper();
+  }
 
-  if (!(vault = has_vault(owner)))
+  bool self = false;
+  if (owner == GET_NAME(ch))
+    self = true;
+
+  auto vault = has_vault(owner);
+  if (!vault)
   {
     if (self)
-      ch->send("You don't have a vault.\n");
+      ch->send(u"You don't have a vault.\n"_s);
     else
-      ch->send(QStringLiteral("%1 doesn't have a vault.\n").arg(owner));
+      ch->send(u"%1 doesn't have a vault.\n"_s.arg(owner));
     return;
   }
 
@@ -1747,7 +1749,7 @@ void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
     return;
   }
 
-  if (amount < 1 || amount > max_amount)
+  if (!ch->getGold() || !amount || amount > max_amount)
   {
     ch->send(QStringLiteral("Valid amounts are from 1 to %1 $B$5gold$R.\n").arg(max_amount));
     return;
@@ -1769,19 +1771,23 @@ void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
   }
 }
 
-void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner)
+void vault_withdraw(CharacterPtr ch, gold_t amount, QString owner)
 {
   if (!ch)
     return;
-  vault_data *vault;
-  char buf[MAX_INPUT_LENGTH];
-  int self = 0;
 
-  owner[0] = UPPER(owner[0]);
-  if (!strcmp(owner, GET_NAME(ch)))
-    self = 1;
+  if (!owner.isEmpty())
+  {
+    owner = owner.toLower();
+    owner[0] = owner[0].toUpper();
+  }
 
-  if (!(vault = has_vault(owner)))
+  bool self = false;
+  if (owner == GET_NAME(ch))
+    self = true;
+
+  auto vault = has_vault(owner);
+  if (!vault)
   {
     if (self)
       ch->send("You don't have a vault.\n");
@@ -1793,6 +1799,12 @@ void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner)
   if (!ch->getDC()->has_vault_access(GET_NAME(ch), vault))
   {
     ch->send(QStringLiteral("You don't have permission to put $B$5gold$R in %1's vault.\n").arg(owner));
+    return;
+  }
+
+  if (!vault->gold)
+  {
+    ch->send(QStringLiteral("There's no gold in the vault.\n"));
     return;
   }
 
@@ -2264,15 +2276,15 @@ CharacterPtr find_owner(QString name)
   const auto &character_list = DC::getInstance()->character_list;
   const auto &result = find_if(character_list.begin(), character_list.end(), [&name](const auto &ch)
                                {
-	  if (ch->getNameC() == nullptr)
-    {
-		  produce_coredump(); //Trying to track down bug that causes mob->name to be nullptr
-	  }
-    else if (name == GET_NAME(ch) && ch->isPlayer())
-    {
-			return true;
-	  }
-		return false; });
+                                    if (ch->getNameC() == nullptr)
+                                    {
+                                      produce_coredump(); //Trying to track down bug that causes mob->name to be nullptr
+                                    }
+                                    else if (name == GET_NAME(ch) && ch->isPlayer())
+                                    {
+                                      return true;
+                                    }
+                                    return false; });
 
   if (result != end(character_list))
   {
@@ -2307,6 +2319,12 @@ void vault_log(CharacterPtr ch, QString owner)
 
 void logvault(QString message, QString name)
 {
+  if (name.isEmpty())
+  {
+    qWarning("Attempt to log message [%s] to an empty vault name.", qPrintable(message));
+    return;
+  }
+
   tm *tm = {};
   time_t ct;
   FILEPtr ofile, nfile;
