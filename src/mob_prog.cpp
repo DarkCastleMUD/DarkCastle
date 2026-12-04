@@ -3861,7 +3861,7 @@ int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, 
     return false;
 
   arg = arg.remove('\n').trimmed().toLower();
-  qDebug("[%s]", qPrintable(arg));
+  // qDebug("[%s]", qPrintable(arg));
   int retval{};
 
   auto mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;

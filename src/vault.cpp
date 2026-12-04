@@ -1716,15 +1716,18 @@ void vault_deposit(CharacterPtr ch, gold_t amount, QString owner)
   if (!ch)
     return;
 
-  if (!owner.isEmpty())
+  bool self;
+  if (owner.isEmpty())
+  {
+    owner = ch->getName();
+    self = true;
+  }
+  else
   {
     owner = owner.toLower();
     owner[0] = owner[0].toUpper();
+    self = false;
   }
-
-  bool self = false;
-  if (owner == GET_NAME(ch))
-    self = true;
 
   auto vault = has_vault(owner);
   if (!vault)
@@ -1776,15 +1779,18 @@ void vault_withdraw(CharacterPtr ch, gold_t amount, QString owner)
   if (!ch)
     return;
 
-  if (!owner.isEmpty())
+  bool self;
+  if (owner.isEmpty())
+  {
+    owner = ch->getName();
+    self = true;
+  }
+  else
   {
     owner = owner.toLower();
     owner[0] = owner[0].toUpper();
+    self = false;
   }
-
-  bool self = false;
-  if (owner == GET_NAME(ch))
-    self = true;
 
   auto vault = has_vault(owner);
   if (!vault)
