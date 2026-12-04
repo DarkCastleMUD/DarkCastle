@@ -853,8 +853,6 @@ ObjectPtr find_arrow(ObjectPtr quiver)
 {
   ObjectPtr target;
 
-  ObjectPtr get_obj_in_list(char *, ObjectPtr);
-
   target = get_obj_in_list("arrow", quiver->contains);
 
   if (!target)
