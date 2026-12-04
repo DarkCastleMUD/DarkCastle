@@ -1903,7 +1903,7 @@ int process_input(class Connection *t)
     {
       if (t->character && GET_NAME(t->character))
       {
-        logsocket(u"Connection broken by peer %1 playing %2."_s.arg(t->getPeerAddress().toString()).arg(GET_NAME(t->character)));
+        // logsocket(u"Connection broken by peer %1 playing %2."_s.arg(t->getPeerAddress().toString()).arg(GET_NAME(t->character)));
       }
       else
       {
