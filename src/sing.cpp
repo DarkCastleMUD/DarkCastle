@@ -2283,7 +2283,7 @@ int execute_song_summon_song(uint8_t level, CharacterPtr ch, char *arg, Characte
       if (IS_AFFECTED(fvictim->follower, AFF_CHARM) && fvictim->follower->isNonPlayer() && ch->in_room != fvictim->follower->in_room)
       {
         summoned = true;
-        do_emote(fvictim->follower, "disappears in a flash of $B$6m$4u$1l$7t$4i$7-$6c$4o$1l$6o$7r$4e$1d$R (disco?) light.\n");
+        fvictim->follower->do_emote("disappears in a flash of $B$6m$4u$1l$7t$4i$7-$6c$4o$1l$6o$7r$4e$1d$R (disco?) light.\n");
         move_char(fvictim->follower, ch->in_room);
         act("With a $B$6m$4u$1l$7t$4i$7-$6c$4o$1l$6o$7r$4e$1d$R flash of (disco?) light $n appears!", fvictim->follower, 0, 0, TO_ROOM, 0);
       }

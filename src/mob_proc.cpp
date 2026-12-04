@@ -503,7 +503,7 @@ int frosty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < FROSTY_YELL_TEXT_SIZE)
   {
-    do_shout(ch, frostyYellText[x], cmd_t::DEFAULT);
+    ch->do_shout(QString(frostyYellText[x]).split(' '));
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -571,7 +571,7 @@ int poet(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < POET_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, poetEmoteText[x]);
+    ch->do_emote(poetEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -598,7 +598,7 @@ int stcrew(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < STCREW_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, stcrewEmoteText[x]);
+    ch->do_emote(stcrewEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -625,7 +625,7 @@ int stofficer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < OFFICER_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, stofficerEmoteText[x]);
+    ch->do_emote(stofficerEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -2212,7 +2212,7 @@ int apiary_worker(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < APIARY_WORKER_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, apiary_workerEmoteText[x]);
+    ch->do_emote(apiary_workerEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -3314,7 +3314,7 @@ int druid_elemental(CharacterPtr ch, ObjectPtr obj,
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "creates an elemental gateway and steps through.\n", cmd_t::DEFAULT);
+      ch->do_emote("creates an elemental gateway and steps through.\n");
       move_char(ch, ch->master->in_room);
       act("An elemental gateway shimmers into existance and $n emerges.", ch, 0, 0, TO_ROOM, 0);
       return ReturnValue::eSUCCESS;
@@ -3348,7 +3348,7 @@ int gremlinthing(CharacterPtr ch)
     CharacterPtr gol = ch->master->player->golem;
     if (gol->hit < gol->max_hit)
     {
-      do_emote(ch, "climbs up its master's golem, hammering, tweaking and repairing.\n", cmd_t::DEFAULT);
+      ch->do_emote("climbs up its master's golem, hammering, tweaking and repairing.\n");
       gol->hit += number(40, 60);
       if (gol->hit > gol->max_hit)
         gol->hit = gol->max_hit;
@@ -3381,9 +3381,9 @@ int mage_familiar_gremlin_non(CharacterPtr ch, ObjectPtr obj,
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around, glances at its watch then skitters out of the room.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around, glances at its watch then skitters out of the room.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "skitters into the room, anxiously looking for its master.\n", cmd_t::DEFAULT);
+      ch->do_emote("skitters into the room, anxiously looking for its master.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3439,9 +3439,9 @@ int mage_familiar_imp_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char 
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around for its master, then *eep*'s quietly and dissolves into shadow.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around for its master, then *eep*'s quietly and dissolves into shadow.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "steps out of a nearby shadow relieved to be back in its master's presence.\n", cmd_t::DEFAULT);
+      ch->do_emote("steps out of a nearby shadow relieved to be back in its master's presence.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3453,7 +3453,7 @@ int mage_familiar_imp_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char 
 
     if (number(1, 500) == 1)
     {
-      do_emote(ch, "chitters about for a bit then settles down.", cmd_t::DEFAULT);
+      ch->do_emote("chitters about for a bit then settles down.");
       return ReturnValue::eFAILURE;
     }
   }
@@ -3527,9 +3527,9 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
     {
       if (ch->in_room != ch->master->in_room)
       {
-        do_emote(ch, "lifts from its perch and flies out of the room.\n", cmd_t::DEFAULT);
+        ch->do_emote("lifts from its perch and flies out of the room.\n");
         move_char(ch, ch->master->in_room);
-        do_emote(ch, "swoops into the room perching itself high up, watching its master.\n", cmd_t::DEFAULT);
+        ch->do_emote("swoops into the room perching itself high up, watching its master.\n");
         return ReturnValue::eFAILURE;
       }
 
@@ -3541,7 +3541,7 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
 
       if (number(1, 500) == 1)
       {
-        do_emote(ch, "circles above, looking for mice.", cmd_t::DEFAULT);
+        ch->do_emote("circles above, looking for mice.");
         return ReturnValue::eFAILURE;
       }
     }
@@ -3573,9 +3573,9 @@ int druid_familiar_chipmunk_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around for its master than runs off.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around for its master than runs off.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "runs in and drops by its masters feet, obviously tired.\n", cmd_t::DEFAULT);
+      ch->do_emote("runs in and drops by its masters feet, obviously tired.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3587,7 +3587,7 @@ int druid_familiar_chipmunk_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const
 
     if (number(1, 500) == 1)
     {
-      do_emote(ch, "sqeaks with delight at a found nut.", cmd_t::DEFAULT);
+      ch->do_emote("sqeaks with delight at a found nut.");
       return ReturnValue::eFAILURE;
     }
 

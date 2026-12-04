@@ -1211,6 +1211,17 @@ public:
   command_return_t do_say(QStringList arguments, cmd_t cmd = cmd_t::SAY);
   command_return_t do_say(QString arguments, cmd_t cmd = cmd_t::SAY);
   command_return_t do_gossip(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_shout(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_trivia(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_dream(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_newbie(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_ctell(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_pray(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_whisper(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_ask(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_grouptell(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_emote(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_emote(QString arguments, cmd_t cmd = cmd_t::DEFAULT);
   auto do_arena(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_notitle(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_arena_info(QStringList arguments) -> command_return_t;

@@ -85,7 +85,7 @@ int is_ok(CharacterPtr keeper, CharacterPtr ch, int shop_nr)
   {
     keeper->do_say("Go away before I call the guards!!");
     sprintf(buf, "%s the KILLER is over here!\n", GET_SHORT(ch));
-    do_shout(keeper, buf);
+    keeper->do_shout(QString(buf).split(' '));
     return false;
   }
 
@@ -433,7 +433,7 @@ void shopping_value(const char *arg, CharacterPtr ch,
     {
       act("You hold up $p for the Weaponsmith to examine.", ch, obj, 0, TO_CHAR, 0);
       act("$n holds up $p for the Weaponsmith to examine.", ch, obj, 0, TO_ROOM, 0);
-      do_emote(keeper, "looks carefully at the item.");
+      keeper->do_emote("looks carefully at the item.");
     }
     if (GET_ITEM_TYPE(obj) == ITEM_WEAPON)
     {
@@ -482,7 +482,7 @@ void shopping_value(const char *arg, CharacterPtr ch,
     {
       act("You hold up $p for the Armourer to examine.", ch, obj, 0, TO_CHAR, 0);
       act("$n holds up $p to the Armourer to examine.", ch, obj, 0, TO_ROOM, 0);
-      do_emote(keeper, "looks carefully at the item.");
+      keeper->do_emote("looks carefully at the item.");
     }
     if (GET_ITEM_TYPE(obj) == ITEM_ARMOR)
     {
@@ -526,7 +526,7 @@ void shopping_value(const char *arg, CharacterPtr ch,
     {
       act("You hold up $p for the Wizard to examine.", ch, obj, 0, TO_CHAR, 0);
       act("$n holds up $p for the Wizard to examine.", ch, obj, 0, TO_ROOM, 0);
-      do_emote(keeper, "looks carefully at the item.");
+      keeper->do_emote("looks carefully at the item.");
     }
     if (GET_ITEM_TYPE(obj) == ITEM_SCROLL || GET_ITEM_TYPE(obj) == ITEM_WAND || GET_ITEM_TYPE(obj) == ITEM_POTION || GET_ITEM_TYPE(obj) == ITEM_STAFF)
     {

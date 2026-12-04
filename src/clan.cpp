@@ -1383,72 +1383,69 @@ int clan_email(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int do_ctell(CharacterPtr ch, char *arg, cmd_t cmd)
+command_return_t Character::do_ctell(QStringList arguments, cmd_t cmd)
 {
   CharacterPtr pch;
   class Connection *desc;
-  char buf[MAX_STRING_LENGTH];
 
-  if (!ch->clan)
+  if (!clan)
   {
-    ch->sendln("But you don't belong to a clan!");
+    sendln("But you don't belong to a clan!");
     return ReturnValue::eFAILURE;
   }
 
   ObjectPtr tmp_obj;
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  while (isspace(*arg))
-    arg++;
-  if (!has_right(ch, CLAN_RIGHTS_CHANNEL) && ch->getLevel() < 51)
+  if (!has_right(this, CLAN_RIGHTS_CHANNEL) && getLevel() < 51)
   {
-    ch->sendln("You don't have the right to talk to your clan.");
+    sendln("You don't have the right to talk to your clan.");
     return ReturnValue::eFAILURE;
   }
 
-  if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_CLAN)))
+  if (!(isSet(misc, DC::LogChannel::CHANNEL_CLAN)))
   {
-    ch->sendln("You have that channel off!!");
+    sendln("You have that channel off!!");
     return ReturnValue::eFAILURE;
   }
 
-  if (!*arg)
+  if (arguments.isEmpty())
   {
-    std::queue<std::string> tmp = get_clan(ch)->ctell_history;
+    std::queue<std::string> tmp = get_clan(this)->ctell_history;
     if (tmp.empty())
     {
-      ch->sendln("No one has said anything lately.");
+      sendln("No one has said anything lately.");
       return ReturnValue::eFAILURE;
     }
 
-    ch->sendln("Here are the last 10 ctells:");
+    sendln("Here are the last 10 ctells:");
     while (!tmp.empty())
     {
-      send_to_char((tmp.front()).c_str(), ch);
+      send_to_char((tmp.front()).c_str(), this);
       tmp.pop();
     }
 
     return ReturnValue::eFAILURE;
   }
 
-  sprintf(buf, "You tell the clan, '%s'\n", arg);
-  ansi_color(GREEN, ch);
-  ch->send(buf);
-  ansi_color(NTEXT, ch);
+  auto message = arguments.join(' ');
+  ansi_color(GREEN, this);
+  send(u"You tell the clan, '%1'\n"_s.arg(message));
+  ansi_color(NTEXT, this);
 
-  sprintf(buf, "%s tells the clan, '%s'\n", GET_SHORT(ch), arg);
+  auto buf = u"%1 tells the clan, '%2'\n"_s.arg(QString(GET_SHORT(this)), message);
   bool yes;
   for (desc = DC::getInstance()->descriptor_list; desc; desc = desc->next)
   {
     yes = false;
     if (desc->connected || !(pch = desc->character))
       continue;
-    if (pch == ch || pch->clan != ch->clan ||
+    if (pch == this || pch->clan != clan ||
         !isSet(pch->misc, DC::LogChannel::CHANNEL_CLAN))
       continue;
     if (!has_right(pch, CLAN_RIGHTS_CHANNEL) && pch->getLevel() <= DC::MAX_MORTAL_LEVEL)
@@ -1469,11 +1466,10 @@ int do_ctell(CharacterPtr ch, char *arg, cmd_t cmd)
     ansi_color(NTEXT, pch);
   }
 
-  sprintf(buf, "$2%s tells the clan, '%s'$R\n", GET_SHORT(ch), arg);
-  get_clan(ch)->ctell_history.push(buf);
-  if (get_clan(ch)->ctell_history.size() > 10)
+  get_clan(this)->ctell_history.push(u"$2%1 tells the clan, '%2'$R\n"_s.arg(QString(GET_SHORT(this)), message).toStdString());
+  if (get_clan(this)->ctell_history.size() > 10)
   {
-    get_clan(ch)->ctell_history.pop();
+    get_clan(this)->ctell_history.pop();
   }
 
   return ReturnValue::eSUCCESS;

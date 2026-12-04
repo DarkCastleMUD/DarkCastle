@@ -187,42 +187,38 @@ command_return_t do_psay(CharacterPtr ch, std::string argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_pray(CharacterPtr ch, char *arg, cmd_t cmd)
+command_return_t Character::do_pray(QStringList arguments, cmd_t cmd)
 {
-  char buf1[MAX_STRING_LENGTH];
   class Connection *i;
 
-  if (ch->isNonPlayer())
+  if (isNonPlayer())
     return ReturnValue::eSUCCESS;
 
-  while (*arg == ' ')
-    arg++;
-
-  if (!*arg)
+  if (arguments.isEmpty())
   {
-    ch->sendln("You must have something to tell the immortals...");
+    sendln("You must have something to tell the immortals...");
     return ReturnValue::eSUCCESS;
   }
 
-  if (ch->isImmortalPlayer())
+  if (isImmortalPlayer())
   {
-    ch->sendln("Why pray? You are a god!");
+    sendln("Why pray? You are a god!");
     return ReturnValue::eSUCCESS;
   }
 
-  if (!ch->isNonPlayer() && isSet(ch->player->punish, PUNISH_STUPID))
+  if (!isNonPlayer() && isSet(player->punish, PUNISH_STUPID))
   {
-    ch->sendln("Duh...I'm too stupid!");
+    sendln("Duh...I'm too stupid!");
     return ReturnValue::eSUCCESS;
   }
 
-  if (!ch->isNonPlayer() && isSet(ch->player->punish, PUNISH_NOPRAY))
+  if (!isNonPlayer() && isSet(player->punish, PUNISH_NOPRAY))
   {
-    ch->sendln("The gods are deaf to your prayers.");
+    sendln("The gods are deaf to your prayers.");
     return ReturnValue::eSUCCESS;
   }
 
-  sprintf(buf1, "\a$4$B**$R$5 %s prays: %s $4$B**$R\n", GET_NAME(ch), arg);
+  auto buf1 = u"\a$4$B**$R$5 %1 prays: %2 $4$B**$R\n"_s.arg(getName(), arguments.join(' '));
 
   for (i = DC::getInstance()->descriptor_list; i; i = i->next)
   {
@@ -230,13 +226,13 @@ int do_pray(CharacterPtr ch, char *arg, cmd_t cmd)
       continue;
     if (!(isSet(i->character->misc, DC::LogChannel::LOG_PRAYER)))
       continue;
-    if (is_busy(i->character) || is_ignoring(i->character, ch))
+    if (is_busy(i->character) || is_ignoring(i->character, this))
       continue;
     if (!i->connected)
       send_to_char(buf1, i->character);
   }
-  ch->sendln("\a\aOk.");
-  WAIT_STATE(ch, DC::PULSE_VIOLENCE * 2);
+  sendln("\a\aOk.");
+  WAIT_STATE(this, DC::PULSE_VIOLENCE * 2);
   return ReturnValue::eSUCCESS;
 }
 command_return_t Character::do_gossip(QStringList arguments, cmd_t cmd)
@@ -442,69 +438,64 @@ command_return_t Character::do_auction(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_shout(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_shout(QStringList arguments, cmd_t cmd)
 {
-  char buf1[MAX_STRING_LENGTH];
-  char buf2[MAX_STRING_LENGTH];
   class Connection *i;
   ObjectPtr tmp_obj;
   bool silence = false;
 
-  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
+  if (isSet(DC::getInstance()->world[in_room].room_flags, QUIET))
   {
-    ch->sendln("SHHHHHH!! Can't you see people are trying to read?");
+    sendln("SHHHHHH!! Can't you see people are trying to read?");
     return ReturnValue::eSUCCESS;
   }
 
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  if (ch->isNonPlayer() && ch->master)
+  if (isNonPlayer() && master)
   {
-    return ch->do_say(QStringList(u"Shouting makes my throat hoarse."_s));
+    return do_say(QStringList(u"Shouting makes my throat hoarse."_s));
   }
 
-  if (ch->isPlayer() && isSet(ch->player->punish, PUNISH_SILENCED))
+  if (isPlayer() && isSet(player->punish, PUNISH_SILENCED))
   {
     send_to_char("You must have somehow offended the gods, for you "
                  "find yourself unable to!\n",
-                 ch);
+                 this);
     return ReturnValue::eSUCCESS;
   }
-  if (ch->isPlayer() && !(isSet(ch->misc, DC::LogChannel::CHANNEL_SHOUT)))
+  if (isPlayer() && !(isSet(misc, DC::LogChannel::CHANNEL_SHOUT)))
   {
-    ch->sendln("You told yourself not to SHOUT!!");
+    sendln("You told yourself not to SHOUT!!");
     return ReturnValue::eSUCCESS;
   }
-  if (ch->isPlayer() && ch->getLevel() < 3)
+  if (isPlayer() && getLevel() < 3)
   {
     send_to_char("Due to misuse, you must be of at least 3rd level "
                  "to shout.\n",
-                 ch);
+                 this);
     return ReturnValue::eSUCCESS;
   }
 
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!(*argument))
-    ch->sendln("What do you want to shout, dork?");
+  if (arguments.isEmpty())
+    sendln("What do you want to shout, dork?");
 
   else
   {
-    sprintf(buf1, "$B$n shouts '%s'$R", argument);
-    sprintf(buf2, "$BYou shout '%s'$R", argument);
-    act(buf2, ch, 0, 0, TO_CHAR, 0);
+    auto message = arguments.join(' ');
+    auto buf1 = u"$B$n shouts '%1'$R"_s.arg(message);
+    act(u"$BYou shout '%1'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0);
 
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
-      if (i->character != ch && !i->connected &&
-          (DC::getInstance()->world[i->character->in_room].zone == DC::getInstance()->world[ch->in_room].zone) &&
+      if (i->character != this && !i->connected &&
+          (DC::getInstance()->world[i->character->in_room].zone == DC::getInstance()->world[in_room].zone) &&
           (i->character->isNonPlayer() || isSet(i->character->misc, DC::LogChannel::CHANNEL_SHOUT)) &&
-          !is_ignoring(i->character, ch))
+          !is_ignoring(i->character, this))
       {
         for (tmp_obj = DC::getInstance()->world[i->character->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
           if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
@@ -513,100 +504,97 @@ int do_shout(CharacterPtr ch, char *argument, cmd_t cmd)
             break;
           }
         if (!silence)
-          act(buf1, ch, 0, i->character, TO_VICT, 0);
+          act(buf1, this, 0, i->character, TO_VICT, 0);
       }
   }
   return ReturnValue::eSUCCESS;
 }
 
-int do_trivia(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_trivia(QStringList arguments, cmd_t cmd)
 {
-  char buf1[MAX_STRING_LENGTH];
-  char buf2[MAX_STRING_LENGTH];
   class Connection *i;
   ObjectPtr tmp_obj;
   bool silence = false;
 
-  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
+  if (isSet(DC::getInstance()->world[in_room].room_flags, QUIET))
   {
-    ch->sendln("SHHHHHH!! Can't you see people are trying to read?");
+    sendln("SHHHHHH!! Can't you see people are trying to read?");
     return ReturnValue::eSUCCESS;
   }
 
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  if (ch->isNonPlayer() && ch->master)
+  if (isNonPlayer() && master)
   {
-    return ch->do_say("Why don't you just do that yourself!");
+    return do_say("Why don't you just do that yourself!");
   }
 
-  if (ch->isPlayer())
+  if (isPlayer())
   {
-    if (isSet(ch->player->punish, PUNISH_SILENCED))
+    if (isSet(player->punish, PUNISH_SILENCED))
     {
       send_to_char("You must have somehow offended the gods, for "
                    "you find yourself unable to!\n",
-                   ch);
+                   this);
       return ReturnValue::eSUCCESS;
     }
-    if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_TRIVIA)))
+    if (!(isSet(misc, DC::LogChannel::CHANNEL_TRIVIA)))
     {
-      ch->sendln("You told yourself not to listen to Trivia!!");
+      sendln("You told yourself not to listen to Trivia!!");
       return ReturnValue::eSUCCESS;
     }
-    if (ch->getLevel() < 3)
+    if (getLevel() < 3)
     {
       send_to_char("You must be at least 3rd level to participate in "
                    "trivia.\n",
-                   ch);
+                   this);
       return ReturnValue::eSUCCESS;
     }
   }
 
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!(*argument))
+  if (arguments.isEmpty())
   {
     {
       std::queue<QString> tmp = trivia_history;
-      ch->sendln("Here are the last 10 messages:");
+      sendln("Here are the last 10 messages:");
       while (!tmp.empty())
       {
-        act(tmp.front(), ch, 0, ch, TO_VICT, 0);
+        act(tmp.front(), this, 0, this, TO_VICT, 0);
         tmp.pop();
       }
     }
     return ReturnValue::eSUCCESS;
   }
 
-  ch->decrementMove(5);
+  decrementMove(5);
 
-  if (ch->getLevel() >= 102)
+  auto message = arguments.join(' ');
+  QString buf1, buf2;
+  if (getLevel() >= 102)
   {
-    sprintf(buf1, "$3$BQuestion $R$3(%s)$B: '%s'$R", GET_SHORT(ch), argument);
-    sprintf(buf2, "$3$BYou ask, $R$3'%s'$R", argument);
+    buf1 = u"$3$BQuestion $R$3(%1)$B: '%2'$R"_s.arg(QString(GET_SHORT(this)), message);
+    buf2 = u"$3$BYou ask, $R$3'%1'$R"_s.arg(message);
   }
   else
   {
-    sprintf(buf1, "$3$B%s answers '%s'$R", GET_SHORT(ch), argument);
-    sprintf(buf2, "$3$BYou answer '%s'$R", argument);
+    buf1 = u"$3$B%1 answers '%2'$R"_s.arg(QString(GET_SHORT(this)), message);
+    buf2 = u"$3$BYou answer '%1'$R"_s.arg(message);
   }
-  act(buf2, ch, 0, 0, TO_CHAR, 0);
+  act(buf2, this, 0, 0, TO_CHAR, 0);
 
   trivia_history.push(buf1);
   if (trivia_history.size() > 10)
     trivia_history.pop();
 
   for (i = DC::getInstance()->descriptor_list; i; i = i->next)
-    if (i->character != ch && !i->connected &&
+    if (i->character != this && !i->connected &&
         (isSet(i->character->misc, DC::LogChannel::CHANNEL_TRIVIA)) &&
-        !is_ignoring(i->character, ch))
+        !is_ignoring(i->character, this))
     {
       for (tmp_obj = DC::getInstance()->world[i->character->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
         if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
@@ -615,77 +603,72 @@ int do_trivia(CharacterPtr ch, char *argument, cmd_t cmd)
           break;
         }
       if (!silence)
-        act(buf1, ch, 0, i->character, TO_VICT, 0);
+        act(buf1, this, 0, i->character, TO_VICT, 0);
     }
 
   return ReturnValue::eSUCCESS;
 }
 
-int do_dream(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_dream(QStringList arguments, cmd_t cmd)
 {
-  char buf1[MAX_STRING_LENGTH] = {0};
-  char buf2[MAX_STRING_LENGTH] = {0};
   class Connection *i = {};
-  int ctr = 0;
 
-  if ((GET_POS(ch) != position_t::SLEEPING) && (ch->getLevel() < MIN_GOD))
+  if ((GET_POS(this) != position_t::SLEEPING) && (getLevel() < MIN_GOD))
   {
-    ch->sendln("How are you going to dream if you're awake?");
+    sendln("How are you going to dream if you're awake?");
     return ReturnValue::eSUCCESS;
   }
 
-  if (ch->isNonPlayer() && ch->master)
+  if (isNonPlayer() && master)
   {
-    ch->do_say("Why don't you just do that yourself!");
+    do_say("Why don't you just do that yourself!");
     return ReturnValue::eSUCCESS;
   }
-  if (ch->isPlayer())
-    if (isSet(ch->player->punish, PUNISH_SILENCED))
+  if (isPlayer())
+    if (isSet(player->punish, PUNISH_SILENCED))
     {
       send_to_char("You must have somehow offended the gods, for "
                    "you find yourself unable to!\n",
-                   ch);
+                   this);
       return ReturnValue::eSUCCESS;
     }
-  if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_DREAM)))
+  if (!(isSet(misc, DC::LogChannel::CHANNEL_DREAM)))
   {
-    ch->sendln("You told yourself not to dream!!");
+    sendln("You told yourself not to dream!!");
     return ReturnValue::eSUCCESS;
   }
 
-  if (ch->getLevel() < 3)
+  if (getLevel() < 3)
   {
-    ch->sendln("You must be at least 3rd level to dream.");
+    sendln("You must be at least 3rd level to dream.");
     return ReturnValue::eSUCCESS;
   }
 
-  for (ctr = 0; (unsigned)ctr <= strlen(argument); ctr++)
+  auto message = arguments.join(' ');
+  message.replace('$', ' ');
+  for (qsizetype ctr = 0; ctr + 1 < message.size(); ctr++)
   {
-    if (argument[ctr] == '$')
+    if (message[ctr] == '?' && message[ctr + 1] == '?')
     {
-      argument[ctr] = ' ';
-    }
-    if ((argument[ctr] == '?') && (argument[ctr + 1] == '?'))
-    {
-      argument[ctr] = ' ';
+      message[ctr] = ' ';
     }
   }
+  while (message.startsWith(' '))
+  {
+    message.removeFirst();
+  }
 
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!(*argument))
-    ch->sendln("It must not have been that great!!");
+  if (message.isEmpty())
+    sendln("It must not have been that great!!");
   else
   {
-    sprintf(buf1, "$6%s dreams '$B$1%s$R$6'$R\n", GET_SHORT(ch), argument);
-    sprintf(buf2, "$6You dream '$B$1%s$R$6'$R\n", argument);
-    send_to_char(buf2, ch);
+    auto buf1 = u"$6%1 dreams '$B$1%2$R$6'$R\n"_s.arg(QString(GET_SHORT(this)), message);
+    send_to_char(u"$6You dream '$B$1%1$R$6'$R\n"_s.arg(message), this);
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
     {
-      if ((i->character != ch) &&
+      if ((i->character != this) &&
           (!i->connected) &&
-          !is_ignoring(i->character, ch) &&
+          !is_ignoring(i->character, this) &&
           (isSet(i->character->misc, DC::LogChannel::CHANNEL_DREAM)) &&
           ((GET_POS(i->character) == position_t::SLEEPING) ||
            (i->character->getLevel() >= MIN_GOD)))
@@ -995,170 +978,159 @@ command_return_t do_reply(CharacterPtr ch, std::string argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whisper(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_whisper(QStringList arguments, cmd_t cmd)
 {
   CharacterPtr vict;
-  char name[MAX_INPUT_LENGTH + 1], message[MAX_STRING_LENGTH],
-      buf[MAX_STRING_LENGTH];
 
   ObjectPtr tmp_obj;
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  half_chop(argument, name, message);
+  auto name = arguments.value(0);
+  auto message = arguments.mid(1).join(' ');
 
-  if (!*name || !*message)
-    ch->sendln("Who do you want to whisper to.. and what??");
-  else if (!(vict = ch->get_char_room_vis(name)))
-    ch->sendln("No-one by that name here..");
-  else if (vict == ch)
+  if (name.isEmpty() || message.isEmpty())
+    sendln("Who do you want to whisper to.. and what??");
+  else if (!(vict = get_char_room_vis(name)))
+    sendln("No-one by that name here..");
+  else if (vict == this)
   {
-    act("$n whispers quietly to $mself.", ch, 0, 0, TO_ROOM, STAYHIDE);
-    ch->sendln("You can't seem to get your mouth close enough to your ear...");
+    act("$n whispers quietly to $mself.", this, 0, 0, TO_ROOM, STAYHIDE);
+    sendln("You can't seem to get your mouth close enough to your ear...");
   }
-  else if (is_ignoring(vict, ch))
+  else if (is_ignoring(vict, this))
   {
-    ch->sendln("They are ignoring you :(");
+    sendln("They are ignoring you :(");
   }
   else
   {
-    sprintf(buf, "$1$B$n whispers to you, '%s'$R", message);
-    act_return ar = act(buf, ch, 0, vict, TO_VICT, STAYHIDE);
-    vict->tell_history(ch, ar.str);
+    act_return ar = act(u"$1$B$n whispers to you, '%1'$R"_s.arg(message), this, 0, vict, TO_VICT, STAYHIDE);
+    vict->tell_history(this, ar.str);
 
-    sprintf(buf, "$1$BYou whisper to $N, '%s'$R", message);
-    ar = act(buf, ch, 0, vict, TO_CHAR, STAYHIDE);
-    ch->tell_history(ch, ar.str);
+    ar = act(u"$1$BYou whisper to $N, '%1'$R"_s.arg(message), this, 0, vict, TO_CHAR, STAYHIDE);
+    tell_history(this, ar.str);
 
-    act("$n whispers something to $N.", ch, 0, vict, TO_ROOM,
+    act("$n whispers something to $N.", this, 0, vict, TO_ROOM,
         NOTVICT | STAYHIDE);
   }
   return ReturnValue::eSUCCESS;
 }
 
-int do_ask(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_ask(QStringList arguments, cmd_t cmd)
 {
   CharacterPtr vict;
-  char name[MAX_INPUT_LENGTH + 1], message[MAX_INPUT_LENGTH + 1], buf[MAX_STRING_LENGTH];
 
   ObjectPtr tmp_obj;
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  half_chop(argument, name, message);
-  name[MAX_INPUT_LENGTH] = '\0';
-  message[MAX_INPUT_LENGTH] = '\0';
+  auto name = arguments.value(0);
+  auto message = arguments.mid(1).join(' ');
 
-  if (!*name || !*message)
-    ch->sendln("Who do you want to ask something, and what??");
-  else if (!(vict = ch->get_char_room_vis(name)))
-    ch->sendln("No-one by that name here.");
-  else if (vict == ch)
+  if (name.isEmpty() || message.isEmpty())
+    sendln("Who do you want to ask something, and what??");
+  else if (!(vict = get_char_room_vis(name)))
+    sendln("No-one by that name here.");
+  else if (vict == this)
   {
-    act("$n quietly asks $mself a question.", ch, 0, 0, TO_ROOM, 0);
-    ch->sendln("You think about it for a while...");
+    act("$n quietly asks $mself a question.", this, 0, 0, TO_ROOM, 0);
+    sendln("You think about it for a while...");
   }
-  else if (is_ignoring(vict, ch))
+  else if (is_ignoring(vict, this))
   {
-    ch->sendln("They are ignoring you :(");
+    sendln("They are ignoring you :(");
   }
   else
   {
-    sprintf(buf, "$B$n asks you, '%s'$R", message);
-    act_return ar = act(buf, ch, 0, vict, TO_VICT, 0);
-    vict->tell_history(ch, ar.str);
+    act_return ar = act(u"$B$n asks you, '%1'$R"_s.arg(message), this, 0, vict, TO_VICT, 0);
+    vict->tell_history(this, ar.str);
 
-    sprintf(buf, "$BYou ask $N, '%s'$R", message);
-    ar = act(buf, ch, 0, vict, TO_CHAR, 0);
-    ch->tell_history(ch, ar.str);
+    ar = act(u"$BYou ask $N, '%1'$R"_s.arg(message), this, 0, vict, TO_CHAR, 0);
+    tell_history(this, ar.str);
 
-    act("$n asks $N a question.", ch, 0, vict, TO_ROOM, NOTVICT);
+    act("$n asks $N a question.", this, 0, vict, TO_ROOM, NOTVICT);
   }
   return ReturnValue::eSUCCESS;
 }
 
-int do_grouptell(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_grouptell(QStringList arguments, cmd_t cmd)
 {
-  char buf[MAX_STRING_LENGTH];
   CharacterPtr k;
   follow_type *f;
   ObjectPtr tmp_obj;
   bool silence = false;
 
-  if (ch == nullptr || ch->player == nullptr)
+  if (player == nullptr)
   {
     return ReturnValue::eFAILURE;
   }
 
-  if (!*argument)
+  if (arguments.isEmpty())
   {
-    if (ch->player->gtell_history.isEmpty())
+    if (player->gtell_history.isEmpty())
     {
-      ch->sendln("No one has said anything.");
+      sendln("No one has said anything.");
       return ReturnValue::eFAILURE;
     }
 
-    ch->sendln("Here are the last 10 group tells:");
-    for (const auto &c : ch->player->gtell_history)
+    sendln("Here are the last 10 group tells:");
+    for (const auto &c : player->gtell_history)
     {
-      ch->sendln(c.message);
+      sendln(c.message);
     }
 
     return ReturnValue::eSUCCESS;
   }
 
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  for (; isspace(*argument); argument++)
-    ;
-
-  if (!ch->isNonPlayer() && isSet(ch->player->punish, PUNISH_NOTELL))
+  if (!isNonPlayer() && isSet(player->punish, PUNISH_NOTELL))
   {
-    ch->sendln("Your message didn't get through!!");
+    sendln("Your message didn't get through!!");
     return ReturnValue::eSUCCESS;
   }
 
-  if (!IS_AFFECTED(ch, AFF_GROUP))
+  if (!IS_AFFECTED(this, AFF_GROUP))
   {
-    ch->sendln("You don't have a group to talk to!");
+    sendln("You don't have a group to talk to!");
     return ReturnValue::eSUCCESS;
   }
 
-  sprintf(buf, "$B$1You tell the group, $7'%s'$R", argument);
-  act_return ar = act(buf, ch, 0, 0, TO_CHAR, STAYHIDE | ASLEEP);
-  ch->gtell_history(ch, ar.str);
+  auto message = arguments.join(' ');
+  act_return ar = act(u"$B$1You tell the group, $7'%1'$R"_s.arg(message), this, 0, 0, TO_CHAR, STAYHIDE | ASLEEP);
+  gtell_history(this, ar.str);
 
-  if (!(k = ch->master))
-    k = ch;
+  if (!(k = master))
+    k = this;
 
-  sprintf(buf, "$B$1$n tells the group, $7'%s'$R", argument);
+  auto buf = u"$B$1$n tells the group, $7'%1'$R"_s.arg(message);
 
-  if (ch->master)
+  if (master)
   {
-    act_return ar = act(buf, ch, 0, ch->master, TO_VICT, STAYHIDE | ASLEEP);
+    act_return ar = act(buf, this, 0, master, TO_VICT, STAYHIDE | ASLEEP);
 
-    if (ch->master && ch->master->player)
+    if (master && master->player)
     {
-      ch->master->gtell_history(ch, ar.str);
+      master->gtell_history(this, ar.str);
     }
   }
 
   for (f = k->followers; f; f = f->next)
   {
-    if (IS_AFFECTED(f->follower, AFF_GROUP) && (f->follower != ch))
+    if (IS_AFFECTED(f->follower, AFF_GROUP) && (f->follower != this))
     {
       for (tmp_obj = DC::getInstance()->world[f->follower->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
       {
@@ -1170,10 +1142,10 @@ int do_grouptell(CharacterPtr ch, char *argument, cmd_t cmd)
       }
       if (!silence)
       {
-        act_return ar = act(buf, ch, 0, f->follower, TO_VICT, STAYHIDE | ASLEEP);
+        act_return ar = act(buf, this, 0, f->follower, TO_VICT, STAYHIDE | ASLEEP);
         if (f->follower && f->follower->player)
         {
-          f->follower->gtell_history(ch, ar.str);
+          f->follower->gtell_history(this, ar.str);
         }
       }
     }
@@ -1181,78 +1153,73 @@ int do_grouptell(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_newbie(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_newbie(QStringList arguments, cmd_t cmd)
 {
-  char buf1[MAX_STRING_LENGTH];
-  char buf2[MAX_STRING_LENGTH];
   class Connection *i;
   ObjectPtr tmp_obj;
   bool silence = false;
 
-  if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
+  if (isSet(DC::getInstance()->world[in_room].room_flags, QUIET))
   {
-    ch->sendln("SHHHHHH!! Can't you see people are trying to read?");
+    sendln("SHHHHHH!! Can't you see people are trying to read?");
     return ReturnValue::eSUCCESS;
   }
 
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  if (ch->isNonPlayer() && ch->master)
+  if (isNonPlayer() && master)
   {
-    return ch->do_say("Why don't you just do that yourself!");
+    return do_say("Why don't you just do that yourself!");
   }
 
-  if (ch->isPlayer())
+  if (isPlayer())
   {
-    if (isSet(ch->player->punish, PUNISH_SILENCED))
+    if (isSet(player->punish, PUNISH_SILENCED))
     {
       send_to_char("You must have somehow offended the gods, for "
                    "you find yourself unable to!\n",
-                   ch);
+                   this);
       return ReturnValue::eSUCCESS;
     }
-    if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_NEWBIE)))
+    if (!(isSet(misc, DC::LogChannel::CHANNEL_NEWBIE)))
     {
-      ch->sendln("You told yourself not to use the newbie channel!!");
+      sendln("You told yourself not to use the newbie channel!!");
       return ReturnValue::eSUCCESS;
     }
   }
 
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!(*argument))
+  if (arguments.isEmpty())
   {
     std::queue<QString> tmp = newbie_history;
-    ch->sendln("Here are the last 10 messages:");
+    sendln("Here are the last 10 messages:");
     while (!tmp.empty())
     {
-      act(tmp.front(), ch, 0, ch, TO_VICT, 0);
+      act(tmp.front(), this, 0, this, TO_VICT, 0);
       tmp.pop();
     }
   }
   else
   {
-    if (!ch->decrementMove(5))
+    if (!decrementMove(5))
     {
       return ReturnValue::eFAILURE;
     }
-    sprintf(buf1, "$5%s newbies '$R$B%s$R$5'$R", GET_SHORT(ch), argument);
-    sprintf(buf2, "$5You newbie '$R$B%s$R$5'$R", argument);
-    act(buf2, ch, 0, 0, TO_CHAR, 0);
+    auto message = arguments.join(' ');
+    auto buf1 = u"$5%1 newbies '$R$B%2$R$5'$R"_s.arg(QString(GET_SHORT(this)), message);
+    act(u"$5You newbie '$R$B%1$R$5'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0);
 
     newbie_history.push(buf1);
     if (newbie_history.size() > 10)
       newbie_history.pop();
 
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
-      if (i->character != ch && !i->connected &&
-          !is_ignoring(i->character, ch) &&
+      if (i->character != this && !i->connected &&
+          !is_ignoring(i->character, this) &&
           (isSet(i->character->misc, DC::LogChannel::CHANNEL_NEWBIE)))
       {
         for (tmp_obj = DC::getInstance()->world[i->character->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
@@ -1262,7 +1229,7 @@ int do_newbie(CharacterPtr ch, char *argument, cmd_t cmd)
             break;
           }
         if (!silence)
-          act(buf1, ch, 0, i->character, TO_VICT, 0);
+          act(buf1, this, 0, i->character, TO_VICT, 0);
       }
   }
   return ReturnValue::eSUCCESS;

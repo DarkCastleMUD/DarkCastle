@@ -620,7 +620,7 @@ void mob_suprised_sayings(CharacterPtr ch, CharacterPtr aggressor)
     ch->do_say("Mess with the best?  Die like the rest!");
     break;
   case 2:
-    do_emote(ch, " looks around for a moment, confused.");
+    ch->do_emote(" looks around for a moment, confused.");
     ch->do_say("YOU!!");
     break;
   case 3:
@@ -633,7 +633,7 @@ void mob_suprised_sayings(CharacterPtr ch, CharacterPtr aggressor)
     ch->do_say("Here comes the pain baby!");
     break;
   case 6:
-    do_emote(ch, " wiggles its bottom.");
+    ch->do_emote(" wiggles its bottom.");
     break;
   }
 }
