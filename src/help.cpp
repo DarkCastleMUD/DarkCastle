@@ -63,11 +63,14 @@ public:
 
 int levenshtein(QString s, QString t)
 {
-  unsigned int i, j, n, m, cost;
-  unsigned int d[MAX_INPUT_LENGTH + 1][MAX_HELP_KEYWORD_LENGTH + 1];
-
-  m = s.size();
-  n = t.size();
+  return 0;
+  unsigned int m = s.size();
+  unsigned int n = t.size();
+  unsigned int nm_max = std::max(m, n);
+  unsigned int i, j, cost;
+  unsigned int d[nm_max][nm_max];
+  s.resize(nm_max + 1);
+  t.resize(nm_max + 1);
 
   // Zero Matrix
   for (i = 0; i <= m; i++)
@@ -127,6 +130,7 @@ command_return_t Character::do_new_help(QStringList arguments, cmd_t cmd)
   {
     sendln(u"There is no help entry for \'%1\'."_s.arg(arg1));
 
+#if 0
     // Find similar help entries based on the Levenshtein distance
     // between keywords.
 
@@ -208,7 +212,7 @@ command_return_t Character::do_new_help(QStringList arguments, cmd_t cmd)
         }
       }
     }
-
+#endif
     logentry(u"'%1' has no help entry.  %2 just tried to call it."_s.arg(arg1).arg(getName()), IMMORTAL, DC::LogChannel::LOG_HELP);
     return ReturnValue::eFAILURE;
   }
