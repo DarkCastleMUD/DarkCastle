@@ -3887,21 +3887,32 @@ int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, 
     next = mprg->next;
     if (mprg->type & type)
     {
+      auto haystack = arg;
       QStringList needles;
-      if (mprg->arglist.startsWith("p "))
+      if (reverse)
       {
-        auto buffer = mprg->arglist;
-        buffer.remove(0, 2);
-        needles.append(buffer);
+        haystack = mprg->arglist.toLower();
+        needles.append(arg.section(' ', 0, 0));
+      }
+      else if (mprg->arglist.startsWith("p ", Qt::CaseInsensitive))
+      {
+        needles.append(mprg->arglist.mid(2).toLower());
       }
       else
       {
-        needles = mprg->arglist.toLower().split(' ');
+        needles = mprg->arglist.toLower().split(' ', Qt::SkipEmptyParts);
       }
 
       for (const auto &needle : needles)
       {
-        if (needle == arg)
+        bool found = false;
+        for (auto pos = haystack.indexOf(needle); pos != -1 && !found; pos = haystack.indexOf(needle, pos + 1))
+        {
+          auto end = pos + needle.length();
+          found = !needle.isEmpty() && (pos == 0 || haystack[pos - 1] == ' ') && (end == haystack.length() || u" .?!"_s.contains(haystack[end]));
+        }
+
+        if (found)
         {
           retval = 1;
           auto buffer = strdup(qPrintable(mprg->comlist));
