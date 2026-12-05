@@ -99,8 +99,7 @@ int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
 
   if (*target)
   {
-    sprintf(gWhoBuffer, "Searching for '$B%s$R'...\n", target);
-    ch->send(gWhoBuffer);
+    ch->send(u"Searching for '$B%1$R'...\n"_s.arg(target));
   }
 
   clear_who_buffer();

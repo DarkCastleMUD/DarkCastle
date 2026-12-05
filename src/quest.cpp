@@ -582,7 +582,10 @@ int start_quest(CharacterPtr ch, quest_info *quest)
       if (mob && (mob->getLevel() < 90) && DC::getInstance()->zones.value(DC::getInstance()->world[mob->in_room].zone).isNoHunt() == false && (mob->description.size() > 80))
         break;
     }
-    quest->hint1 = mob->description;
+    if (dontwannabeinthisforever >= 100)
+      mob = {};
+    else
+      quest->hint1 = mob->description;
   }
   else
     mob = get_mob_vnum(quest->mobnum);

@@ -3495,8 +3495,8 @@ int chaosblade(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     {
       char buf[MAX_STRING_LENGTH];
       sprintf(buf, "%d", dam);
-      ch->getDC()->send_damage("The Chaos Blade hungers!  You are drained for | damage.", obj->equipped_by, 0, 0, buf, "The Chaos Blade hungers!  You feel your life force being drained!", TO_CHAR);
-      ch->getDC()->send_damage("The katana in $n's hand pulses with a dull red glow as it drains their life force for | damage!", obj->equipped_by, 0, 0, buf, "The katana in $n's hand pulses with a dull red glow as it drains their life force!", TO_ROOM);
+      DC::getInstance()->send_damage("The Chaos Blade hungers!  You are drained for | damage.", obj->equipped_by, 0, 0, buf, "The Chaos Blade hungers!  You feel your life force being drained!", TO_CHAR);
+      DC::getInstance()->send_damage("The katana in $n's hand pulses with a dull red glow as it drains their life force for | damage!", obj->equipped_by, 0, 0, buf, "The katana in $n's hand pulses with a dull red glow as it drains their life force!", TO_ROOM);
       obj->equipped_by->removeHP(dam);
     }
   }
@@ -3532,8 +3532,8 @@ int rubybrooch(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     {
       char buf[MAX_STRING_LENGTH];
       sprintf(buf, "%d", dam);
-      ch->getDC()->send_damage("The ruby brooch squeezes your neck painfully for | damage!", obj->equipped_by, 0, 0, buf, "The ruby brooch squeezes your neck painfully!", TO_CHAR);
-      ch->getDC()->send_damage("A ruby brooch constricts $n's neck for | damage and they cough violently.", obj->equipped_by, 0, 0, buf, "A ruby brooch constricts $n's neck and they cough violently.", TO_ROOM);
+      DC::getInstance()->send_damage("The ruby brooch squeezes your neck painfully for | damage!", obj->equipped_by, 0, 0, buf, "The ruby brooch squeezes your neck painfully!", TO_CHAR);
+      DC::getInstance()->send_damage("A ruby brooch constricts $n's neck for | damage and they cough violently.", obj->equipped_by, 0, 0, buf, "A ruby brooch constricts $n's neck and they cough violently.", TO_ROOM);
       obj->equipped_by->removeHP(dam);
     }
   }

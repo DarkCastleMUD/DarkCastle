@@ -363,7 +363,7 @@ command_return_t Character::do_join(QStringList arguments, cmd_t cmd)
       CharacterPtr possible_victim = DC::getInstance()->world[in_room].people;
       for (; possible_victim; possible_victim = possible_victim->next_in_room)
       {
-        if (possible_victim->isNonPlayer() && victim->mobdata->vnum_ == victim_vnum)
+        if (possible_victim->isNonPlayer() && possible_victim->mobdata->vnum_ == victim_vnum)
         {
           victim = possible_victim;
           break;
