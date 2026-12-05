@@ -107,6 +107,11 @@ void sustain_delay(CharacterPtr ch)
   affect_to_char(ch, &af);
 }
 
+static bool sustain_forsaken(CharacterPtr ch)
+{
+  return ch->getLevel() < ARCHANGEL && ((GET_CLASS(ch) == CLASS_ANTI_PAL && !IS_EVIL(ch)) || (GET_CLASS(ch) == CLASS_PALADIN && !IS_GOOD(ch)));
+}
+
 static bool sustain_blocked(CharacterPtr ch)
 {
   if (ch->in_room < 1 || ch->fighting || GET_POS(ch) <= position_t::SLEEPING || is_stunned(ch) || IS_AFFECTED(ch, AFF_PARALYSIS))
@@ -115,6 +120,11 @@ static bool sustain_blocked(CharacterPtr ch)
   }
 
   if (ch->isPlayerCantQuit() || ch->affected_by_spell(SKILL_SUSTAIN_TIMER) || ch->affected_by_spell(SPELL_NO_CAST_TIMER))
+  {
+    return true;
+  }
+
+  if (sustain_forsaken(ch))
   {
     return true;
   }
@@ -165,6 +175,38 @@ static void sustain_check(CharacterPtr ch)
   {
     set_sustained_spells(ch, {});
     return;
+  }
+
+  if (sustain_forsaken(ch) != ch->player->sustain_forsaken)
+  {
+    ch->player->sustain_forsaken = !ch->player->sustain_forsaken;
+    if (ch->player->sustain_forsaken)
+    {
+      for (auto spl : spell_list)
+      {
+        affect_from_char(ch, sustain_effect(spl));
+      }
+      if (GET_CLASS(ch) == CLASS_PALADIN)
+      {
+        ch->sendln("$B$4Your recent evil actions have angered your deity! Your ability to sustain spells has been stripped until you atone!$R");
+      }
+      else
+      {
+        ch->sendln("$B$4Your recent acts of mercy have disgusted your dark master! Your ability to sustain spells has been stripped until you prove your wickedness!$R");
+      }
+    }
+    else
+    {
+      ch->player->sustain_countdown = 0;
+      if (GET_CLASS(ch) == CLASS_PALADIN)
+      {
+        ch->sendln("$B$7A warm light washes over you as your deity forgives your transgressions. Your sustained magic stirs once more.$R");
+      }
+      else
+      {
+        ch->sendln("$B$6A cold shadow settles over you as your dark master takes notice of your cruelty. Your sustained magic stirs once more.$R");
+      }
+    }
   }
 
   while (!spell_list.isEmpty() && ch->max_mana - sustain_reserve(ch, spell_list) <= 0)
@@ -299,6 +341,12 @@ command_return_t Character::do_sustain(QStringList arguments, cmd_t cmd)
   if (!spell_info[spl].sustainable())
   {
     sendln("That spell cannot be sustained.");
+    return ReturnValue::eFAILURE;
+  }
+
+  if (sustain_forsaken(this))
+  {
+    sendln(GET_CLASS(this) == CLASS_PALADIN ? "Your deity ignores your plea. You must atone before you can sustain spells." : "Your dark master ignores your plea. You must prove your wickedness before you can sustain spells.");
     return ReturnValue::eFAILURE;
   }
 
