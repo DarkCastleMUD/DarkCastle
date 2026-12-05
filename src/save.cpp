@@ -1399,7 +1399,7 @@ bool put_obj_in_store(ObjectPtr obj, CharacterPtr ch, FILEPtr fpsave, int wear_p
     }
   }
 
-  if (!DC::getInstance()->obj_index.contains(obj->vnum_))
+  if (!DC::getInstance()->obj_index.contains(obj->vnum_) || !DC::getInstance()->obj_index[obj->vnum_].item)
     return true;
 
   // Set up items saved for all items
