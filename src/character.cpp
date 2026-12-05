@@ -1222,7 +1222,7 @@ Mobile::Mobile(MobilePtr old)
     default_pos = old->default_pos;
     last_direction = old->last_direction;
     attack_type = old->attack_type;
-    memcpy(actflags, old->actflags, ACT_MAX / ASIZE + 1);
+    memcpy(actflags, old->actflags, sizeof(actflags));
     damnodice = old->damnodice;
     damsizedice = old->damsizedice;
     hated = old->hated;
