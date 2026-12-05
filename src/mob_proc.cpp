@@ -3481,7 +3481,7 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
     for (dir = 0; dir < DC::dirs.size(); dir++)
       if (DC::dirs[dir] == arg2)
         break;
-    if (!DC::getInstance()->world[ch->in_room].dir_option[dir])
+    if (dir >= MAX_DIRS || !DC::getInstance()->world[ch->in_room].dir_option[dir])
     {
       ch->sendln("In what direction did you say?");
       return ReturnValue::eSUCCESS;
