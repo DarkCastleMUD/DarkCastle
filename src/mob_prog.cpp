@@ -3001,6 +3001,8 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
   if (flag)
     for (;;) /*ifcheck was true, do commands but ignore else to endif*/
     {
+      // if (mob->mobdata->vnum_ == 5909)
+      //   qDebug("[%s]", buf);
       if (!str_cmp(buf, "if"))
       {
         com_list = mprog_process_if(morebuf, com_list, mob, actor, obj, vo, rndm, thrw);
@@ -3037,8 +3039,8 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
             cmnd++;
           if (!cmnd || *cmnd == '\0')
           {
-            logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing endif after else",
-                 mob->mobdata->vnum_);
+            // if (mob->mobdata->vnum_ == 5909)
+            // logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "1. Mob: %llu missing endif after else", mob->mobdata->vnum_);
             return null;
           }
           morebuf = one_argument(cmnd, buf);
@@ -3056,14 +3058,19 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
           return null;
       }
       cmnd = com_list;
-      // qDebug("%s", qPrintable(makePrintable(com_list)));
+      // auto before = makePrintable(com_list);
       activePos = com_list = mprog_next_command(com_list);
-      // qDebug("%s", qPrintable(makePrintable(com_list)));
+      // auto after = makePrintable(com_list);
       while (cmnd && *cmnd == ' ')
         cmnd++;
       if (!cmnd || *cmnd == '\0')
       {
-        logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing else or endif", mob->mobdata->vnum_);
+        // if (mob->mobdata->vnum_ == 5909)
+        //{
+        //   logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "2. Mob: %llu missing else or endif", mob->mobdata->vnum_);
+        //   qDebug("[%s](before)", qPrintable(before));
+        //   qDebug("[%s](after mprog_next_command())", qPrintable(after));
+        //  }
         return null;
       }
       morebuf = one_argument(cmnd, buf);
