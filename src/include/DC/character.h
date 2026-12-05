@@ -529,6 +529,7 @@ public:
   joining_t joining = {};
   uint32_t quest_points = {};
   uint8_t sustain_countdown = {};
+  bool sustain_forsaken = {};
   int16_t quest_current[QUEST_MAX] = {};
   uint32_t quest_current_ticksleft[QUEST_MAX] = {};
   int16_t quest_cancel[QUEST_MAX_CANCEL] = {};
