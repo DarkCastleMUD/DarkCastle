@@ -2976,13 +2976,11 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
       if (!thrw || DIFF(morebuf, activeProgTmpBuf) >= thrw->startPos)
       {
         cIfs[ifpos++] = legal = mprog_do_ifchck(morebuf, mob, actor, obj, vo, rndm);
-        if (legal != DC::IfReturnType::ILLEGAL)
-        {
-          if (legal == DC::IfReturnType::TRUE)
-            flag = true;
-          else
-            return null;
-        }
+        if (legal == DC::IfReturnType::TRUE)
+          flag = true;
+
+        if (legal == DC::IfReturnType::ILLEGAL)
+          return {};
       }
       else
       {
@@ -3868,7 +3866,6 @@ int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, 
     return false;
 
   arg = arg.remove('\n').trimmed().toLower();
-  // qDebug("[%s]", qPrintable(arg));
   int retval{};
 
   auto mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;
