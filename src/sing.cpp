@@ -2242,7 +2242,7 @@ int song_jig_of_alacrity(uint8_t level, CharacterPtr ch, const char *arg, Charac
   return ReturnValue::eSUCCESS;
 }
 
-int song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *Aag, CharacterPtr victim, int skill)
+int song_fanatical_fanfare(uint8_t level, CharacterPtr ch, const char *Aag, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2257,7 +2257,7 @@ int song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *Aag, CharacterP
 
   return ReturnValue::eSUCCESS;
 }
-int song_summon_song(uint8_t level, CharacterPtr ch, char *Aag, CharacterPtr victim, int skill)
+int song_summon_song(uint8_t level, CharacterPtr ch, const char *Aag, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2295,7 +2295,7 @@ int execute_song_summon_song(uint8_t level, CharacterPtr ch, const char *arg, Ch
   }
   return ReturnValue::eSUCCESS;
 }
-int song_mking_charge(uint8_t level, CharacterPtr ch, char *Aag, CharacterPtr victim, int skill)
+int song_mking_charge(uint8_t level, CharacterPtr ch, const char *Aag, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 

@@ -1313,7 +1313,7 @@ bool DC::has_vault_access(QString name, vault_data *vault)
   return ch_has_vault_access;
 }
 
-vault_items_data *get_unique_item_in_vault(vault_data *vault, char *object, int num)
+vault_items_data *get_unique_item_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
@@ -1334,7 +1334,7 @@ vault_items_data *get_unique_item_in_vault(vault_data *vault, char *object, int 
   return 0;
 }
 
-ObjectPtr get_unique_obj_in_vault(vault_data *vault, char *object, int num)
+ObjectPtr get_unique_obj_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
@@ -1356,7 +1356,7 @@ ObjectPtr get_unique_obj_in_vault(vault_data *vault, char *object, int num)
   return 0;
 }
 
-vault_items_data *get_item_in_vault(vault_data *vault, char *object, int num)
+vault_items_data *get_item_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
