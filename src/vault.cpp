@@ -428,32 +428,34 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
   }
   else if (arg1 == "put")
   {
-    if (arg2 == "clan" && ch->clan)
-      arg2 = clanVName(ch->clan);
-    if (arg3.isEmpty())
+    if (arg3 == "clan" && ch->clan)
+      arg3 = clanVName(ch->clan);
+    else if (arg3.isEmpty())
+      arg3 = ch->getName();
+
+    if (arg2.isEmpty())
     {
       ch->sendln("What item would you like to place in the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (arg2.isEmpty())
-      arg2 = ch->getName();
-    vault_put(ch, arg3, arg2);
+
+    vault_put(ch, arg2, arg3);
 
     // get something from your or someone elses vault
   }
   else if (arg1 == "get")
   {
-    if (arg2 == "clan" && ch->clan)
-      arg2 = clanVName(ch->clan);
+    if (arg3 == "clan" && ch->clan)
+      arg3 = clanVName(ch->clan);
 
-    if (arg3.isEmpty())
+    if (arg2.isEmpty())
     {
       ch->sendln("What item would you like to get from the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (arg2.isEmpty())
-      arg2 = ch->getName();
-    vault_get(ch, arg3, arg2);
+    else if (arg3.isEmpty())
+      arg3 = ch->getName();
+    vault_get(ch, arg2, arg3);
   }
   else
   {
