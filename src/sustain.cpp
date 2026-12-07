@@ -4,6 +4,7 @@
 #include "DC/affect.h"
 #include "DC/character.h"
 #include "DC/common.h"
+#include "DC/connect.h"
 #include "DC/const.h"
 #include "DC/fight.h"
 #include "DC/handler.h"
@@ -112,9 +113,15 @@ static bool sustain_forsaken(CharacterPtr ch)
   return ch->getLevel() < ARCHANGEL && ((GET_CLASS(ch) == CLASS_ANTI_PAL && !IS_EVIL(ch)) || (GET_CLASS(ch) == CLASS_PALADIN && !IS_GOOD(ch)));
 }
 
+static bool sustain_fizzled(CharacterPtr ch, int spl)
+{
+  auto conc_loss = ch->affected_by_spell(CONC_LOSS_FIXER);
+  return conc_loss && conc_loss->modifier == spl;
+}
+
 static bool sustain_blocked(CharacterPtr ch)
 {
-  if (ch->in_room < 1 || ch->fighting || GET_POS(ch) <= position_t::SLEEPING || is_stunned(ch) || IS_AFFECTED(ch, AFF_PARALYSIS))
+  if (ch->in_room < 1 || ch->fighting || GET_POS(ch) <= position_t::SLEEPING || is_stunned(ch) || IS_AFFECTED(ch, AFF_PARALYSIS) || IS_AFFECTED(ch, AFF_CHARM))
   {
     return true;
   }
@@ -147,24 +154,23 @@ static bool sustain_blocked(CharacterPtr ch)
 
 static int sustain_cast(CharacterPtr ch, int spl)
 {
-  auto learned = ch->has_skill(spl);
-  if (!learned)
+  auto mana = GET_MANA(ch);
+  auto wait = ch->desc ? ch->desc->wait : 0;
+  GET_MANA(ch) = MAX(mana, use_mana(ch, spl));
+
+  auto command = u"'%1'"_s.arg(spells[spl - 1]).toLocal8Bit();
+  auto retval = do_cast(ch, command.data());
+  if (SOMEONE_DIED(retval))
   {
-    return ReturnValue::eFAILURE;
+    return retval;
   }
 
-  char argument[] = "";
-  uint8_t level = ch->getLevel();
-  const auto &info = spell_info[spl];
-  if (info.spell_pointer())
+  GET_MANA(ch) = mana;
+  if (ch->desc)
   {
-    return (*info.spell_pointer())(level, ch, argument, SPELL_TYPE_SPELL, ch, nullptr, learned);
+    ch->desc->wait = wait;
   }
-  if (info.spell_pointer2())
-  {
-    return (*info.spell_pointer2())(level, ch, argument, SPELL_TYPE_SPELL, ch, nullptr, learned, use_mana(ch, spl));
-  }
-  return ReturnValue::eFAILURE;
+  return retval;
 }
 
 static void sustain_check(CharacterPtr ch)
@@ -231,7 +237,7 @@ static void sustain_check(CharacterPtr ch)
 
   for (auto spl : sustained_spells(ch))
   {
-    if (ch->affected_by_spell(sustain_effect(spl)))
+    if (ch->affected_by_spell(sustain_effect(spl)) || GET_POS(ch) < spell_info[spl].minimum_position())
     {
       continue;
     }
@@ -246,7 +252,7 @@ static void sustain_check(CharacterPtr ch)
     {
       ch->skill_increase_check(SKILL_SUSTAIN, ch->has_skill(SKILL_SUSTAIN), SKILL_INCREASE_MEDIUM);
     }
-    else
+    else if (!sustain_fizzled(ch, spl))
     {
       spell_list.removeOne(spl);
       set_sustained_spells(ch, spell_list);
@@ -363,14 +369,14 @@ command_return_t Character::do_sustain(QStringList arguments, cmd_t cmd)
   player->sustain_countdown = 0;
   sendln(u"You begin sustaining %1, reserving %2 mana."_s.arg(spells[spl - 1]).arg(reserve));
 
-  if (!affected_by_spell(sustain_effect(spl)) && !sustain_blocked(this))
+  if (!affected_by_spell(sustain_effect(spl)) && !sustain_blocked(this) && GET_POS(this) >= spell_info[spl].minimum_position())
   {
     if (SOMEONE_DIED(sustain_cast(this, spl)))
     {
       return ReturnValue::eSUCCESS;
     }
 
-    if (!affected_by_spell(sustain_effect(spl)))
+    if (!affected_by_spell(sustain_effect(spl)) && !sustain_fizzled(this, spl))
     {
       spell_list.removeOne(spl);
       set_sustained_spells(this, spell_list);
