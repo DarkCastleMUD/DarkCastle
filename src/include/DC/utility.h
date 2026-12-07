@@ -610,8 +610,8 @@ void death_cry(CharacterPtr ch);
 std::vector<std::string> splitstring(std::string splitme, std::string delims, bool ignore_empty = false);
 std::string joinstring(std::vector<std::string> joinme, std::string delims, bool ignore_empty = false);
 
-void send_to_outdoor(char *messg);
-void send_to_zone(char *messg, int zone);
+void send_to_outdoor(const char *messg);
+void send_to_zone(const char *messg, int zone);
 void weather_and_time(int mode);
 void night_watchman(void);
 int file_to_string(const char *name, char *buf);
@@ -876,7 +876,7 @@ void remove_familiars(QString name, BACKUP_TYPE backup = NONE);
 
 std::string replaceString(std::string message, std::string find, std::string replace);
 QString replaceString(QString message, QString find, QString replace);
-char *numToStringTH(int);
+const char *numToStringTH(int);
 bool champion_can_go(room_t room);
 bool class_can_go(int ch_class, room_t room);
 

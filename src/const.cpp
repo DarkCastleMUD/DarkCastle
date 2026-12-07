@@ -332,7 +332,7 @@ std::vector<profession> fill_professions(void)
 std::vector<profession> professions = fill_professions();
 
 // Obj proc types
-char *obj_types[] = {
+const char *obj_types[] = {
     "act_prog",
     "speech_prog",
     "rand_prog",

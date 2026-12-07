@@ -346,7 +346,7 @@ bool verify_item(ObjectPtr *obj);
 bool fullItemMatch(ObjectPtr obj, ObjectPtr obj2);
 bool has_random(ObjectPtr obj);
 FILEPtr legacyFileOpen(QString directory, QString filename, QString error_message);
-void load_messages(char *file, int base = 0);
+void load_messages(const char *file, int base = 0);
 void boot_social_messages(void);
 void boot_clans(void);
 void assign_clan_rooms(void);

@@ -46,18 +46,18 @@ public:
 
 class skill_stuff
 {
-  char *name_;
+  const char *name_;
   int difficulty_;
 
 public:
-  skill_stuff(char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
-  char *name(void) const { return name_; }
+  skill_stuff(const char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
+  const char *name(void) const { return name_; }
   int difficulty(void) const { return difficulty_; }
 };
 
 void barb_magic_resist(CharacterPtr ch, int old, int nw);
 skill_quest *find_sq(int sq);
-skill_quest *find_sq(char *);
+skill_quest *find_sq(const char *);
 int dam_percent(int learned, int damage);
 
 /*

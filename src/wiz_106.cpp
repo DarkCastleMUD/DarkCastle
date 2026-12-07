@@ -248,7 +248,7 @@ QString rc_to_qstring(const command_return_t &rc)
   return strings.join(',');
 }
 
-void run_check(CharacterPtr ch, command_return_t *rc, auto *function, char *arguments = nullptr, cmd_t cmd = cmd_t::DEFAULT)
+void run_check(CharacterPtr ch, command_return_t *rc, auto *function, const char *arguments = nullptr, cmd_t cmd = cmd_t::DEFAULT)
 {
   command_return_t new_rc{};
   if (ch)

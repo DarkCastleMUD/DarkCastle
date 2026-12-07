@@ -517,7 +517,7 @@ int Path::connectRoom(class Path *z)
   return 0;
 }
 
-char *findPath(int from, int to, CharacterPtr ch = nullptr)
+const char *findPath(int from, int to, CharacterPtr ch = nullptr)
 {
   char buf[MAX_STRING_LENGTH];
   static char endbuf[MAX_STRING_LENGTH];
@@ -602,7 +602,7 @@ int do_findpath(CharacterPtr ch, const char *argument, cmd_t cmd)
     argument = one_argument(argument, arg2);
     int i = atoi(arg1), z = atoi(arg2);
     if (!i || !z) { ch->sendln("BLeh!"); return ReturnValue::eFAILURE; }
-    char *t =  findPath(i, z, ch);
+    const char *t =  findPath(i, z, ch);
     ch->send(QStringLiteral("Final Path: %1\n").arg(t));
     return ReturnValue::eSUCCESS;
   */

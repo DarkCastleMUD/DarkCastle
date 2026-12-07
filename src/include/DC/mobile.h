@@ -113,17 +113,17 @@ extern selfpurge_t selfpurge;
 class race_data
 {
 public:
-  char *singular_name;    /* Dwarf, Elf, etc.     */
-  QString lowercase_name; /* dwarf, elf, etc.     */
-  char *plural_name;      /* dwarves, elves, etc. */
-  bool playable;          /* Can a player play as this race? */
-  int32_t body_parts;     /* bitvector for body parts       */
-  int32_t immune;         /* bitvector for immunities       */
-  int32_t resist;         /* bitvector for resistances      */
-  int32_t suscept;        /* bitvector for susceptibilities */
-  int32_t hate_fear;      /* bitvector for hate/fear        */
-  int32_t friendly;       /* bitvector for friendliness     */
-  int min_weight;         /* min weight */
+  const char *singular_name; /* Dwarf, Elf, etc.     */
+  QString lowercase_name;    /* dwarf, elf, etc.     */
+  const char *plural_name;   /* dwarves, elves, etc. */
+  bool playable;             /* Can a player play as this race? */
+  int32_t body_parts;        /* bitvector for body parts       */
+  int32_t immune;            /* bitvector for immunities       */
+  int32_t resist;            /* bitvector for resistances      */
+  int32_t suscept;           /* bitvector for susceptibilities */
+  int32_t hate_fear;         /* bitvector for hate/fear        */
+  int32_t friendly;          /* bitvector for friendliness     */
+  int min_weight;            /* min weight */
   int max_weight;
 
   int min_height;

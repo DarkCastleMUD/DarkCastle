@@ -41,7 +41,7 @@ int innate_fly(CharacterPtr ch, const char *argument, cmd_t cmd);
 class in_skills
 {
 public:
-  char *name;
+  const char *name;
   int race;
   DO_FUN *func;
 };
@@ -58,7 +58,7 @@ const in_skills innates[] = {
     {"fly", RACE_PIXIE, innate_fly},
     {"\n", 0, nullptr}};
 
-char *innate_skills[] =
+const char *innate_skills[] =
     {
         "powerwield",
         "focus",

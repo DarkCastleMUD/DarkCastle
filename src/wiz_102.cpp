@@ -203,7 +203,7 @@ int do_find(CharacterPtr ch, const char *arg, cmd_t cmd)
   CharacterPtr vict;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mob",
       "pc",
       "char",
@@ -276,7 +276,7 @@ int do_stat(CharacterPtr ch, const char *arg, cmd_t cmd)
   char *c;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
       "character"};
@@ -4141,7 +4141,7 @@ int do_redit(CharacterPtr ch, const char *argument, cmd_t cmd)
   int reverse_number[] =
       {
           2, 3, 0, 1, 5, 4};
-  char *fields[] =
+  const char *fields[] =
       {
           "name",
           "description",

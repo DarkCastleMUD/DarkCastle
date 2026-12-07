@@ -258,14 +258,14 @@ void Character::vault_balance(QString owner)
     send(QStringLiteral("There are %1 $B$5gold$R coins in %2's vault.\n").arg(vault->gold).arg(owner));
 }
 
-char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
-                    "        vault <put | get> <object> [vault owner]\n"
-                    "        vault <deposit | withdraw> <amount>\n"
-                    "        vault <access | myaccess> [name to add/remove access]\n"
-                    "        vault log [vault owner]\n"
-                    "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
+const char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
+                          "        vault <put | get> <object> [vault owner]\n"
+                          "        vault <deposit | withdraw> <amount>\n"
+                          "        vault <access | myaccess> [name to add/remove access]\n"
+                          "        vault log [vault owner]\n"
+                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
 
-char *imm_vault_usage = "        vault <stats> [name]\n";
+const char *imm_vault_usage = "        vault <stats> [name]\n";
 
 int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 {
@@ -2336,7 +2336,7 @@ void logvault(QString message, QString name)
   int lines = 1;
   char mins[5], hours[5];
 
-  static char *months[] = {
+  static const char *months[] = {
       "Jan",
       "Feb",
       "Mar",

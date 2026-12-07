@@ -19,8 +19,8 @@ enum class cmd_t;
 class spec_data
 {
 public:
-  char *name;
-  char *description;
+  const char *name;
+  const char *description;
   int pcclass;
   int skills[10];
 };

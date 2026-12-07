@@ -34,7 +34,7 @@ public:
   hash_info *right;
 };
 
-hash_info tree = {"m", 0, 0};
+hash_info tree = {strdup("m"), 0, 0};
 //  hash_info nulltree = {"", 0, 0};
 
 void kill_hsh_tree_func(hash_info *leaf)
@@ -55,7 +55,7 @@ void DC::free_hsh_tree_from_memory()
     kill_hsh_tree_func(tree.left);
   if (tree.right)
     kill_hsh_tree_func(tree.right);
-  tree = {"m", 0, 0};
+  tree = {strdup("m"), 0, 0};
 }
 
 bool ishashed(char *arg)
@@ -146,7 +146,8 @@ int csendf(CharacterPtr ch, const char *arg, ...)
 char *handle_ansi_(char *s, CharacterPtr ch)
 {
   char *t;
-  char *tp, *sp, *i;
+  char *tp, *sp;
+  const char *i;
 
   char nullstring[] = "";
   char dollarstring[] = "$";

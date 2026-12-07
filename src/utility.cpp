@@ -292,7 +292,7 @@ QString str_nospace(QString stri)
 char *str_nospace(const char *stri)
 {
   if (!stri)
-    return "";
+    return strdup("");
 
   char *stri_new = str_dup(stri);
   int i = 0;
@@ -2861,7 +2861,7 @@ QString replaceString(QString message, QString find, QString replace)
   return message;
 }
 
-char *numToStringTH(int number)
+const char *numToStringTH(int number)
 {
   switch (number)
   {

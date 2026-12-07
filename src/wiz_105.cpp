@@ -509,7 +509,7 @@ char *print_classes(int bitv)
 
 // do_string is in modify.C
 
-skill_quest *find_sq(char *testa)
+skill_quest *find_sq(const char *testa)
 {
   skill_quest *curr;
   for (curr = skill_list; curr; curr = curr->next)

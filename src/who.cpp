@@ -46,7 +46,7 @@ char *gWhoBuffer = {};
 int32_t gWhoBufferCurSize = 0;
 int32_t gWhoBufferMaxSize = 0;
 
-void add_to_who(char *strAdd)
+void add_to_who(const char *strAdd)
 {
   int32_t strLength = 0;
 

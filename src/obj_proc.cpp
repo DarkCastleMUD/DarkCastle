@@ -18,7 +18,6 @@
 #include <cstring> // strstr()
 #include <expected>
 #include <locale>
-#include <utility>
 
 #include "DC/fight.h"
 #include "DC/room.h"
@@ -954,9 +953,9 @@ int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 class assemble_item
 {
 public:
-  char *finish_to_char;
-  char *finish_to_room;
-  char *missing_to_char;
+  const char *finish_to_char;
+  const char *finish_to_room;
+  const char *missing_to_char;
   int components[MAX_GEM_ASSEMBLER_ITEM];
   int item;
 };
@@ -1547,7 +1546,7 @@ int dancevest(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     ch->sendln("The vest remains silent.");
     return ReturnValue::eSUCCESS;
   }
-  char *command_list[] =
+  const char *command_list[] =
       {
           "dance", // 0
           "shuffle",
@@ -2745,7 +2744,7 @@ int no_magic_while_alive(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *
 }
 
 // Send a message to all rooms on a boat
-void send_to_boat(int boat, char *message)
+void send_to_boat(int boat, const char *message)
 {
   switch (boat)
   {

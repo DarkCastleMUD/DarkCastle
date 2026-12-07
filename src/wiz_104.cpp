@@ -151,7 +151,7 @@ int do_load(CharacterPtr ch, const char *arg, cmd_t cmd)
   char *c;
   int number = 0, num = 0, cnt = 1;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
   };
@@ -434,7 +434,7 @@ int do_purge(CharacterPtr ch, const char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *dirNumToChar(int dir)
+const char *dirNumToChar(int dir)
 {
   switch (dir)
   {
@@ -2018,7 +2018,7 @@ int do_gtrans(CharacterPtr ch, const char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *oprog_type_to_name(int type)
+const char *oprog_type_to_name(int type)
 {
   switch (type)
   {

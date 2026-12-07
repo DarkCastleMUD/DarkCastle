@@ -42,7 +42,7 @@ using namespace Combinables;
 
 #define TRADE_SKILL_POISON_CONT 698 // mortar & pestle
 
-char *tradeskills[] =
+const char *tradeskills[] =
     {
         "poisonmaking",
         "\n"};
@@ -101,7 +101,7 @@ trade_data_type poison_vial_data[] =
 class thief_poison_data
 {
 public:
-  char *poison_type;
+  const char *poison_type;
 };
 
 thief_poison_data poison_vial_combat_data[] =

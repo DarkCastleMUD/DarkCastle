@@ -361,7 +361,7 @@ void Character::remove_from_bard_list(void)
   }
 }
 
-char *funnybootmessages[] =
+const char *funnybootmessages[] =
     {
         "Booting mobs...\n",
         "Booting objs...\n",
@@ -826,7 +826,7 @@ int do_wizlist(CharacterPtr ch, const char *argument, cmd_t cmd)
   int gods_each_level[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   int line_length, sp;
 
-  char *names[] =
+  const char *names[] =
       {
           "(:) == Immortals == (:)",
           "(:) == Architects == (:)",

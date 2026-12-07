@@ -1139,7 +1139,7 @@ int spell_solar_gate(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
   CharacterPtr temp;
   int orig_room;
 
-  char *desc_dirs[] = {
+  const char *desc_dirs[] = {
       "from the South.",
       "from the West.",
       "from the North.",
@@ -10088,7 +10088,7 @@ int cast_know_alignment(uint8_t level, CharacterPtr ch, const char *arg, int typ
   return ReturnValue::eFAILURE;
 }
 
-char *dispel_magic_spells[] =
+const char *dispel_magic_spells[] =
     {
         "", "sanctuary", "protection_from_evil", "haste", "stone_shield", "greater_stone_shield",
         "frost_shield", "lightning_shield", "fire_shield", "acid_shield", "protection_from_good", "\n"};
@@ -10148,7 +10148,7 @@ int cast_dispel_magic(uint8_t level, CharacterPtr ch, const char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-char *dispel_minor_spells[] =
+const char *dispel_minor_spells[] =
     {
         "", "invisibility", "detect_invisibility", "camouflage", "resist_acid",
         "resist_cold", "resist_fire", "resist_energy", "barkskin",

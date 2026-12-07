@@ -41,7 +41,7 @@ one liner quest shit
 typedef std::vector<quest_info *> quest_list_t;
 quest_list_t quest_list;
 
-char *valid_fields[] = {
+const char *valid_fields[] = {
     "name",
     "level",
     "objnum",
@@ -1156,7 +1156,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
 
     // Display all of qedit's valid fields in rows of 4 columns
     //
-    char **tmp = valid_fields;
+    const char **tmp = valid_fields;
     int i = 0;
     while (*tmp != nullptr)
     {

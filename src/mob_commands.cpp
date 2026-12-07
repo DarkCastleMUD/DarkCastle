@@ -88,7 +88,7 @@ extern int mprog_command_num; // From mob_prog.cpp
  *  make it just a hair bit easier to see what a mob should be doing.
  */
 
-char *mprog_type_to_name(int type)
+const char *mprog_type_to_name(int type)
 {
   switch (type)
   {
@@ -1978,7 +1978,7 @@ int do_mpretval(CharacterPtr ch, const char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  char *retvals[] =
+  const char *retvals[] =
       {
           "true",
           "false",
@@ -2166,7 +2166,7 @@ char *expand_data(CharacterPtr ch, const char *args)
   return &buf[0];
 }
 
-char *allowedData[] = {
+const char *allowedData[] = {
     "hitpoints", "mana", "move", nullptr};
 
 int do_mpsetmath(CharacterPtr ch, const char *args, cmd_t cmd)

@@ -1210,7 +1210,7 @@ int execute_song_revealing_stacato(uint8_t level, CharacterPtr ch, const char *a
   CharacterPtr i;
   RoomPtr room;
   char buf[MAX_STRING_LENGTH];
-  char *direction[] = {
+  const char *direction[] = {
       "to the North",
       "to the East",
       "to the South",
@@ -3196,9 +3196,9 @@ int intrp_vigilant_siren(uint8_t level, CharacterPtr ch, const char *arg, Charac
 
 void make_person_dance(CharacterPtr ch)
 {
-  char *dances[] = {"dance",                                         // 0
-                    "tango", "boogie", "jig", "waltz", "bellydance", // 5
-                    "\n"};
+  const char *dances[] = {"dance",                                         // 0
+                          "tango", "boogie", "jig", "waltz", "bellydance", // 5
+                          "\n"};
 
   int numdances = 5;
   char dothis[50];

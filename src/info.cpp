@@ -1872,7 +1872,7 @@ int do_exits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door;
   char buf[MAX_STRING_LENGTH];
-  char *exits[] = {
+  const char *exits[] = {
       "North",
       "East ",
       "South",
@@ -2790,7 +2790,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
   int percent, x, y;
   int Learned;
 
-  char *level_messages[] = {
+  const char *level_messages[] = {
       "You can kill %s naked and weaponless.\n",
       "%s is no match for you.\n",
       "%s looks like an easy kill.\n",
@@ -2801,7 +2801,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
       "%s laughs at you mercilessly.\n",
       "%s will tear your head off and piss on your dead skull.\n"};
 
-  char *ac_messages[] = {
+  const char *ac_messages[] = {
       "looks impenetrable.",
       "is heavily armored.",
       "is very well armored.",
@@ -2814,7 +2814,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
       "is enticingly dressed.",
       "is pretty much naked."};
 
-  char *hplow_messages[] = {
+  const char *hplow_messages[] = {
       "wouldn't be worth your time",
       "wouldn't stand a snowball's chance in hell against you",
       "definitely wouldn't last too long against you",
@@ -2827,7 +2827,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
       "can handle nearly as much damage as you",
       "can handle just as much damage as you"};
 
-  char *hphigh_messages[] = {
+  const char *hphigh_messages[] = {
       "can definitely take anything you can dish out",
       "can probably take anything you can dish out",
       "takes a licking and keeps on ticking",
@@ -2840,7 +2840,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
       "can handle a bit more damage than you",
       "can handle just as much damage as you"};
 
-  char *dam_messages[] = {
+  const char *dam_messages[] = {
       "hits like my grandmother",
       "will probably graze you pretty good",
       "can hit pretty hard",
@@ -2854,7 +2854,7 @@ int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
       "could make Sylvester Stallone cry for his mommy",
       "is a *very* tough mobile.  Be careful"};
 
-  char *thief_messages[] = {
+  const char *thief_messages[] = {
       "At least they'll hang you quickly.",
       "Bards will sing of your bravery, rogues will snicker at\nyour stupidity.",
       "Don't plan on sending your kids to college.",
@@ -3175,7 +3175,7 @@ int do_scan(CharacterPtr ch, const char *argument, cmd_t cmd)
   RoomPtr room;
   int32_t was_in;
 
-  char *possibilities[] =
+  const char *possibilities[] =
       {
           "to the North",
           "to the East",

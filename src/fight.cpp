@@ -86,7 +86,7 @@
 CharacterPtr combat_list{};
 CharacterPtr combat_next_dude{};
 
-char *champ_death_messages[] =
+const char *champ_death_messages[] =
     {
         /*1*/ "\n##Somewhere a village has been deprived of their idiot.\n",
         "\n##Don't feel bad %s. A lot of people have no talent!\n",
@@ -4051,7 +4051,7 @@ bool check_dodge(CharacterPtr ch, CharacterPtr victim, int attacktype, bool disp
 /*
  * Load fighting messages into memory.
  */
-void load_messages(char *file, int base)
+void load_messages(const char *file, int base)
 {
   FILEPtr fl;
   int i, type;
@@ -5054,7 +5054,7 @@ void make_heart(CharacterPtr ch, CharacterPtr vict)
 void death_cry(CharacterPtr ch)
 {
   int door, was_in;
-  char *message;
+  const char *message;
 
   act("Your blood freezes as you hear $n's death cry.",
       ch, 0, 0, TO_ROOM, 0);
@@ -6004,7 +6004,7 @@ CharacterPtr loop_followers(follow_type **f)
   return (tmp_ch);
 }
 
-char *elem_type[] =
+const char *elem_type[] =
     {
         "$B$4stream of flame$R",
         "$B$3shards of ice$R",
@@ -6019,7 +6019,7 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
           "bite", "sting", "crush"};
 
   char buf1[MAX_STRING_LENGTH], buf2[MAX_STRING_LENGTH], buf3[MAX_STRING_LENGTH];
-  char *vs, *vp, *vx;
+  const char *vs, *vp, *vx;
   const char *attack = 0;
   char punct;
   char modstring[200];
