@@ -40,7 +40,6 @@
 #include <cstring>
 #include <cstdlib>
 #include <string>
-#include <utility>
 
 #include "DC/act.h"
 #include "DC/room.h"
@@ -177,7 +176,7 @@ void mpstat(CharacterPtr ch, CharacterPtr victim)
 
 /* prints the argument to all the rooms aroud the mobile */
 
-int do_mpasound(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpasound(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   int32_t was_in_room;
@@ -216,7 +215,7 @@ int do_mpasound(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* lets the mobile kill any player or mobile without murder*/
 
-int do_mpkill(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpkill(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -262,7 +261,7 @@ int do_mpkill(CharacterPtr ch, char *argument, cmd_t cmd)
   return attack(ch, victim, TYPE_UNDEFINED);
 }
 
-int do_mphit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mphit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -308,7 +307,7 @@ int do_mphit(CharacterPtr ch, char *argument, cmd_t cmd)
   return one_hit(ch, victim, TYPE_UNDEFINED, FIRST);
 }
 
-int do_mpaddlag(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpaddlag(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   char arg1[MAX_INPUT_LENGTH];
@@ -347,7 +346,7 @@ int do_mpaddlag(CharacterPtr ch, char *argument, cmd_t cmd)
    it can also destroy a worn object and it can destroy
    just plain everything  */
 
-int do_mpjunk(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpjunk(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   ObjectPtr obj;
@@ -405,7 +404,7 @@ int do_mpjunk(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* prints the message to everyone in the room other than the mob and victim */
 
-int do_mpechoaround(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpechoaround(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -434,7 +433,7 @@ int do_mpechoaround(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpechoaroundnotbad(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpechoaroundnotbad(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH], arg1[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -472,7 +471,7 @@ int do_mpechoaroundnotbad(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* prints the message to only the victim */
 
-int do_mpechoat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpechoat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -503,7 +502,7 @@ int do_mpechoat(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* prints the message to the room at large */
 
-int do_mpecho(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpecho(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isPlayer())
   {
@@ -525,7 +524,7 @@ int do_mpecho(CharacterPtr ch, char *argument, cmd_t cmd)
 are loaded into inventory.  you can specify a level with
 the load object portion as well. */
 
-int do_mpmload(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpmload(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   int realnum;
@@ -566,7 +565,7 @@ int do_mpmload(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpoload(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpoload(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   auto &arena = DC::getInstance()->arena_;
   char arg1[MAX_INPUT_LENGTH] = {0};
@@ -624,7 +623,7 @@ int do_mpoload(CharacterPtr ch, char *argument, cmd_t cmd)
    itself, but this had best be the last command in the MOBprogram
    otherwise ugly stuff will happen */
 
-int do_mppurge(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mppurge(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -709,7 +708,7 @@ int do_mppurge(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* lets the mobile goto any location it wishes that is not private */
 
-int do_mpgoto(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpgoto(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   int32_t location = -1;
@@ -794,7 +793,7 @@ int do_mpgoto(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* lets the mobile do a command at another location. Very useful */
 
-int do_mpat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   int32_t location;
@@ -860,7 +859,7 @@ int do_mpat(CharacterPtr ch, char *argument, cmd_t cmd)
 
 // Reward the player with some XP
 // Also works with -xp to penalize
-int do_mpxpreward(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpxpreward(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   char buf[MAX_INPUT_LENGTH];
@@ -905,7 +904,7 @@ int do_mpxpreward(CharacterPtr ch, char *argument, cmd_t cmd)
 /* lets the mobile transfer people.  the all argument transfers
    everyone in the current room to the specified location */
 
-int do_mptransfer(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mptransfer(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   char arg2[MAX_INPUT_LENGTH];
@@ -990,7 +989,7 @@ int do_mptransfer(CharacterPtr ch, char *argument, cmd_t cmd)
 /* lets the mobile force someone to do something.  must be mortal level
    and the all argument only affects those in the room with the mobile */
 
-int do_mpforce(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpforce(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
 
@@ -1059,7 +1058,7 @@ int do_mpforce(CharacterPtr ch, char *argument, cmd_t cmd)
 // "Throw" a message to another mob.  Right now, it's only an int specifying which
 // 'catch' should handle it
 // argument should be <mob> <catchnum> <delay>
-int do_mpthrow(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpthrow(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   mprog_throw_type *throwitem = {};
   int mob_num;
@@ -1136,7 +1135,7 @@ int do_mpthrow(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpteachskill(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpteachskill(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   char skill[MAX_INPUT_LENGTH];
@@ -1306,7 +1305,7 @@ command_return_t Character::do_mpsettemp(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpsetalign(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpsetalign(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char arg[MAX_INPUT_LENGTH], align[MAX_INPUT_LENGTH];
@@ -1378,7 +1377,7 @@ void add_dmg(CharacterPtr ch, int dmg)
   dmg_list = c;
 }
 
-int do_mpdamage(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpdamage(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   char temp[MAX_INPUT_LENGTH];
@@ -1590,7 +1589,7 @@ int do_mpdamage(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpothrow(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpothrow(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   mprog_throw_type *throwitem = {};
   int mob_num;
@@ -1674,7 +1673,7 @@ int skill_aff[] =
         SPELL_KNOW_ALIGNMENT, 0, SPELL_WATER_BREATHING, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-int do_mpbestow(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpbestow(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH], arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH],
       arg3[MAX_INPUT_LENGTH];
@@ -1766,7 +1765,7 @@ int do_mpbestow(CharacterPtr ch, char *argument, cmd_t cmd)
 
 // simulate a pause in proc execution
 // stops prog, mpthrow a special kinda throw, picks it up again when delay is over
-int do_mppause(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mppause(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isPlayer())
   {
@@ -1852,7 +1851,7 @@ int do_mppause(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS | ReturnValue::eDELAYED_EXEC;
 }
 
-int do_mpteleport(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpteleport(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char person[MAX_INPUT_LENGTH], type[MAX_INPUT_LENGTH], buf[MAX_INPUT_LENGTH];
@@ -1934,7 +1933,7 @@ int do_mpteleport(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mppeace(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mppeace(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isPlayer())
   {
@@ -1971,7 +1970,7 @@ int do_mppeace(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpretval(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mpretval(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isPlayer())
   {
@@ -2065,8 +2064,11 @@ int process_math(CharacterPtr ch, char *string)
 }
 
 // Unreadable code > you
-char *expand_data(CharacterPtr ch, char *orig)
+char *expand_data(CharacterPtr ch, const char *args)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto orig = argPtr.get();
+
   static char buf[MAX_STRING_LENGTH];
   char buf1[MAX_STRING_LENGTH];
   while (*orig == ' ')
@@ -2167,8 +2169,10 @@ char *expand_data(CharacterPtr ch, char *orig)
 char *allowedData[] = {
     "hitpoints", "mana", "move", nullptr};
 
-int do_mpsetmath(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_mpsetmath(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   if (ch->isPlayer())
   {
     ch->sendln("Huh?");

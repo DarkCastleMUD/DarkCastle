@@ -7467,7 +7467,7 @@ int is_fighting_mob(CharacterPtr ch)
   return 0;
 }
 
-int do_flee(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_flee(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i, attempt, retval, escape = 0;
   CharacterPtr chTemp{};

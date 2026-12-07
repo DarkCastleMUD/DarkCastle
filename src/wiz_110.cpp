@@ -94,7 +94,7 @@ int get_max_stat_bonus(CharacterPtr ch, int attrs)
 }
 
 // List skill maxes.
-int do_maxes(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_maxes(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   class_skill_defines *classskill;
@@ -219,16 +219,16 @@ command_return_t Character::do_bestow(QStringList arguments, cmd_t cmd)
 }
 
 // take away a command from a god
-int do_revoke(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_revoke(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   CharacterPtr vict = {};
-  char buf[MAX_INPUT_LENGTH];
-  char command[MAX_INPUT_LENGTH];
   int i;
 
-  half_chop(arg, arg, command);
+  auto arguments = QString(args).trimmed().toLower().split(' ');
+  auto god_name = arguments.value(0);
+  auto command = arguments.value(1);
 
-  if (!*arg)
+  if (god_name.isEmpty() || command.isEmpty())
   {
     send_to_char("Bestow gives a god command to a god.\n"
                  "Syntax:  revoke <god> <command|all>\n"
@@ -237,26 +237,21 @@ int do_revoke(CharacterPtr ch, char *arg, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (!(vict = get_pc_vis(ch, arg)))
+  if (!(vict = get_pc_vis(ch, god_name)))
   {
-    sprintf(buf, "You don't see anyone named '%s'.", arg);
-    ch->send(buf);
+
+    ch->send(u"You don't see anyone named '%1'."_s.arg(god_name));
     return ReturnValue::eSUCCESS;
   }
 
   char_skill_data *last = {};
 
-  if (!strcmp(command, "all"))
+  if (command == "all")
   {
     vict->skills.clear();
-
-    sprintf(buf, "%s has had all comands revoked.\n", GET_NAME(vict));
-    ch->send(buf);
-    sprintf(buf, "%s has had all commands revoked by %s.\n", GET_NAME(vict),
-            GET_NAME(ch));
-    logentry(buf, ch->getLevel(), DC::LogChannel::LOG_GOD);
-    sprintf(buf, "%s has revoked all commands from you.\n", GET_NAME(ch));
-    vict->send(buf);
+    ch->send(u"%1 has had all comands revoked.\n"_s.arg(vict->getName()));
+    logentry(u"%1 has had all commands revoked by %2.\n"_s.arg(vict->getName()).arg(ch->getName()), ch->getLevel(), DC::LogChannel::LOG_GOD);
+    vict->send(u"%1 has revoked all commands from you.\n"_s.arg(ch->getName()));
     return ReturnValue::eSUCCESS;
   }
 
@@ -266,31 +261,26 @@ int do_revoke(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (i == DC::bestowable_god_commands.size())
   {
-    sprintf(buf, "There is no god command named '%s'.\n", command);
-    ch->send(buf);
+    ch->send(u"There is no god command named '%1'.\n"_s.arg(command));
     return ReturnValue::eSUCCESS;
   }
 
   if (vict->skills.contains(DC::bestowable_god_commands[i].num) == false)
   {
-    snprintf(buf, sizeof(buf), "%s does not have %s.\n", GET_NAME(vict), qPrintable(DC::bestowable_god_commands[i].name));
-    ch->send(buf);
+    ch->send(u"%1 does not have %2.\n"_s.arg(vict->getName()).arg(DC::bestowable_god_commands[i].name));
     return ReturnValue::eSUCCESS;
   }
 
   vict->skills.erase(DC::bestowable_god_commands[i].num);
-  snprintf(buf, sizeof(buf), "%s has had %s revoked.\n", GET_NAME(vict), qPrintable(DC::bestowable_god_commands[i].name));
-  ch->send(buf);
-  snprintf(buf, sizeof(buf), "%s has had %s revoked by %s.", GET_NAME(vict), qPrintable(DC::bestowable_god_commands[i].name), GET_NAME(ch));
-  logentry(buf, ch->getLevel(), DC::LogChannel::LOG_GOD);
-  snprintf(buf, sizeof(buf), "%s has revoked %s from you.\n", GET_NAME(ch), qPrintable(DC::bestowable_god_commands[i].name));
-  vict->send(buf);
+  ch->send(u"%1 has had %2 revoked.\n"_s.arg(vict->getName()).arg(DC::bestowable_god_commands[i].name));
+  logentry(u"%1 has had %2 revoked by %3."_s.arg(vict->getName()).arg(DC::bestowable_god_commands[i].name).arg(ch->getName()), ch->getLevel(), DC::LogChannel::LOG_GOD);
+  vict->send(u"%1 has revoked %2 from you.\n"_s.arg(ch->getName()).arg(DC::bestowable_god_commands[i].name));
   return ReturnValue::eSUCCESS;
 }
 
 /* Thunder is currently in wiz_104.c */
 
-int do_wizlock(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wizlock(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   wizlock = !wizlock;
 
@@ -318,7 +308,7 @@ int do_wizlock(CharacterPtr ch, char *argument, cmd_t cmd)
 | Side effects: None
 | Returns: None
 */
-int do_chpwd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_chpwd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[100], buf[50];
@@ -355,7 +345,7 @@ int do_chpwd(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_fakelog(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_fakelog(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char command[MAX_INPUT_LENGTH];
   char lev_str[MAX_INPUT_LENGTH];
@@ -603,7 +593,7 @@ command_return_t Character::do_rename_char(QStringList arguments, cmd_t cmd)
 
   return ReturnValue::eSUCCESS;
 }
-int do_install(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_install(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[256], type[256], arg1[256], err[256], arg2[256];
   int range = 0, type_ok = 0, numrooms = 0;
@@ -704,7 +694,7 @@ int do_install(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_range(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_range(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[160], buf[160];
@@ -811,7 +801,7 @@ int do_range(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_metastat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_metastat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   CharacterPtr victim;
@@ -857,7 +847,7 @@ int do_metastat(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_acfinder(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_acfinder(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   argument = one_argument(argument, arg);
@@ -906,7 +896,7 @@ int do_acfinder(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_testhit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_testhit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -966,7 +956,7 @@ void write_array_csv(QStringList names, std::ofstream &fout)
   }
 }
 
-int do_export(CharacterPtr ch, char *args, cmd_t cmd)
+int do_export(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   char export_type[MAX_INPUT_LENGTH], filename[MAX_INPUT_LENGTH];
   args = one_argument(args, export_type);

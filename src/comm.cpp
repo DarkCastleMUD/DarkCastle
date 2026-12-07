@@ -1284,7 +1284,7 @@ void telnet_ga(Connection *d)
   SEND_TO_Q(QByteArray(go_ahead), d);
 }
 
-int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_lastprompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch->getLastPrompt().isEmpty())
     ch->sendln("Last prompt: unset");
@@ -1294,7 +1294,7 @@ int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_prompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_prompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   while (*arg == ' ')
     arg++;
@@ -2512,7 +2512,7 @@ void record_msg(QString messg, CharacterPtr ch)
   }
 }
 
-int do_awaymsgs(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_awaymsgs(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int lines = 0;
   QString tmp;
@@ -2800,7 +2800,7 @@ void warn_if_duplicate_ip(CharacterPtr ch)
   }
 }
 
-int do_editor(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_editor(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (argument == 0)

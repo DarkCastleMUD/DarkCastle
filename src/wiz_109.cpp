@@ -81,7 +81,7 @@ command_return_t Character::do_linkload(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_processes(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_processes(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   FILEPtr fl;
   char *tmp;
@@ -154,7 +154,7 @@ command_return_t Character::do_guide(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_advance(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_advance(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[100], level[100], buf[300], passwd[100];
@@ -348,7 +348,7 @@ command_return_t Character::do_zap(QStringList arguments, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_global(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_global(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];
@@ -527,7 +527,7 @@ command_return_t Character::do_shutdow(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_testport(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_testport(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int errnosave = 0;
   static pid_t child = 0;
@@ -580,7 +580,7 @@ int do_testport(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_testuser(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_testuser(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   QString savefile;
   QString bsavefile;
@@ -653,13 +653,9 @@ int do_testuser(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_skilledit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_skilledit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
-  char name[MAX_INPUT_LENGTH];
-  char type[MAX_INPUT_LENGTH];
-  char value[MAX_INPUT_LENGTH];
-
   if (!(*argument))
   {
     send_to_char("Syntax:  skilledit <character> <action> <value>\n"
@@ -667,8 +663,11 @@ int do_skilledit(CharacterPtr ch, char *argument, cmd_t cmd)
                  ch);
     return ReturnValue::eFAILURE;
   }
-  half_chop(argument, name, argument);
-  half_chop(argument, type, value);
+
+  auto arguments = QString(argument).split(' ');
+  auto name = arguments.value(0);
+  auto type = arguments.value(1);
+  auto value = arguments.value(2);
 
   if (!(victim = get_pc_vis(ch, name)))
   {
@@ -698,7 +697,7 @@ int do_skilledit(CharacterPtr ch, char *argument, cmd_t cmd)
   }
   else
   {
-    ch->send(fmt::format("Invalid action '{}'.  Must be 'list', 'add', or 'delete'.\n", type));
+    ch->send(u"Invalid action '%1'.  Must be 'list', 'add', or 'delete'.\n"_s.arg(type));
   }
 
   return ReturnValue::eSUCCESS;

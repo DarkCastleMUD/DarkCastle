@@ -119,8 +119,10 @@ void quad_arg(char *arg, int *type, char *name, int *field, char *string)
   return;
 }
 
-int do_string(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_string(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   char name[MAX_STRING_LENGTH], string[MAX_STRING_LENGTH];
   char message[100];
   int field, type, ctr;

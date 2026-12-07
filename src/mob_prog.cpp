@@ -3504,7 +3504,7 @@ void DC::mprog_translate(char ch, char *t, CharacterPtr mob, CharacterPtr actor,
   return;
 }
 
-bool do_bufs(char *bufpt, char *argpt, char *point)
+bool do_bufs(char *bufpt, char *argpt, const char *point)
 {
   bool traditional = false;
 

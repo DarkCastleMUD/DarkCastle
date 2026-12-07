@@ -1373,7 +1373,7 @@ int Leaderboard::pdscore(CharacterPtr ch)
  things, otherwise renames will crash the server hard.
  */
 
-int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_leaderboard(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   class Connection *d;
   FILEPtr fl;

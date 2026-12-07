@@ -31,7 +31,7 @@
 #include "DC/levels.h"
 #include "DC/timeinfo.h"
 
-int do_plats(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_plats(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr i;
   class Connection *d;

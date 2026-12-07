@@ -1825,7 +1825,7 @@ int do_look(CharacterPtr ch, const char *argument, cmd_t cmd)
 
 /* end of look */
 
-int do_read(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_read(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[200];
 
@@ -1837,7 +1837,7 @@ int do_read(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_examine(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_examine(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[200], buf[200];
   CharacterPtr tmp_char;
@@ -1868,7 +1868,7 @@ int do_examine(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_exits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_exits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door;
   char buf[MAX_STRING_LENGTH];
@@ -1924,7 +1924,7 @@ char frills[] = {
     '~',
     '\\'};
 
-int do_score(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_score(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char race[100];
   char buf[MAX_STRING_LENGTH], scratch;
@@ -2307,7 +2307,7 @@ int do_score(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_time(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_time(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[100];
   char const *suf;
@@ -2400,7 +2400,7 @@ int do_time(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_weather(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_weather(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   extern weather_data weather_info;
   char buf[256];
@@ -2494,7 +2494,7 @@ int do_help(CharacterPtr ch, const char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_count(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_count(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection *d;
   CharacterPtr i;
@@ -2534,14 +2534,14 @@ int do_count(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_inventory(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_inventory(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("You are carrying:");
   ch->list_obj_to_char(ch->carrying, 1, true);
   return ReturnValue::eSUCCESS;
 }
 
-int do_equipment(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_equipment(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int j;
   bool found;
@@ -2577,33 +2577,33 @@ int do_equipment(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_credits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_credits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, credits, 0);
   return ReturnValue::eSUCCESS;
 }
 
-int do_story(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_story(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, story, 0);
   return ReturnValue::eSUCCESS;
 }
 /*
-int do_news(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_news(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
    page_string(ch->desc, news, 0);
    return ReturnValue::eSUCCESS;
 }
 
 */
-int do_info(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_info(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, info, 0);
   return ReturnValue::eSUCCESS;
 }
 
 /*********------------ locate objects -----------------***************/
-int do_olocate(CharacterPtr ch, char *name, cmd_t cmd)
+int do_olocate(CharacterPtr ch, const char *name, cmd_t cmd)
 {
   char buf[300], buf2[MAX_STRING_LENGTH];
   ObjectPtr k;
@@ -2722,7 +2722,7 @@ int do_olocate(CharacterPtr ch, char *name, cmd_t cmd)
 
 /* -----------------   MOB LOCATE FUNCTION ---------------------------- */
 // locates ONLY mobiles.  If cmd == 18, it locates pc's AND mobiles
-int do_mlocate(CharacterPtr ch, char *name, cmd_t cmd)
+int do_mlocate(CharacterPtr ch, const char *name, cmd_t cmd)
 {
   char buf[300], buf2[MAX_STRING_LENGTH];
   int count = 0;
@@ -2782,7 +2782,7 @@ int do_mlocate(CharacterPtr ch, char *name, cmd_t cmd)
 }
 /* --------------------- End of Mob locate function -------------------- */
 
-int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -3168,7 +3168,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 /* Shows characters in adjacent rooms -- Sadus */
-int do_scan(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_scan(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   CharacterPtr vict;
@@ -3307,7 +3307,7 @@ int do_scan(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_tick(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_tick(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int ntick;
   char buf[256];
@@ -3445,7 +3445,7 @@ void check_champion_and_website_who_list()
   flwo.close();
 }
 
-int do_sector(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_sector(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   std::string art = "a";
 
@@ -3468,7 +3468,7 @@ int do_sector(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_version(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_version(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch)
   {

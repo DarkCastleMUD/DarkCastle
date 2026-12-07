@@ -34,7 +34,7 @@
 
 extern std::vector<profession> professions;
 
-int do_practice(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_practice(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   /* Call "guild" with a null std::string for an argument.
      This displays the character's skills. */
@@ -50,7 +50,7 @@ int do_practice(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_profession(CharacterPtr ch, char *args, cmd_t cmd)
+int do_profession(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   // Command is enabled by giving someone the profession skill
   if (!ch->has_skill(SKILL_PROFESSION))

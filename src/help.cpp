@@ -1,5 +1,6 @@
 
 #include <qcompare.h>
+#include <qnamespace.h>
 #include <qsharedpointer.h>
 #include <qstring.h>
 #include <qswap.h>
@@ -35,7 +36,6 @@ void help_string_to_file(FILEPtr f, QString helpstr);
 
 // locals
 help_index_element_new *find_help(QString keyword);
-int strn_cmp(char *arg1, char *arg2, int n);
 int count_hash_records(FILEPtr fl);
 void show_hedit_usage(CharacterPtr ch);
 void save_help(CharacterPtr ch);
@@ -45,7 +45,7 @@ void show_help_header(CharacterPtr ch);
 void show_help_bar(CharacterPtr ch);
 
 // da functions
-int do_mortal_help(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mortal_help(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   extern char new_help[MAX_STRING_LENGTH];
   ch->send(new_help);
@@ -381,81 +381,69 @@ int load_new_help(FILEPtr fl, int reload, CharacterPtr ch)
   return ReturnValue::eSUCCESS;
 }
 
-int do_areas(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_areas(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
-  strcpy(arg, "areas");
-  return ch->do_new_help(QString(arg).split(' '), cmd);
+  return ch->do_new_help({u"areas"_s}, cmd);
 }
 
 char help_buf[MAX_STRING_LENGTH * 4];
 
-int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_hindex(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  int i, minlen, count = 0;
-  char arg[256];
+  int minlen = {}, count = {};
+  QStringList arguments = QString(argument).split(' ');
+  QString arg1 = arguments.value(0);
+  auto low_id = arg1.toULongLong();
 
-  half_chop(argument, argument, arg);
-  if (!*argument)
+  QString arg2 = arguments.value(1);
+  auto high_id = arg2.toULongLong();
+
+  QString arg3 = arguments.value(2);
+
+  if (arguments.isEmpty())
   {
-    csendf(ch, "Usage: hindex <ID#>\n"
+    ch->sendln(u"Usage: hindex <ID#>\n"
                "       hindex <low ID#> <high ID#>  (you can display up to 30 at a time)\n"
                "       hindex <start of a word(s)>\n"
                "       hindex -<l|i|u|d>\n"
                "              l = level, l <start> <end>\n"
                "              i = immortal\n"
-               "              d = defunct, < level 0 OR > level %d\n"
-               "              u = unfinished, level 75\n"
-               "\n",
-           IMPLEMENTOR);
+               "              d = defunct, < level 0 OR > level %1\n"
+               "              u = unfinished, level 75\n"_s.arg(IMPLEMENTOR));
     return ReturnValue::eFAILURE;
   }
-  int start = 0;
-  if (*argument == '-')
-  { // we are doing a function, not a normal search
-    if ((*(argument + 1) == 'l' || *(argument + 1) == 'L'))
-    { // show help based on level range, excluded all level 1's
-      // half_chop(arg, argument, arg);
-      char arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH];
-      argument = &arg[0];
-      argument = one_argument(argument, arg2);
-      argument = one_argument(argument, arg3);
-      one_argument(argument, arg);
-      if (arg[0] && is_number(arg))
-        start = atoi(arg);
-      argument = &arg2[0];
-      strcpy(arg, arg3);
-      if ((((atoi(argument)) > 0) || *argument == '0') && ((atoi(arg)) > 0))
-      { // not valid numbers
-        if (atoi(argument) > atoi(arg))
-        {
-          ch->sendln("Usage: hindex -l <low level> <high level>");
-          return ReturnValue::eFAILURE;
-        }
-        if (!*arg)
-          sprintf(arg, "%s", argument); // if they left off the second arg, copy the first, show only one level
-        show_help_header(ch);
-        for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
-        {
-          if (new_help_table[i].min_level >= atoi(argument) && new_help_table[i].min_level <= atoi(arg) && start-- <= 0) // too many level 1s, so we must exclude them or get an OVERFLOW
-            count = show_one_help_entry(i, ch, count);
-        }
-        show_help_bar(ch);
+  if (arg1.startsWith('-'))
+  {
+    if (arg1 == "-l" || arg1 == "-L")
+    {
+      auto start = arg2.toInt();
+      auto end = arg3.toInt();
+      if (start > end || !start || !end)
+      {
+        ch->sendln("Usage: hindex -l <low level> <high level>");
+        return ReturnValue::eFAILURE;
       }
+
+      show_help_header(ch);
+      for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+        if (new_help_table[i].min_level >= start && new_help_table[i].min_level <= end)
+          count = show_one_help_entry(i, ch, count);
+      show_help_bar(ch);
     }
-    else if ((*(argument + 1) == 'u' || *(argument + 1) == 'U'))
+    else if (arg1 == "-u" || arg1 == "-U")
     { // unfinished help = level 75
       show_help_header(ch);
-      for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+      for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
       {
         if (new_help_table[i].min_level == 75)
           count = show_one_help_entry(i, ch, count);
       }
       show_help_bar(ch);
     }
-    else if ((*(argument + 1) == 'd' || *(argument + 1) == 'D'))
+    else if (arg1 == "-d" || arg1 == "-D")
     { // show defunct ones with out of range levels
       show_help_header(ch);
-      for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+      for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
       {
         if (new_help_table[i].min_level <= 0 || new_help_table[i].min_level > IMPLEMENTOR)
           count = show_one_help_entry(i, ch, count);
@@ -465,7 +453,7 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
     else if ((*(argument + 1) == 'i' || *(argument + 1) == 'I'))
     { // show defunct ones with out of range levels
       show_help_header(ch);
-      for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+      for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
       {
         if (new_help_table[i].min_level >= IMMORTAL && new_help_table[i].min_level <= IMPLEMENTOR)
           count = show_one_help_entry(i, ch, count);
@@ -473,54 +461,54 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
       show_help_bar(ch);
     }
   }
-  else if ((((atoi(argument)) > 0) || *argument == '0') && ((atoi(arg)) > 0))
+  else if (low_id && high_id)
   { // index #s out of range
-    if (atoi(argument) > atoi(arg))
+    if (low_id > high_id)
     {
       ch->sendln("Usage: hindex <low ID#> <high ID#>"); // wrong order, first > second
       return ReturnValue::eFAILURE;
     }
-    else if ((atoi(arg) - atoi(argument)) >= 30)
+    else if (high_id - low_id >= 30)
     { // too many listed, only 30 at a time or we get too much spam
       ch->sendln("You can only list 30 help entries at a time.");
       return ReturnValue::eFAILURE;
     }
-    else if (atoi(argument) >= DC::getInstance()->new_top_of_helpt || atoi(arg) >= DC::getInstance()->new_top_of_helpt)
+    else if (low_id >= DC::getInstance()->new_top_of_helpt || high_id >= DC::getInstance()->new_top_of_helpt)
     {
       ch->sendln("Out of range."); // wrong order, first > second
       return ReturnValue::eFAILURE;
     }
 
     show_help_header(ch);
-    for (i = atoi(argument); i <= atoi(arg); i++)
+    for (auto i = low_id; i <= high_id; i++)
     {
       count = show_one_help_entry(i, ch, count);
     }
     show_help_bar(ch);
   }
-  else if (((atoi(argument)) > 0) || *argument == '0')
+  else if (low_id)
   { // show a specific ID #
-    if (atoi(argument) >= DC::getInstance()->new_top_of_helpt)
+    if (low_id >= DC::getInstance()->new_top_of_helpt)
     {
       ch->sendln("Out of range."); // wrong order, first > second
       return ReturnValue::eFAILURE;
     }
 
     show_help_header(ch);
-    count = show_one_help_entry(atoi(argument), ch, count);
+    count = show_one_help_entry(low_id, ch, count);
     show_help_bar(ch);
   }
   else
   { // we are searching based on keywords, show as many as you find
-    minlen = strlen(argument);
+    minlen = arg1.length();
     show_help_header(ch);
-    for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+    for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
     {
-      if (!strn_cmp(argument, new_help_table[i].keyword1, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword2, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword3, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword4, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword5, minlen))
+      if (!arg1.compare(QString(new_help_table[i].keyword1).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword2).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword3).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword4).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword5).sliced(0, minlen), Qt::CaseInsensitive))
       {
         count = show_one_help_entry(i, ch, count);
       }
@@ -534,35 +522,38 @@ int do_hindex(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_index(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_index(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  int i, minlen, count = 0;
-  char arg[256];
+  int minlen, count = 0;
+  auto arguments = QString(argument).split(' ');
+  auto arg1 = arguments.value(0);
+  auto low_id = arg1.toULongLong();
 
-  half_chop(argument, argument, arg);
-  if (!*argument)
+  auto arg2 = arguments.value(1);
+  auto high_id = arg2.toULongLong();
+
+  if (arguments.isEmpty())
   {
-    csendf(ch, "Usage: index <ID#>\n"
+    ch->sendln(u"Usage: index <ID#>\n"
                "       index <low ID#> <high ID#>  (you can display up to 30 at a time)\n"
-               "       index <start of a word(s)>\n"
-               "\n");
+               "       index <start of a word(s)>\n"_s);
     return ReturnValue::eFAILURE;
   }
 
-  if ((((atoi(argument)) > 0) || *argument == '0') && ((atoi(arg)) > 0))
+  if (low_id && high_id)
   { // index #s out of range
-    if (atoi(argument) > atoi(arg))
+    if (low_id > high_id)
     {
       ch->sendln("Usage: index <low ID#> <high ID#>"); // wrong order, first > second
       return ReturnValue::eFAILURE;
     }
-    if (atoi(argument) >= DC::getInstance()->new_top_of_helpt || atoi(arg) >= DC::getInstance()->new_top_of_helpt)
+    if (low_id >= DC::getInstance()->new_top_of_helpt || high_id >= DC::getInstance()->new_top_of_helpt)
     {
       ch->sendln("Out of range."); // wrong order, first > second
       return ReturnValue::eFAILURE;
     }
     show_help_header(ch);
-    for (i = atoi(argument); i <= atoi(arg); i++)
+    for (auto i = low_id; i <= high_id; i++)
     {
       if (new_help_table[i].min_level > 1)
         continue;
@@ -572,9 +563,9 @@ int do_index(CharacterPtr ch, char *argument, cmd_t cmd)
     }
     show_help_bar(ch);
   }
-  else if (((atoi(argument)) > 0) || *argument == '0')
+  else if (low_id)
   { // show a specific ID #
-    if (atoi(argument) >= DC::getInstance()->new_top_of_helpt)
+    if (low_id >= DC::getInstance()->new_top_of_helpt)
     {
       ch->sendln("Out of range.");
       return ReturnValue::eFAILURE;
@@ -591,19 +582,19 @@ int do_index(CharacterPtr ch, char *argument, cmd_t cmd)
   }
   else
   { // we are searching based on keywords, show as many as you find
-    minlen = strlen(argument);
+    minlen = arg1.size();
     show_help_header(ch);
-    for (i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
+    for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
     {
       if (new_help_table[i].min_level > 1)
         continue;
       if (count >= 30)
         break;
-      if (!strn_cmp(argument, new_help_table[i].keyword1, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword2, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword3, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword4, minlen) ||
-          !strn_cmp(argument, new_help_table[i].keyword5, minlen))
+      if (!arg1.compare(QString(new_help_table[i].keyword1).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword2).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword3).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword4).sliced(0, minlen), Qt::CaseInsensitive) ||
+          !arg1.compare(QString(new_help_table[i].keyword5).sliced(0, minlen), Qt::CaseInsensitive))
       {
         count = show_one_help_entry(i, ch, count);
       }
@@ -647,27 +638,7 @@ void show_help_bar(CharacterPtr ch)
                ch);
 }
 
-/* strn_cmp: a case-insensitive version of strncmp */
-/* returns: 0 if equal, 1 if arg1 > arg2, -1 if arg1 < arg2  */
-/* scan 'till found different, end of both, or n reached     */
-int strn_cmp(char *arg1, char *arg2, int n)
-{
-  int chk, i;
-
-  for (i = 0; (*(arg1 + i) || *(arg2 + i)) && (n > 0); i++, n--)
-  {
-    if ((chk = LOWER(*(arg1 + i)) - LOWER(*(arg2 + i))))
-    {
-      if (chk < 0)
-        return (-1);
-      else
-        return (1);
-    }
-  }
-  return (0);
-}
-
-int do_reload_help(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_reload_help(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   FILEPtr new_help_fl;
@@ -707,7 +678,7 @@ int do_reload_help(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_hedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_hedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[200], buf2[200], field[200], buf3[200], value[200];
   help_index_element_new new_help;

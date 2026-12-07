@@ -51,7 +51,7 @@
 
 extern bool MOBtrigger;
 
-int do_report(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_report(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char report[200];
@@ -241,7 +241,7 @@ int send_to_gods(QString message, quint64 god_level, DC::LogChannel type)
   return (1);
 }
 
-int do_channel(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_channel(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x;
   int y = 0;
@@ -463,7 +463,7 @@ int is_ignoring(const CharacterPtr ch, const CharacterPtr i)
 
 #define MAX_NOTE_LENGTH 1000 /* arbitrary */
 
-int do_write(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_write(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ObjectPtr paper = 0, pen = 0;
   char papername[MAX_INPUT_LENGTH], penname[MAX_INPUT_LENGTH],
@@ -563,7 +563,7 @@ int do_write(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 // TODO - Add a bunch of insults to this for the hell of it.
-int do_insult(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_insult(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[100];
   char arg[MAX_STRING_LENGTH];

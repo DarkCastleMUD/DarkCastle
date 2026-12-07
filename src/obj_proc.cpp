@@ -1190,7 +1190,7 @@ bool assemble_item_index(CharacterPtr ch, int item_index)
   return true;
 }
 
-int do_assemble(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_assemble(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool different_item_components = false;
   int vnum, item_index = -1, last_item_index = -1;

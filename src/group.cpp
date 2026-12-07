@@ -32,7 +32,7 @@
 #include "DC/common.h"
 #include "DC/structs.h"
 
-int do_abandon(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_abandon(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr k;
   char buf[MAX_INPUT_LENGTH + 1];
@@ -82,7 +82,7 @@ int do_abandon(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_found(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_found(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH + 1];
 
@@ -317,7 +317,7 @@ void setup_group_buf(char *report, CharacterPtr j, CharacterPtr i)
   }
 }
 
-int do_group(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_group(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[256];
   char buf[256], report[256];
@@ -435,7 +435,7 @@ int do_group(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_promote(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_promote(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH + 1];
   char buf[250];
@@ -541,7 +541,7 @@ int do_promote(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_disband(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_disband(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH + 1];
   char buf[200];
@@ -646,7 +646,7 @@ int do_disband(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_follow(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_follow(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH + 1];
   CharacterPtr leader;

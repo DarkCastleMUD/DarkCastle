@@ -163,7 +163,7 @@ command_return_t Character::do_kick(QStringList arguments, cmd_t cmd)
   return retval;
 }
 
-int do_deathstroke(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_deathstroke(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -279,7 +279,7 @@ int do_deathstroke(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_retreat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_retreat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int attempt;
   char buf[MAX_INPUT_LENGTH];
@@ -384,7 +384,7 @@ int do_retreat(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_hitall(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_hitall(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isPlayer() && ch->getLevel() < ARCHANGEL && !ch->has_skill(SKILL_HITALL))
   {
@@ -446,7 +446,7 @@ int do_hitall(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_bash(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bash(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -630,7 +630,7 @@ int do_bash(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_redirect(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_redirect(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -695,7 +695,7 @@ int do_redirect(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_disarm(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_disarm(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   ObjectPtr wielded;
@@ -910,7 +910,7 @@ int Character::do_rescue(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_bladeshield(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bladeshield(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
   int duration = 12;
@@ -1076,7 +1076,7 @@ void stop_guarding_me(CharacterPtr victim)
 
 /* END UTILITY FUNCTIONS FOR "Guard" */
 
-int do_guard(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_guard(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH];
   CharacterPtr victim = {};
@@ -1126,7 +1126,7 @@ int do_guard(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_tactics(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_tactics(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
 
@@ -1203,7 +1203,7 @@ int do_tactics(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_make_camp(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_make_camp(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr i;
   CharacterPtr next_i;
@@ -1309,7 +1309,7 @@ int do_make_camp(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_triage(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_triage(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_TRIAGE);
   affected_type af;
@@ -1366,7 +1366,7 @@ int do_triage(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_battlesense(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_battlesense(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_BATTLESENSE);
   affected_type af;
@@ -1406,7 +1406,7 @@ int do_battlesense(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_smite(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_smite(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr vict = {};
   char name[MAX_STRING_LENGTH];
@@ -1492,7 +1492,7 @@ int do_smite(CharacterPtr ch, char *argument, cmd_t cmd)
   return ch->fighting ? ReturnValue::eSUCCESS : attack(ch, vict, TYPE_UNDEFINED);
 }
 
-int do_leadership(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_leadership(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_LEADERSHIP);
   affected_type af;
@@ -1551,7 +1551,7 @@ int do_leadership(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_perseverance(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_perseverance(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_PERSEVERANCE);
   affected_type af;
@@ -1591,7 +1591,7 @@ int do_perseverance(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_defenders_stance(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_defenders_stance(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr vict = {};
   int learned = ch->has_skill(SKILL_DEFENDERS_STANCE);
@@ -1636,7 +1636,7 @@ int do_defenders_stance(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_onslaught(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_onslaught(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_ONSLAUGHT);
   affected_type af;

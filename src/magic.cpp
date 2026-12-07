@@ -331,8 +331,7 @@ int spell_lightning_bolt(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
 
 /* COLOUR SPRAY */
 
-int spell_colour_spray(uint8_t level, CharacterPtr ch, CharacterPtr victim,
-                       ObjectPtr obj, int skill)
+int spell_colour_spray(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr obj, int skill)
 {
   bool victim_dazzled = false;
   int dam;
@@ -749,7 +748,7 @@ int spell_stone_shield(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
   return ReturnValue::eSUCCESS;
 }
 
-int cast_stone_shield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_stone_shield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -785,7 +784,7 @@ int cast_stone_shield(uint8_t level, CharacterPtr ch, char *arg, int type, Chara
   return ReturnValue::eFAILURE;
 }
 
-int cast_iridescent_aura(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_iridescent_aura(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -888,7 +887,7 @@ int spell_greater_stone_shield(uint8_t level, CharacterPtr ch, CharacterPtr vict
   return ReturnValue::eSUCCESS;
 }
 
-int cast_greater_stone_shield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_greater_stone_shield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -3036,7 +3035,7 @@ int spell_invisibility(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
 
 /* LOCATE OBJECT */
 
-int spell_locate_object(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, ObjectPtr obj, int skill)
+int spell_locate_object(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, ObjectPtr obj, int skill)
 {
   ObjectPtr i;
   char name[256];
@@ -3591,8 +3590,7 @@ int spell_mend_golem(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
 
 /* CAMOUFLAGE (for items) */
 
-int cast_camouflague(uint8_t level, CharacterPtr ch, char *arg, int type,
-                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_camouflague(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -3629,8 +3627,7 @@ int cast_camouflague(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* FARSIGHT (for items) */
 
-int cast_farsight(uint8_t level, CharacterPtr ch, char *arg, int type,
-                  CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_farsight(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -3667,7 +3664,7 @@ int cast_farsight(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* FREEFLOAT (for items) */
 
-int cast_freefloat(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_freefloat(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -3706,7 +3703,7 @@ int cast_freefloat(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* INSOMNIA (for items) */
 
-int cast_insomnia(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_insomnia(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -3743,7 +3740,7 @@ int cast_insomnia(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SHADOWSLIP (for items) */
 
-int cast_shadowslip(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_shadowslip(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -3781,7 +3778,7 @@ int cast_shadowslip(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SANCTUARY (for items) */
 
-int cast_sanctuary(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_sanctuary(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -6768,7 +6765,7 @@ int spell_portal(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr 
 
 /* BURNING HANDS (scroll, wand) */
 
-int cast_burning_hands(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_burning_hands(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -6808,7 +6805,7 @@ int cast_burning_hands(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* CALL LIGHTNING (potion, scroll, staff) */
 
-int cast_call_lightning(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_call_lightning(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   extern weather_data weather_info;
@@ -6862,7 +6859,7 @@ int cast_call_lightning(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* CHILL TOUCH (scroll, wand) */
 
-int cast_chill_touch(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_chill_touch(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
 
@@ -6890,7 +6887,7 @@ int cast_chill_touch(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SHOCKING GRASP (scroll, wand) */
 
-int cast_shocking_grasp(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_shocking_grasp(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -6917,7 +6914,7 @@ int cast_shocking_grasp(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* COLOUR SPRAY (scroll, wand) */
 
-int cast_colour_spray(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_colour_spray(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -6944,7 +6941,7 @@ int cast_colour_spray(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* DROWN (scroll, potion, wand) */
 
-int cast_drown(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_drown(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -6973,7 +6970,7 @@ int cast_drown(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* EARTHQUAKE (scroll, staff) */
 
-int cast_earthquake(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_earthquake(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -6992,7 +6989,7 @@ int cast_earthquake(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* LIFE LEECH (scroll, staff) */
 
-int cast_life_leech(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_life_leech(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7011,7 +7008,7 @@ int cast_life_leech(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* HEROES FEAST (staff, scroll, potion, wand) */
 
-int cast_heroes_feast(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_heroes_feast(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7032,7 +7029,7 @@ int cast_heroes_feast(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* HEAL SPRAY (scroll, staff) */
 
-int cast_heal_spray(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_heal_spray(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7051,7 +7048,7 @@ int cast_heal_spray(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* GROUP SANCTUARY (scroll, staff) */
 
-int cast_group_sanc(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_group_sanc(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7070,7 +7067,7 @@ int cast_group_sanc(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* GROUP RECALL (scroll, staff) */
 
-int cast_group_recall(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_group_recall(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7089,7 +7086,7 @@ int cast_group_recall(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* GROUP FLY (scroll, staff) */
 
-int cast_group_fly(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_group_fly(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7108,7 +7105,7 @@ int cast_group_fly(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* FIRESTORM (scroll, staff) */
 
-int cast_firestorm(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_firestorm(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7127,7 +7124,7 @@ int cast_firestorm(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SOLAR GATE (scroll, staff) */
 
-int cast_solar_gate(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_solar_gate(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7146,7 +7143,7 @@ int cast_solar_gate(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* ENERGY DRAIN (potion, scroll, wand, staff) */
 
-int cast_energy_drain(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_energy_drain(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
@@ -7193,7 +7190,7 @@ int cast_energy_drain(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SOULDRAIN (potion, scroll, wand, staff) */
 
-int cast_souldrain(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_souldrain(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7240,7 +7237,7 @@ int cast_souldrain(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* VAMPIRIC TOUCH (scroll, wand) */
 
-int cast_vampiric_touch(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_vampiric_touch(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7267,7 +7264,7 @@ int cast_vampiric_touch(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* METEOR SWARM (scroll, wand) */
 
-int cast_meteor_swarm(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_meteor_swarm(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7294,7 +7291,7 @@ int cast_meteor_swarm(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* FIREBALL (scroll, wand) */
 
-int cast_fireball(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_fireball(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7321,7 +7318,7 @@ int cast_fireball(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* SPARKS (scroll, wand) */
 
-int cast_sparks(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_sparks(uint8_t level, CharacterPtr ch, const char *arg, int type,
                 CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7348,7 +7345,7 @@ int cast_sparks(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* HOWL (scroll, wand) */
 
-int cast_howl(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_howl(uint8_t level, CharacterPtr ch, const char *arg, int type,
               CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7375,7 +7372,7 @@ int cast_howl(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* HARM (potion, staff, scroll) */
 
-int cast_harm(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_harm(uint8_t level, CharacterPtr ch, const char *arg, int type,
               CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7418,7 +7415,7 @@ int cast_harm(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* POWER HARM (potion, wand, staff) */
 
-int cast_power_harm(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_power_harm(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7466,7 +7463,7 @@ int cast_power_harm(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* DIVINE FURY (potion, staff) */
 
-int cast_divine_fury(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_divine_fury(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7503,7 +7500,7 @@ int cast_divine_fury(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* LIGHTNING BOLT (scroll, wand) */
 
-int cast_lightning_bolt(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_lightning_bolt(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7530,7 +7527,7 @@ int cast_lightning_bolt(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* MAGIC MISSILE (scroll, wand) */
 
-int cast_magic_missile(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_magic_missile(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7557,7 +7554,7 @@ int cast_magic_missile(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* ARMOR (potion, scroll, wand) */
 
-int cast_armor(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_armor(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7641,7 +7638,7 @@ int cast_armor(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* HOLY AEGIS/UNHOLY AEGIS (potion, scroll, wand) */
 
-int cast_aegis(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_aegis(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -7690,7 +7687,7 @@ int targetted_teleport(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
 
 /* TELEPORT (potion, scroll, wand, staff) */
 
-int cast_teleport(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_teleport(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
@@ -7730,7 +7727,7 @@ int cast_teleport(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* BLESS (potion, scroll, wand) */
 
-int cast_bless(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_bless(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
 
@@ -7862,7 +7859,7 @@ int cast_bless(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* PARALYZE (potion, scroll, wand, staff) */
 
-int cast_paralyze(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_paralyze(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7926,7 +7923,7 @@ int cast_paralyze(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* BLINDNESS (potion, scroll, wand, staff) */
 
-int cast_blindness(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_blindness(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -7994,7 +7991,7 @@ int cast_blindness(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* CONTROL WEATHER */
 
-int cast_control_weather(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_control_weather(uint8_t level, CharacterPtr ch, const char *arg, int type,
                          CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   char buffer[MAX_STRING_LENGTH];
@@ -8034,7 +8031,7 @@ int cast_control_weather(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* CREATE FOOD (wand, staff, scroll) */
 
-int cast_create_food(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_create_food(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
 
@@ -8065,7 +8062,7 @@ int cast_create_food(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* CREATE WATER (wand, scroll) */
 
-int cast_create_water(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_create_water(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8100,7 +8097,7 @@ int cast_create_water(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* REMOVE PARALYSIS (potion, wand, scroll, staff) */
 
-int cast_remove_paralysis(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_remove_paralysis(uint8_t level, CharacterPtr ch, const char *arg, int type,
                           CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -8142,7 +8139,7 @@ int cast_remove_paralysis(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* REMOVE BLIND (potion, scroll, staff) */
 
-int cast_remove_blind(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_remove_blind(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8175,7 +8172,7 @@ int cast_remove_blind(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* EDITING ENDS HERE */
 
-int cast_cure_critic(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_cure_critic(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8245,7 +8242,7 @@ int cast_cure_critic(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_cure_light(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_cure_light(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8319,7 +8316,7 @@ int cast_cure_light(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_curse(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_curse(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -8379,7 +8376,7 @@ int cast_curse(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_detect_evil(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_detect_evil(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8410,7 +8407,7 @@ int cast_detect_evil(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_true_sight(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_true_sight(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8444,7 +8441,7 @@ int cast_true_sight(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_detect_good(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_detect_good(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8475,7 +8472,7 @@ int cast_detect_good(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_detect_invisibility(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_detect_invisibility(uint8_t level, CharacterPtr ch, const char *arg, int type,
                              CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8548,7 +8545,7 @@ int cast_detect_invisibility(uint8_t level, CharacterPtr ch, char *arg, int type
   return ReturnValue::eFAILURE;
 }
 
-int cast_detect_magic(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_detect_magic(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8618,7 +8615,7 @@ int cast_detect_magic(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_haste(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_haste(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8657,7 +8654,7 @@ int cast_haste(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_detect_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_detect_poison(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8723,7 +8720,7 @@ int cast_detect_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_dispel_evil(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_dispel_evil(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -8780,7 +8777,7 @@ int cast_dispel_evil(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_dispel_good(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_dispel_good(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -8836,7 +8833,7 @@ int cast_dispel_good(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_enchant_armor(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_enchant_armor(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8857,7 +8854,7 @@ int cast_enchant_armor(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_enchant_weapon(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_enchant_weapon(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8878,7 +8875,7 @@ int cast_enchant_weapon(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_mana(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_mana(uint8_t level, CharacterPtr ch, const char *arg, int type,
               CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
 
@@ -8908,7 +8905,7 @@ int cast_mana(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_heal(uint8_t level, CharacterPtr ch, const char *arg, int type,
               CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8943,7 +8940,7 @@ int cast_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_power_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_power_heal(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -8978,7 +8975,7 @@ int cast_power_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_full_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_full_heal(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9006,7 +9003,7 @@ int cast_full_heal(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_invisibility(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_invisibility(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9064,7 +9061,7 @@ int cast_invisibility(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_locate_object(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_locate_object(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9084,7 +9081,7 @@ int cast_locate_object(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_poison(uint8_t level, CharacterPtr ch, const char *arg, int type,
                 CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -9129,7 +9126,7 @@ int cast_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_protection_from_evil(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_protection_from_evil(uint8_t level, CharacterPtr ch, const char *arg, int type,
                               CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9218,7 +9215,7 @@ int cast_protection_from_evil(uint8_t level, CharacterPtr ch, char *arg, int typ
   return ReturnValue::eFAILURE;
 }
 
-int cast_protection_from_good(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_protection_from_good(uint8_t level, CharacterPtr ch, const char *arg, int type,
                               CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9306,7 +9303,7 @@ int cast_protection_from_good(uint8_t level, CharacterPtr ch, char *arg, int typ
   return ReturnValue::eFAILURE;
 }
 
-int cast_remove_curse(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill, quint64 mana_cost)
+int cast_remove_curse(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill, quint64 mana_cost)
 {
   switch (type)
   {
@@ -9347,7 +9344,7 @@ int cast_remove_curse(uint8_t level, CharacterPtr ch, char *arg, int type, Chara
   return ReturnValue::eFAILURE;
 }
 
-int cast_remove_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_remove_poison(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9407,7 +9404,7 @@ int cast_remove_poison(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_fireshield(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_fireshield(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9439,7 +9436,7 @@ int cast_fireshield(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_sleep(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_sleep(uint8_t level, CharacterPtr ch, const char *arg, int type,
                CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -9491,7 +9488,7 @@ int cast_sleep(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_strength(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_strength(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9523,7 +9520,7 @@ int cast_strength(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_ventriloquate(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_ventriloquate(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr tmp_ch;
@@ -9587,7 +9584,7 @@ int targetted_word_of_recall(uint8_t level, CharacterPtr ch, CharacterPtr victim
 }
 
 /* WORD OF RECALL (spell, potion, wand, staff, scroll)*/
-int cast_word_of_recall(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_word_of_recall(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr tar_ch_next;
@@ -9623,7 +9620,7 @@ int cast_word_of_recall(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_wizard_eye(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_wizard_eye(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9638,7 +9635,7 @@ int cast_wizard_eye(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_eagle_eye(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_eagle_eye(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9654,7 +9651,7 @@ int cast_eagle_eye(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_summon(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_summon(uint8_t level, CharacterPtr ch, const char *arg, int type,
                 CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9669,7 +9666,7 @@ int cast_summon(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_charm_person(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_charm_person(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -9707,7 +9704,7 @@ int cast_charm_person(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_sense_life(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_sense_life(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9737,7 +9734,7 @@ int cast_sense_life(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_identify(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_identify(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9755,7 +9752,7 @@ int cast_identify(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_frost_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_frost_breath(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9770,7 +9767,7 @@ int cast_frost_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_acid_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_acid_breath(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9785,7 +9782,7 @@ int cast_acid_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_fire_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_fire_breath(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9801,7 +9798,7 @@ int cast_fire_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_gas_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_gas_breath(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9817,7 +9814,7 @@ int cast_gas_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_lightning_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_lightning_breath(uint8_t level, CharacterPtr ch, const char *arg, int type,
                           CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9832,7 +9829,7 @@ int cast_lightning_breath(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_fear(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_fear(uint8_t level, CharacterPtr ch, const char *arg, int type,
               CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int retval;
@@ -9882,7 +9879,7 @@ int cast_fear(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_refresh(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_refresh(uint8_t level, CharacterPtr ch, const char *arg, int type,
                  CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -9959,7 +9956,7 @@ int cast_refresh(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_fly(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_fly(uint8_t level, CharacterPtr ch, const char *arg, int type,
              CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10036,7 +10033,7 @@ int cast_fly(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_cont_light(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_cont_light(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10054,7 +10051,7 @@ int cast_cont_light(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_know_alignment(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_know_alignment(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10096,7 +10093,7 @@ char *dispel_magic_spells[] =
         "", "sanctuary", "protection_from_evil", "haste", "stone_shield", "greater_stone_shield",
         "frost_shield", "lightning_shield", "fire_shield", "acid_shield", "protection_from_good", "\n"};
 
-int cast_dispel_magic(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_dispel_magic(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int spell = 0;
@@ -10160,7 +10157,7 @@ char *dispel_minor_spells[] =
 
 };
 
-int cast_dispel_minor(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_dispel_minor(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   int spell = 0;
@@ -10412,14 +10409,12 @@ bool elemental_score(CharacterPtr ch, int level)
   return (fire || earth || energy || ice);
 }
 
-int cast_conjure_elemental(uint8_t level, CharacterPtr ch,
-                           char *arg, int type,
-                           CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_conjure_elemental(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   return spell_conjure_elemental(level, ch, arg, 0, tar_obj, skill);
 }
 
-int cast_cure_serious(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_cure_serious(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10495,7 +10490,7 @@ int cast_cure_serious(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_cause_light(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_cause_light(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
@@ -10545,7 +10540,7 @@ int cast_cause_light(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_cause_critical(uint8_t level, CharacterPtr ch, char *arg,
+int cast_cause_critical(uint8_t level, CharacterPtr ch, const char *arg,
                         int type, CharacterPtr tar_ch,
                         ObjectPtr tar_obj, int skill)
 {
@@ -10595,7 +10590,7 @@ int cast_cause_critical(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_cause_serious(uint8_t level, CharacterPtr ch, char *arg,
+int cast_cause_serious(uint8_t level, CharacterPtr ch, const char *arg,
                        int type, CharacterPtr tar_ch,
                        ObjectPtr tar_obj, int skill)
 {
@@ -10645,7 +10640,7 @@ int cast_cause_serious(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_flamestrike(uint8_t level, CharacterPtr ch, char *arg,
+int cast_flamestrike(uint8_t level, CharacterPtr ch, const char *arg,
                      int type, CharacterPtr tar_ch,
                      ObjectPtr tar_obj, int skill)
 {
@@ -10692,7 +10687,7 @@ int cast_flamestrike(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_resist_cold(uint8_t level, CharacterPtr ch, char *arg,
+int cast_resist_cold(uint8_t level, CharacterPtr ch, const char *arg,
                      int type, CharacterPtr tar_ch,
                      ObjectPtr tar_obj, int skill)
 {
@@ -10718,7 +10713,7 @@ int cast_resist_cold(uint8_t level, CharacterPtr ch, char *arg,
   }
   return ReturnValue::eFAILURE;
 }
-int cast_staunchblood(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_staunchblood(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10746,7 +10741,7 @@ int cast_staunchblood(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_resist_energy(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_resist_energy(uint8_t level, CharacterPtr ch, const char *arg, int type,
                        CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -10772,7 +10767,7 @@ int cast_resist_energy(uint8_t level, CharacterPtr ch, char *arg, int type,
   return ReturnValue::eFAILURE;
 }
 
-int cast_resist_fire(uint8_t level, CharacterPtr ch, char *arg,
+int cast_resist_fire(uint8_t level, CharacterPtr ch, const char *arg,
                      int type, CharacterPtr tar_ch,
                      ObjectPtr tar_obj, int skill)
 {
@@ -10799,7 +10794,7 @@ int cast_resist_fire(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_resist_magic(uint8_t level, CharacterPtr ch, char *arg,
+int cast_resist_magic(uint8_t level, CharacterPtr ch, const char *arg,
                       int type, CharacterPtr tar_ch,
                       ObjectPtr tar_obj, int skill)
 {
@@ -10865,7 +10860,7 @@ int cast_resist_magic(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_stone_skin(uint8_t level, CharacterPtr ch, char *arg,
+int cast_stone_skin(uint8_t level, CharacterPtr ch, const char *arg,
                     int type, CharacterPtr tar_ch,
                     ObjectPtr tar_obj, int skill)
 {
@@ -10892,7 +10887,7 @@ int cast_stone_skin(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_shield(uint8_t level, CharacterPtr ch, char *arg,
+int cast_shield(uint8_t level, CharacterPtr ch, const char *arg,
                 int type, CharacterPtr tar_ch,
                 ObjectPtr tar_obj, int skill)
 {
@@ -10930,7 +10925,7 @@ int cast_shield(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_weaken(uint8_t level, CharacterPtr ch, char *arg,
+int cast_weaken(uint8_t level, CharacterPtr ch, const char *arg,
                 int type, CharacterPtr tar_ch,
                 ObjectPtr tar_obj, int skill)
 {
@@ -10990,7 +10985,7 @@ int cast_weaken(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_mass_invis(uint8_t level, CharacterPtr ch, char *arg,
+int cast_mass_invis(uint8_t level, CharacterPtr ch, const char *arg,
                     int type, CharacterPtr tar_ch,
                     ObjectPtr tar_obj, int skill)
 {
@@ -11014,7 +11009,7 @@ int cast_mass_invis(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_acid_blast(uint8_t level, CharacterPtr ch, char *arg,
+int cast_acid_blast(uint8_t level, CharacterPtr ch, const char *arg,
                     int type, CharacterPtr tar_ch,
                     ObjectPtr tar_obj, int skill)
 {
@@ -11069,7 +11064,7 @@ int cast_acid_blast(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_hellstream(uint8_t level, CharacterPtr ch, char *arg,
+int cast_hellstream(uint8_t level, CharacterPtr ch, const char *arg,
                     int type, CharacterPtr tar_ch,
                     ObjectPtr tar_obj, int skill)
 {
@@ -11118,7 +11113,7 @@ int cast_hellstream(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_portal(uint8_t level, CharacterPtr ch, char *arg,
+int cast_portal(uint8_t level, CharacterPtr ch, const char *arg,
                 int type, CharacterPtr tar_ch,
                 ObjectPtr tar_obj, int skill)
 {
@@ -11148,7 +11143,7 @@ int cast_portal(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_infravision(uint8_t level, CharacterPtr ch, char *arg,
+int cast_infravision(uint8_t level, CharacterPtr ch, const char *arg,
                      int type, CharacterPtr tar_ch,
                      ObjectPtr tar_obj, int skill)
 {
@@ -11187,7 +11182,7 @@ int cast_infravision(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int cast_animate_dead(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_animate_dead(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11247,7 +11242,7 @@ int spell_bee_sting(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
   return ReturnValue::eSUCCESS;
 }
 
-int cast_bee_sting(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_bee_sting(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11276,7 +11271,7 @@ int cast_bee_sting(uint8_t level, CharacterPtr ch, char *arg, int type,
 }
 
 /* BEE SWARM */
-int cast_bee_swarm(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_bee_swarm(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11343,7 +11338,7 @@ int spell_bee_swarm(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
 
 /* CREEPING DEATH */
 
-int cast_creeping_death(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_creeping_death(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int dam;
   int retval;
@@ -11453,7 +11448,7 @@ int cast_creeping_death(uint8_t level, CharacterPtr ch, char *arg, int type, Cha
 }
 
 /* BARKSKIN */
-int cast_barkskin(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_barkskin(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11510,7 +11505,7 @@ int spell_barkskin(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 
 /* HERB LORE */
 
-int cast_herb_lore(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_herb_lore(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   int healamount;
   char buf[MAX_STRING_LENGTH * 2], dammsg[MAX_STRING_LENGTH];
@@ -11752,7 +11747,7 @@ int cast_herb_lore(uint8_t level, CharacterPtr ch, char *arg, int type, Characte
 
 /* CALL FOLLOWER */
 
-int cast_call_follower(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_call_follower(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   if (isSet(DC::getInstance()->world[ch->in_room].room_flags, CLAN_ROOM))
   {
@@ -11799,7 +11794,7 @@ int cast_call_follower(uint8_t level, CharacterPtr ch, char *arg, int type, Char
 }
 
 /* ENTANGLE */
-int cast_entangle(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_entangle(uint8_t level, CharacterPtr ch, const char *arg, int type,
                   CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11856,7 +11851,7 @@ int spell_entangle(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 }
 
 /* EYES OF THE OWL */
-int cast_eyes_of_the_owl(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_eyes_of_the_owl(uint8_t level, CharacterPtr ch, const char *arg, int type,
                          CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11912,7 +11907,7 @@ int spell_eyes_of_the_owl(uint8_t level, CharacterPtr ch, CharacterPtr victim, O
 }
 
 /* FELINE AGILITY */
-int cast_feline_agility(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_feline_agility(uint8_t level, CharacterPtr ch, const char *arg, int type,
                         CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -11971,7 +11966,7 @@ int spell_feline_agility(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
 }
 
 /* OAKEN FORTITUDE */
-int cast_oaken_fortitude(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_oaken_fortitude(uint8_t level, CharacterPtr ch, const char *arg, int type,
                          CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -12032,7 +12027,7 @@ int spell_oaken_fortitude(uint8_t level, CharacterPtr ch, CharacterPtr victim, O
 
 /* CLARITY */
 
-int cast_clarity(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_clarity(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 { // Feline agility rip
   affected_type af;
 
@@ -12059,7 +12054,7 @@ int cast_clarity(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterP
 
 /* FOREST MELD */
 
-int cast_forest_meld(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_forest_meld(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   if (!(DC::getInstance()->world[ch->in_room].sector_type == SECT_FOREST || DC::getInstance()->world[ch->in_room].sector_type == SECT_SWAMP))
   {
@@ -12096,7 +12091,7 @@ int cast_forest_meld(uint8_t level, CharacterPtr ch, char *arg, int type, Charac
 
 /* COMPANION (disabled) */
 
-int cast_companion(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_companion(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr mob;
   affected_type af;
@@ -12459,7 +12454,7 @@ int spell_create_golem(int level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 /* OLD CREATE/RELEASE GOLEM (unused) */
 
 /*
-int cast_create_golem( uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_create_golem( uint8_t level, CharacterPtr ch, const char *arg, int type,
   CharacterPtr tar_ch, ObjectPtr tar_obj, int skill )
 {
   switch (type) {
@@ -12474,7 +12469,7 @@ int cast_create_golem( uint8_t level, CharacterPtr ch, char *arg, int type,
 }*/
 
 /*
-int spell_release_golem(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr  tar_obj, int skill)
+int spell_release_golem(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr  tar_obj, int skill)
 {
    // CharacterPtr tmp_vict;
    follow_type * temp;
@@ -12505,7 +12500,7 @@ int spell_release_golem(uint8_t level, CharacterPtr ch, char *arg, int type, Cha
 
 /* BEACON */
 
-int spell_beacon(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int spell_beacon(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   //   int to_room = 0;
 
@@ -12605,7 +12600,7 @@ int spell_beacon(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterP
   return ReturnValue::eSUCCESS;
 }
 
-int do_beacon(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_beacon(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ObjectPtr new_obj = {};
   if (ch->isNonPlayer())
@@ -12665,7 +12660,7 @@ int do_beacon(CharacterPtr ch, char *argument, cmd_t cmd)
 
 /* REFLECT (non-castable atm) */
 
-int spell_reflect(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int spell_reflect(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   ch->sendln("Tell an immortal what you just did.");
   return ReturnValue::eFAILURE;
@@ -12678,7 +12673,7 @@ int spell_reflect(uint8_t level, CharacterPtr ch, char *arg, int type, Character
 #define FAMILIAR_MOB_GREMLIN 4
 #define FAMILIAR_MOB_OWL 7
 
-int choose_druid_familiar(CharacterPtr ch, char *arg)
+int choose_druid_familiar(CharacterPtr ch, const char *arg)
 {
   char buf[MAX_INPUT_LENGTH];
 
@@ -12710,7 +12705,7 @@ int choose_druid_familiar(CharacterPtr ch, char *arg)
   return -1;
 }
 
-int choose_mage_familiar(CharacterPtr ch, char *arg)
+int choose_mage_familiar(CharacterPtr ch, const char *arg)
 {
   char buf[MAX_INPUT_LENGTH];
 
@@ -12742,7 +12737,7 @@ int choose_mage_familiar(CharacterPtr ch, char *arg)
   return -1;
 }
 
-int choose_familiar(CharacterPtr ch, char *arg)
+int choose_familiar(CharacterPtr ch, const char *arg)
 {
   if (GET_CLASS(ch) == CLASS_DRUID)
     return choose_druid_familiar(ch, arg);
@@ -12785,7 +12780,7 @@ void familiar_creation_message(CharacterPtr ch, int fam_type)
   }
 }
 
-int spell_summon_familiar(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int spell_summon_familiar(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr mob = {};
   int r_num;
@@ -12835,7 +12830,7 @@ int spell_summon_familiar(uint8_t level, CharacterPtr ch, char *arg, int type, C
   return ReturnValue::eSUCCESS;
 }
 
-int cast_summon_familiar(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_summon_familiar(uint8_t level, CharacterPtr ch, const char *arg, int type,
                          CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -12864,7 +12859,7 @@ int cast_summon_familiar(uint8_t level, CharacterPtr ch, char *arg, int type,
 
 /* LIGHTED PATH */
 
-int spell_lighted_path(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int spell_lighted_path(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   room_track_data *ptrack;
   char buf[180];
@@ -12895,7 +12890,7 @@ int spell_lighted_path(uint8_t level, CharacterPtr ch, char *arg, int type, Char
   return ReturnValue::eSUCCESS;
 }
 
-int cast_lighted_path(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_lighted_path(uint8_t level, CharacterPtr ch, const char *arg, int type,
                       CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -12958,7 +12953,7 @@ int spell_resist_acid(uint8_t level, CharacterPtr ch, CharacterPtr victim, Objec
   return ReturnValue::eSUCCESS;
 }
 
-int cast_resist_acid(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_resist_acid(uint8_t level, CharacterPtr ch, const char *arg, int type,
                      CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -13011,7 +13006,7 @@ int spell_sun_ray(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr
   return ReturnValue::eFAILURE;
 }
 
-int cast_sun_ray(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_sun_ray(uint8_t level, CharacterPtr ch, const char *arg, int type,
                  CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   extern weather_data weather_info;
@@ -13115,7 +13110,7 @@ int spell_rapid_mend(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
   return ReturnValue::eSUCCESS;
 }
 
-int cast_rapid_mend(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_rapid_mend(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -13173,7 +13168,7 @@ int spell_iron_roots(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
 
 /* IRON ROOTS (potion, scroll, staff, wand) */
 
-int cast_iron_roots(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_iron_roots(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -13231,7 +13226,7 @@ int spell_acid_shield(uint8_t level, CharacterPtr ch, CharacterPtr victim, Objec
 
 /* ACID SHIELD (potion, scroll, wand, staves) */
 
-int cast_acid_shield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_acid_shield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -13293,7 +13288,7 @@ int spell_water_breathing(uint8_t level, CharacterPtr ch, CharacterPtr victim, O
 
 /* WATERBREATHING (potions, scrolls, staves, wands) */
 
-int cast_water_breathing(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_water_breathing(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -13387,7 +13382,7 @@ int spell_globe_of_darkness(uint8_t level, CharacterPtr ch, CharacterPtr victim,
 
 /* GLOBE OF DARKNESS (potions, scrolls, staves, wands) */
 
-int cast_globe_of_darkness(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_globe_of_darkness(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -13423,7 +13418,7 @@ int spell_eyes_of_the_eagle(uint8_t level, CharacterPtr ch, CharacterPtr victim,
   return ReturnValue::eSUCCESS;
 }
 
-int cast_eyes_of_the_eagle(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_eyes_of_the_eagle(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -13515,7 +13510,7 @@ int spell_icestorm(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 
 /* ICESTORM (potions, scrolls, wands, staves) */
 
-int cast_icestorm(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_icestorm(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
   int retval;
@@ -13582,7 +13577,7 @@ int spell_lightning_shield(uint8_t level, CharacterPtr ch, CharacterPtr victim, 
 
 /* LIGHTNING SHIELD (potion, scroll, wand, staves) */
 
-int cast_lightning_shield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_lightning_shield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -13670,7 +13665,7 @@ int spell_blue_bird(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
 
 /* BLUE BIRD (scrolls, wands, staves) */
 
-int cast_blue_bird(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_blue_bird(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
   int retval;
@@ -13789,7 +13784,7 @@ int spell_debility(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 
 /* DEBILITY (scrolls, wands, staves) */
 
-int cast_debility(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_debility(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
   int retval;
@@ -13911,7 +13906,7 @@ int spell_attrition(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
 
 /* ATTRITION (scrolls, wands, staves) */
 
-int cast_attrition(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_attrition(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr next_v;
   int retval;
@@ -13989,7 +13984,7 @@ int spell_vampiric_aura(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obj
 
 /* VAMPIRIC AURA */
 
-int cast_vampiric_aura(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_vampiric_aura(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14040,7 +14035,7 @@ int spell_holy_aura(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
   return ReturnValue::eSUCCESS;
 }
 
-int cast_holy_aura(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_holy_aura(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
 
   affected_type af;
@@ -14067,7 +14062,7 @@ int cast_holy_aura(uint8_t level, CharacterPtr ch, char *arg, int type, Characte
     else
     {
       ch->sendln("You need to specify whether you want protection against magic or physical.");
-      ch->mana += spell_info[SPELL_HOLY_AURA].min_usesmana();
+      ch->mana += DC::spell_info[SPELL_HOLY_AURA].min_usesmana();
       return ReturnValue::eFAILURE;
     }
 
@@ -14133,7 +14128,7 @@ int spell_dismiss_familiar(uint8_t level, CharacterPtr ch, CharacterPtr victim, 
 
 /* DISMISS FAMILIAR (potions, wands, scrolls, staves) */
 
-int cast_dismiss_familiar(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_dismiss_familiar(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14190,7 +14185,7 @@ int spell_dismiss_corpse(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
 
 /* DISMISS CORPSE (wands, scrolls, potions, staves) */
 
-int cast_dismiss_corpse(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_dismiss_corpse(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14265,7 +14260,7 @@ int spell_release_elemental(uint8_t level, CharacterPtr ch, CharacterPtr victim,
 
 /* RELEASE ELEMENTAL (wands, scrolls, potions, staves) */
 
-int cast_release_elemental(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_release_elemental(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14330,7 +14325,7 @@ int spell_visage_of_hate(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
   return ReturnValue::eSUCCESS;
 }
 
-int cast_visage_of_hate(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_visage_of_hate(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14381,7 +14376,7 @@ int spell_blessed_halo(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
   return ReturnValue::eSUCCESS;
 }
 
-int cast_blessed_halo(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_blessed_halo(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14482,7 +14477,7 @@ int spell_ghost_walk(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
   return ReturnValue::eSUCCESS;
 }
 
-int cast_ghost_walk(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_ghost_walk(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14498,7 +14493,7 @@ int cast_ghost_walk(uint8_t level, CharacterPtr ch, char *arg, int type, Charact
 
 /* CONJURE ELEMENTAL */
 
-int spell_conjure_elemental(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, ObjectPtr component, int skill)
+int spell_conjure_elemental(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, ObjectPtr component, int skill)
 {
   if (!ch)
     return ReturnValue::eFAILURE;
@@ -14617,7 +14612,7 @@ int spell_conjure_elemental(uint8_t level, CharacterPtr ch, char *arg, Character
 
 /* MEND GOLEM */
 
-int cast_mend_golem(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_mend_golem(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14665,7 +14660,7 @@ int spell_divine_intervention(uint8_t level, CharacterPtr ch, CharacterPtr victi
   return ReturnValue::eSUCCESS;
 }
 
-int cast_divine_intervention(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_divine_intervention(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14737,7 +14732,7 @@ int spell_wrath_of_god(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
   return retval;
 }
 
-int cast_wrath_of_god(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_wrath_of_god(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14783,7 +14778,7 @@ int spell_atonement(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
   return ReturnValue::eSUCCESS;
 }
 
-int cast_atonement(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_atonement(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14828,7 +14823,7 @@ int spell_silence(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr
   return ReturnValue::eSUCCESS;
 }
 
-int cast_silence(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_silence(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14851,7 +14846,7 @@ int spell_immunity(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
 {
   affected_type af;
 
-  if ((spell_info[spl].targets() & TAR_IGNORE))
+  if ((DC::spell_info[spl].targets() & TAR_IGNORE))
   {
     ch->sendln("You find it impossible to immunize yourself against this type of spell.");
     return ReturnValue::eSUCCESS;
@@ -14883,7 +14878,7 @@ int spell_immunity(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
   return ReturnValue::eSUCCESS;
 }
 
-int cast_immunity(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_immunity(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14925,7 +14920,7 @@ int spell_boneshield(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
   return ReturnValue::eSUCCESS;
 }
 
-int cast_boneshield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_boneshield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -14966,7 +14961,7 @@ int spell_channel(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr
   return ReturnValue::eSUCCESS;
 }
 
-int cast_channel(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_channel(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15074,7 +15069,7 @@ SPELL_POINTER get_wild_magic_offensive(uint8_t level, CharacterPtr ch, Character
   return spell_to_cast;
 }
 
-int cast_solidity(uint8_t level, CharacterPtr ch, char *arg,
+int cast_solidity(uint8_t level, CharacterPtr ch, const char *arg,
                   int type, CharacterPtr tar_ch,
                   ObjectPtr tar_obj, int skill)
 {
@@ -15132,7 +15127,7 @@ int spell_solidity(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
   return ReturnValue::eSUCCESS;
 }
 
-int cast_stability(uint8_t level, CharacterPtr ch, char *arg,
+int cast_stability(uint8_t level, CharacterPtr ch, const char *arg,
                    int type, CharacterPtr tar_ch,
                    ObjectPtr tar_obj, int skill)
 {
@@ -15182,7 +15177,7 @@ int spell_stability(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
   return ReturnValue::eSUCCESS;
 }
 
-int cast_frostshield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_frostshield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15395,9 +15390,7 @@ SPELL_POINTER get_wild_magic_defensive(uint8_t level, CharacterPtr ch, Character
   return spell_to_cast;
 }
 
-int cast_wild_magic(uint8_t level, CharacterPtr ch, char *arg,
-                    int type, CharacterPtr tar_ch,
-                    ObjectPtr tar_obj, int skill)
+int cast_wild_magic(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   char off_def[MAX_INPUT_LENGTH + 1];
   SPELL_POINTER spell_to_cast = {};
@@ -15459,7 +15452,7 @@ int spell_spirit_shield(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obj
   return ReturnValue::eSUCCESS;
 }
 
-int cast_spirit_shield(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
+int cast_spirit_shield(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr victim, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15498,7 +15491,7 @@ int spell_villainy(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPt
   return ReturnValue::eSUCCESS;
 }
 
-int cast_villainy(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_villainy(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15551,7 +15544,7 @@ int spell_heroism(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr
   return ReturnValue::eSUCCESS;
 }
 
-int cast_heroism(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_heroism(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15709,7 +15702,7 @@ int spell_consecrate(uint8_t level, CharacterPtr ch, CharacterPtr victim,
   return ReturnValue::eSUCCESS;
 }
 
-int cast_consecrate(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_consecrate(uint8_t level, CharacterPtr ch, const char *arg, int type,
                     CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -15870,7 +15863,7 @@ int spell_desecrate(uint8_t level, CharacterPtr ch, CharacterPtr victim,
   return ReturnValue::eSUCCESS;
 }
 
-int cast_desecrate(uint8_t level, CharacterPtr ch, char *arg, int type,
+int cast_desecrate(uint8_t level, CharacterPtr ch, const char *arg, int type,
                    CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
@@ -15907,7 +15900,7 @@ int spell_elemental_wall(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
   return ReturnValue::eFAILURE;
 }
 
-int cast_elemental_wall(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_elemental_wall(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {
@@ -15969,7 +15962,7 @@ int spell_ethereal_focus(uint8_t level, CharacterPtr ch, CharacterPtr victim, Ob
   return ReturnValue::eSUCCESS;
 }
 
-int cast_ethereal_focus(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_ethereal_focus(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   switch (type)
   {

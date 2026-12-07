@@ -290,7 +290,7 @@ void get_instrument_bonus(CharacterPtr ch, int &comb, int &non_comb)
   non_comb = ch->equipment[WEAR_HOLD]->obj_flags.value[0];
 }
 
-int do_sing(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_sing(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr tar_char = 0;
   ObjectPtr tar_obj = 0;

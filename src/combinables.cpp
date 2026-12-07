@@ -121,7 +121,7 @@ thief_poison_data poison_vial_combat_data[] =
 ////////////////////////////////////////////////////////////////////////////
 // command functions
 
-int do_poisonmaking(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_poisonmaking(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int learned = ch->has_skill(SKILL_TRADE_POISON);
 
@@ -197,7 +197,7 @@ int do_poisonmaking(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_poisonweapon(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_poisonweapon(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (GET_CLASS(ch) != CLASS_THIEF && ch->getLevel() <= IMMORTAL)
   {
@@ -401,7 +401,7 @@ int handle_poisoned_weapon_attack(CharacterPtr ch, CharacterPtr vict, int type)
   return retval;
 }
 
-int do_brew(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_brew(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH], liquid[MAX_STRING_LENGTH], container[MAX_STRING_LENGTH], buffer[MAX_STRING_LENGTH];
   ObjectPtr herbobj, liquidobj, containerobj;
@@ -767,7 +767,7 @@ void Brew::list(CharacterPtr ch)
   }
 }
 
-int Brew::add(CharacterPtr ch, char *argument)
+int Brew::add(CharacterPtr ch, const char *argument)
 {
   vnum_t herb_vnum = {}, container_vnum = {};
   int liquid_type = {}, spell = {};
@@ -832,7 +832,7 @@ int Brew::add(CharacterPtr ch, char *argument)
   return ReturnValue::eSUCCESS;
 }
 
-int Brew::remove(CharacterPtr ch, char *argument)
+int Brew::remove(CharacterPtr ch, const char *argument)
 {
   if (!ch)
   {
@@ -881,7 +881,7 @@ int Brew::find(Brew::recipe r)
   return spell;
 }
 
-int do_scribe(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_scribe(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH], dust[MAX_STRING_LENGTH], pen[MAX_STRING_LENGTH], paper[MAX_STRING_LENGTH];
   ObjectPtr inkobj, dustobj, penobj, paperobj;
@@ -1210,7 +1210,7 @@ void Scribe::list(CharacterPtr ch)
   }
 }
 
-int Scribe::add(CharacterPtr ch, char *argument)
+int Scribe::add(CharacterPtr ch, const char *argument)
 {
   vnum_t ink_vnum = {}, dust_vnum = {}, pen_vnum = {}, paper_vnum = {};
   int spell = {};
@@ -1276,7 +1276,7 @@ int Scribe::add(CharacterPtr ch, char *argument)
   return ReturnValue::eSUCCESS;
 }
 
-int Scribe::remove(CharacterPtr ch, char *argument)
+int Scribe::remove(CharacterPtr ch, const char *argument)
 {
   if (!ch)
   {

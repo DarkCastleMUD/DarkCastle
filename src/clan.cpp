@@ -881,7 +881,7 @@ void clan_logout(CharacterPtr ch)
   message_to_clan(ch, QString(clan->logout_message).replace("%", GET_NAME(ch)));
 }
 
-int do_accept(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_accept(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   clan_data *clan;
@@ -1042,7 +1042,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cpromote(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cpromote(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   clan_data *clan;
@@ -1103,7 +1103,7 @@ int do_cpromote(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int clan_desc(CharacterPtr ch, char *arg)
+int clan_desc(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1559,7 +1559,7 @@ int is_clan_leader(CharacterPtr ch)
   return (!(strcmp(GET_NAME(ch), qPrintable(pclan->leader))));
 }
 
-void do_clan_rights(CharacterPtr ch, char *arg)
+void do_clan_rights(CharacterPtr ch, const char *arg)
 {
   ClanMember *pmember = {};
   CharacterPtr victim = {};
@@ -1639,7 +1639,7 @@ void do_clan_rights(CharacterPtr ch, char *arg)
   save_clans();
 }
 
-void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+void do_god_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   clan_data *clan = 0;
   clan_data *tarclan = 0;
@@ -1662,6 +1662,8 @@ void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
       "description", "login", "logout", "death", "members",
       "rights", "motd", "\n"};
 
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   arg = one_argumentnolow(arg, select);
 
   if (!*select)
@@ -2204,8 +2206,11 @@ void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
   }
 }
 
-void do_leader_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+void do_leader_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
+
   ClanMember *pmember = 0;
   //  clan_data * tarclan = 0;
   //  clan_room_data * newroom = 0;
@@ -2458,8 +2463,10 @@ int needs_clan_command(CharacterPtr ch)
   return 0;
 }
 
-int do_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   clan_data *clan = 0;
   char *tmparg;
 
@@ -2510,7 +2517,7 @@ int do_clans(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cinfo(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cinfo(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
   int nClan;
@@ -2570,7 +2577,7 @@ int do_cinfo(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whoclan(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_whoclan(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
   class Connection *desc;
@@ -2617,7 +2624,7 @@ int do_whoclan(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cmotd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cmotd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
 
@@ -2637,7 +2644,7 @@ int do_cmotd(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_ctax(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_ctax(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (!ch->clan)
@@ -2736,7 +2743,7 @@ command_return_t Character::do_cdeposit(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cwithdraw(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cwithdraw(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (!ch->clan)
@@ -2798,7 +2805,7 @@ int do_cwithdraw(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cbalance(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cbalance(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (!ch->clan)
   {

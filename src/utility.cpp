@@ -1332,7 +1332,7 @@ bool check_blind(CharacterPtr ch)
   return false;
 }
 
-int do_order(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_order(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH], message[MAX_INPUT_LENGTH];
   char buf[256];
@@ -1410,7 +1410,7 @@ int do_order(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_idea(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_idea(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1444,7 +1444,7 @@ int do_idea(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_typo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_typo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1479,7 +1479,7 @@ int do_typo(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_bug(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bug(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1727,13 +1727,13 @@ command_return_t Character::do_recall(QStringList arguments, cmd_t cmd)
   return retval;
 }
 
-int do_qui(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_qui(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("You have to write quit - no less, to quit!");
   return ReturnValue::eSUCCESS;
 }
 
-int do_quit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_quit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int iWear;
   follow_type *k;
@@ -1991,7 +1991,7 @@ command_return_t Character::do_save(QStringList arguments, cmd_t cmd)
   return save(cmd);
 }
 
-int do_home(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_home(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   clan_data *clan;
   clan_room_data *room;
@@ -2064,7 +2064,7 @@ command_return_t Character::generic_command(QStringList argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_beep(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_beep(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("Beep!\a");
   return ReturnValue::eSUCCESS;

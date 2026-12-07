@@ -46,7 +46,7 @@ int FOUNTAINisPresent(CharacterPtr ch)
  *  Fill skins and any other drink containers.                           *
  ************************************************************************/
 
-int do_fill(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_fill(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   ObjectPtr to_obj;

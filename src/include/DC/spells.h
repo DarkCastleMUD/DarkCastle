@@ -15,16 +15,13 @@
  ***************************************************************************/
 /* $Id: spells.h,v 1.142 2015/06/14 02:38:12 pirahna Exp $ */
 
+#include "DC/types.h"
 #include <qtypes.h>
 #include <stdint.h>
 #include <map>
+#include <QList>
 
-#include "DC/structs.h" // uint8_t, int16_t
-
-class Character;
 enum class position_t : uint_fast8_t;
-template <typename T>
-class QList;
 
 #define MAX_BUF_LENGTH 240
 
@@ -638,12 +635,12 @@ int dam_percent(int learned, int damage);
 ////////////////////////////////////////////////////////////////////////
 
 typedef int SPELL_FUN(uint8_t level, CharacterPtr ch,
-                      char *arg, int type,
+                      const char *arg, int type,
                       CharacterPtr tar_ch,
                       ObjectPtr tar_obj,
                       int skill);
 typedef int SPELL_FUN2(uint8_t level, CharacterPtr ch,
-                       char *arg, int type,
+                       const char *arg, int type,
                        CharacterPtr tar_ch,
                        ObjectPtr tar_obj,
                        int skill, quint64 mana_cost);
@@ -693,7 +690,6 @@ private:
   SPELL_FUN2 *spell_pointer2_;  /* Function to call		*/
   bool sustainable_ = {};
 };
-extern const QList<spell_info_type> spell_info;
 
 #define SPELL_TYPE_SPELL 0
 #define SPELL_TYPE_POTION 1

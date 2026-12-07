@@ -267,11 +267,12 @@ char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
 
 char *imm_vault_usage = "        vault <stats> [name]\n";
 
-int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  char arg[MAX_INPUT_LENGTH]{}, arg1[MAX_INPUT_LENGTH]{}, arg2[MAX_INPUT_LENGTH]{};
-
-  half_chop(argument, arg, arg1);
+  auto arguments = QString(args).split(' ');
+  auto arg1 = arguments.value(0);
+  auto arg2 = arguments.value(1);
+  auto arg3 = arguments.value(2);
 
   if (ch->isPlayerObjectThief() || (ch->isPlayerGoldThief()))
   {
@@ -279,7 +280,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (!*arg)
+  if (arg1.isEmpty())
   {
     ch->send(vault_usage);
     if (ch->getLevel() > IMMORTAL)
@@ -287,49 +288,49 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (!str_cmp(arg1, "clan") && ch->clan)
-    strcpy(arg1, clanVName(ch->clan).toStdString().c_str());
+  if (arg2 == "clan" && ch->clan)
+    arg2 = clanVName(ch->clan);
 
   // show the contents of your or someone elses vault
-  if (!strncmp(arg, "list", strlen(arg)))
+  if (arg1 == "list")
   {
-    if (!*arg1)
-      sprintf(arg1, "%s", GET_NAME(ch));
-    ch->vault_list(arg1);
+    if (arg2.isEmpty())
+      arg2 = ch->getName();
+    ch->vault_list(arg2);
 
     // show how much gold in vault
   }
-  else if (!strncmp(arg, "balance", strlen(arg)))
+  else if (arg1 == "balance")
   {
-    if (!*arg1)
-      sprintf(arg1, "%s", GET_NAME(ch));
-    ch->vault_balance(arg1);
+    if (arg2.isEmpty())
+      arg2 = ch->getName();
+    ch->vault_balance(arg2);
 
     // show what vaults I have access to
   }
-  else if (!strncmp(arg, "myaccess", strlen(arg)))
+  else if (arg1 == "myaccess")
   {
-    ch->vault_myaccess(arg1);
+    ch->vault_myaccess(arg2);
 
     // show my current access, add access, or remove access
   }
-  else if (!strncmp(arg, "access", strlen(arg)))
+  else if (arg1 == "access")
   {
-    ch->vault_access(arg1);
+    ch->vault_access(arg2);
   }
-  else if (ch->getLevel() > IMMORTAL && !strncmp(arg, "stats", strlen(arg)))
+  else if (ch->isImmortalPlayer() && arg1 == "stats")
   {
-    ch->vault_stats(arg1);
+    ch->vault_stats(arg2);
 
     // show vault log
   }
-  else if (!strncmp(arg, "log", strlen(arg)))
+  else if (arg1 == "log")
   {
-    if (*arg1)
+    if (!arg2.isEmpty())
     {
-      if (!strcasecmp(arg1, clanVName(ch->clan).toStdString().c_str()))
+      if (arg2 == clanVName(ch->clan))
       {
-        clan_data *clan = get_clan(ch);
+        auto clan = get_clan(ch);
         if (clan == nullptr)
         {
           ch->sendln("You are not a member of any clan.");
@@ -349,7 +350,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
       }
       else if (ch->isImmortalPlayer())
       {
-        vault_log(ch, arg1);
+        vault_log(ch, arg2);
       }
       else
       {
@@ -359,15 +360,15 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     }
     else
     {
-      sprintf(arg1, "%s", GET_NAME(ch));
-      vault_log(ch, arg1);
+      arg2 = ch->getName();
+      vault_log(ch, arg2);
     }
   }
-  else if (!strcmp(arg, "search"))
+  else if (arg1 == "search")
   {
-    if (*arg1)
+    if (!arg2.isEmpty())
     {
-      return vault_search(ch, arg1);
+      return vault_search(ch, qPrintable(arg2));
     }
     else
     {
@@ -381,84 +382,78 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     ch->sendln("You don't feel safe enough to manage your valuables.");
     return ReturnValue::eSUCCESS;
   }
-  else if (!strncmp(arg, "withdraw", strlen(arg)))
+  else if (arg1 == "withdraw")
   {
-    half_chop(arg1, argument, arg2);
-
-    if (arg2[0])
+    if (!arg2.isEmpty())
     {
-      if (!str_cmp(arg2, "clan") && ch->clan)
+      if (arg2 == "clan" && ch->clan)
       {
-        strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
+        arg2 = clanVName(ch->clan);
       }
-      else if (!*arg2)
+      else if (arg2.isEmpty())
       {
-        sprintf(arg2, "%s", GET_NAME(ch));
+        arg2 = ch->getName();
       }
     }
 
     bool ok = false;
-    auto amount = QString(argument).toULongLong(&ok);
+    auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
     vault_withdraw(ch, amount, arg2);
   }
-  else if (!strncmp(arg, "deposit", strlen(arg)))
+  else if (arg1 == "deposit")
   {
-    half_chop(arg1, argument, arg2);
-
-    if (arg2[0])
+    if (!arg2.isEmpty())
     {
-      if (!str_cmp(arg2, "clan") && ch->clan)
+      if (arg2 == "clan" && ch->clan)
       {
-        strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
+        arg2 = clanVName(ch->clan);
       }
-      else if (!*arg2)
+      else if (arg2.isEmpty())
       {
-        sprintf(arg2, "%s", GET_NAME(ch));
+        arg2 = ch->getName();
       }
     }
 
     bool ok = false;
-    auto amount = QString(argument).toUInt(&ok);
+    auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
     vault_deposit(ch, amount, arg2);
   }
-  else if (!strncmp(arg, "put", strlen(arg)))
+  else if (arg1 == "put")
   {
-    half_chop(arg1, argument, arg2);
-    if (!str_cmp(arg2, "clan") && ch->clan)
-      strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
-    if (!*argument)
+    if (arg2 == "clan" && ch->clan)
+      arg2 = clanVName(ch->clan);
+    if (arg3.isEmpty())
     {
       ch->sendln("What item would you like to place in the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (!*arg2)
-      sprintf(arg2, "%s", GET_NAME(ch));
-    vault_put(ch, argument, arg2);
+    else if (arg2.isEmpty())
+      arg2 = ch->getName();
+    vault_put(ch, arg3, arg2);
 
     // get something from your or someone elses vault
   }
-  else if (!strncmp(arg, "get", strlen(arg)))
+  else if (arg1 == "get")
   {
-    half_chop(arg1, argument, arg2);
-    if (!str_cmp(arg2, "clan") && ch->clan)
-      strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
+    if (arg2 == "clan" && ch->clan)
+      arg2 = clanVName(ch->clan);
 
-    if (!*argument)
+    if (arg3.isEmpty())
     {
       ch->sendln("What item would you like to get from the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (!*arg2)
-      sprintf(arg2, "%s", GET_NAME(ch));
-    vault_get(ch, argument, arg2);
+    else if (arg2.isEmpty())
+      arg2 = ch->getName();
+    vault_get(ch, arg3, arg2);
   }
   else
   {

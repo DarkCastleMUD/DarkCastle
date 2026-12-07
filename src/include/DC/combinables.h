@@ -48,8 +48,8 @@ namespace Combinables
     void load(void);
     void save(void);
     void list(CharacterPtr ch);
-    int add(CharacterPtr ch, char *argument);
-    int remove(CharacterPtr ch, char *argument);
+    int add(CharacterPtr ch, const char *argument);
+    int remove(CharacterPtr ch, const char *argument);
     int size(void);
     int find(recipe);
 
@@ -117,8 +117,8 @@ namespace Combinables
     void load(void);
     void save(void);
     void list(CharacterPtr ch);
-    int add(CharacterPtr ch, char *argument);
-    int remove(CharacterPtr ch, char *argument);
+    int add(CharacterPtr ch, const char *argument);
+    int remove(CharacterPtr ch, const char *argument);
     int size(void);
     int find(recipe);
 

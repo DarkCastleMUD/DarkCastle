@@ -79,7 +79,7 @@ void log_sacrifice(CharacterPtr ch, ObjectPtr obj, bool decay = false)
   }
 }
 
-int do_sacrifice(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sacrifice(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ObjectPtr obj;
   char name[MAX_INPUT_LENGTH + 1];
@@ -169,7 +169,7 @@ int do_sacrifice(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_visible(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_visible(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->affected_by_spell(SPELL_INVISIBLE))
   {
@@ -190,7 +190,7 @@ int do_visible(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_donate(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_donate(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ObjectPtr obj{};
   char name[MAX_INPUT_LENGTH + 1]{};
@@ -355,7 +355,7 @@ auto Character::do_notitle(QStringList arguments, cmd_t cmd) -> command_return_t
   return ReturnValue::eSUCCESS;
 }
 
-int do_title(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_title(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[100];
   int ctr;
@@ -1042,7 +1042,7 @@ command_return_t Character::do_beep_set(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_stand(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_stand(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   switch (GET_POS(ch))
   {
@@ -1094,7 +1094,7 @@ int do_stand(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_sit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
@@ -1148,7 +1148,7 @@ int do_sit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rest(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_rest(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
@@ -1200,7 +1200,7 @@ int do_rest(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_sleep(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sleep(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type *paf;
   if (isSet(DC::getInstance()->world[ch->in_room].room_flags, QUIET))
@@ -1381,14 +1381,11 @@ command_return_t Character::do_wake(QStringList arguments, cmd_t cmd)
 // global tag var
 CharacterPtr tagged_person;
 
-int do_tag(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_tag(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  char name[MAX_INPUT_LENGTH];
   CharacterPtr victim;
 
-  one_argument(name, argument);
-
-  if (!*name || !(victim = ch->get_char_room_vis(name)))
+  if (!*argument || !(victim = ch->get_char_room_vis(argument)))
   {
     ch->sendln("Tag who?");
     return ReturnValue::eFAILURE;
@@ -1733,7 +1730,7 @@ CVoteData::~CVoteData()
 {
 }
 
-int do_vote(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_vote(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int vote;
@@ -1769,7 +1766,7 @@ int do_vote(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_random(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_random(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int i = 0;

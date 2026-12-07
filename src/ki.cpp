@@ -111,10 +111,12 @@ int16_t use_ki(CharacterPtr ch, int kn)
   return (ki_info[kn].min_useski());
 }
 
-int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_ki(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  auto arguments = QString(args).toLower().split(' ');
+  auto ki_ability = arguments.value(0);
+  auto target_name = arguments.value(1);
   CharacterPtr tar_char = ch;
-  char name[MAX_STRING_LENGTH];
   int qend, spl = -1;
   bool target_ok;
   int learned;
@@ -130,19 +132,13 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
    "the universe.\n", ch);
    return ReturnValue::eFAILURE;
    }*/
-
-  argument = skip_spaces(argument);
-
-  if (!(*argument))
+  if (ki_ability.isEmpty())
   {
     ch->sendln("Yes, but WHAT would you like to do?");
     return ReturnValue::eFAILURE;
   }
-
-  for (qend = 1; *(argument + qend) && (*(argument + qend) != ' '); qend++)
-    *(argument + qend) = LOWER(*(argument + qend));
-
-  spl = old_search_block(argument, 0, qend, ki, 0);
+  // qDebug() << arguments;
+  spl = old_search_block(qPrintable(ki_ability), 0, ki_ability.size(), ki, 0);
   spl--; /* ki goes from 0+ not 1+ like spells */
 
   if (spl < 0)
@@ -176,9 +172,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
         ch->sendln("You dream of wonderful ki powers.");
         break;
       case position_t::RESTING:
-        send_to_char("You cannot harness that much energy while "
-                     "resting!\n",
-                     ch);
+        send_to_char("You cannot harness that much energy while resting !\n ", ch);
         break;
       case position_t::SITTING:
         ch->sendln("You can't do this sitting!");
@@ -192,32 +186,28 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
       }
       return ReturnValue::eFAILURE;
     }
-    argument += qend; /* Point to the space after the last ' */
-    for (; *argument == ' '; argument++)
-      ; /* skip spaces */
 
     /* Locate targets */
     target_ok = false;
 
     if (!isSet(ki_info[spl].targets(), TAR_IGNORE))
     {
-      argument = one_argument(argument, name);
-      if (*name)
+      if (!target_name.isEmpty())
       {
+        auto name = arguments.last();
+
         if (isSet(ki_info[spl].targets(), TAR_CHAR_ROOM))
-          if ((tar_char = ch->get_char_room_vis(name)) != nullptr)
+          if ((tar_char = ch->get_char_room_vis(target_name)) != nullptr)
             target_ok = true;
 
         if (!target_ok && isSet(ki_info[spl].targets(), TAR_SELF_ONLY))
-          if (str_cmp(GET_NAME(ch), name) == 0)
+          if (name == ch->getName())
           {
             tar_char = ch;
             target_ok = true;
           } // of !target_ok
       } // of *name
-
-      /* No argument was typed */
-      else if (!*name)
+      else if (!ki_ability.isEmpty()) // No target name was typed
       {
         if (isSet(ki_info[spl].targets(), TAR_FIGHT_VICT))
           if (ch->fighting)
@@ -232,9 +222,10 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
           target_ok = true;
         }
       } // of !*name
-
       else
+      {
         target_ok = false;
+      }
     }
 
     if (isSet(ki_info[spl].targets(), TAR_IGNORE))
@@ -242,7 +233,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
 
     if (target_ok != true)
     {
-      if (*name)
+      if (!target_name.isEmpty())
         ch->sendln("Nobody here by that name.");
       else
         /* No arguments were given */
@@ -344,8 +335,7 @@ int do_ki(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("Ok.");
       GET_KI(ch) -= use_ki(ch, spl);
 
-      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, argument,
-                                           tar_char));
+      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, qPrintable(target_name), tar_char));
     }
     return ReturnValue::eFAILURE;
   }
@@ -412,7 +402,7 @@ int Character::ki_gain_lookup(void)
   return MAX(gain, 1);
 }
 
-int ki_blast(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_blast(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   int success = 0;
   int exit = number(0, 5); /* Chooses an exit */
@@ -496,7 +486,7 @@ int ki_blast(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_punch(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_punch(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   if (!vict)
   {
@@ -513,7 +503,7 @@ int ki_punch(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   manadam = MIN(750, manadam);
   if (vict->getHP() < 500000)
   {
-    auto success_chance = (ch->getLevel() / 5) + (ch->has_skill(KI_OFFSET + KI_PUNCH) * 0.75) - (vict->getLevel() / 5);
+    auto success_chance = (ch->getLevel() / 5.0) + (ch->has_skill(KI_OFFSET + KI_PUNCH) * 0.75) - (vict->getLevel() / 5.0);
     if (number(1, 101) < success_chance)
 
     {
@@ -542,7 +532,7 @@ int ki_punch(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS; // shouldn't get here
 }
 
-int ki_sense(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_sense(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   affected_type af;
   if (IS_AFFECTED(ch, AFF_INFRARED))
@@ -561,7 +551,7 @@ int ki_sense(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_storm(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_storm(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   int dam;
   int retval;
@@ -612,7 +602,7 @@ int ki_storm(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_speed(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_speed(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   affected_type af;
 
@@ -645,7 +635,7 @@ int ki_speed(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_purify(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_purify(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   if (!vict)
   {
@@ -708,7 +698,7 @@ int ki_purify(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_disrupt(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim)
+int ki_disrupt(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim)
 {
   if (!victim)
   {
@@ -1107,7 +1097,7 @@ int ki_disrupt(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_stance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_stance(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   affected_type af;
 
@@ -1140,7 +1130,7 @@ int ki_stance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_agility(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_agility(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   int learned, chance, percent;
   affected_type af;
@@ -1201,7 +1191,7 @@ int ki_agility(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_meditation(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
+int ki_meditation(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict)
 {
   int gain;
 
@@ -1218,7 +1208,7 @@ int ki_meditation(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict)
   return ReturnValue::eSUCCESS;
 }
 
-int ki_transfer(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim)
+int ki_transfer(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim)
 {
   char amt[MAX_STRING_LENGTH], type[MAX_STRING_LENGTH];
   int amount, temp = 0;

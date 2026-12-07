@@ -37,7 +37,7 @@ QList<int> sustained_spells(CharacterPtr ch)
   for (const auto &entry : ch->player->config->value(SUSTAIN_CONFIG_KEY).split(',', Qt::SkipEmptyParts))
   {
     auto spl = entry.toInt();
-    if (spl > 0 && spl <= MAX_SPL_LIST && spell_info[spl].sustainable())
+    if (spl > 0 && spl <= MAX_SPL_LIST && DC::spell_info[spl].sustainable())
     {
       spell_list.append(spl);
     }
@@ -155,7 +155,7 @@ static int sustain_cast(CharacterPtr ch, int spl)
 
   char argument[] = "";
   uint8_t level = ch->getLevel();
-  const auto &info = spell_info[spl];
+  const auto &info = DC::spell_info[spl];
   if (info.spell_pointer())
   {
     return (*info.spell_pointer())(level, ch, argument, SPELL_TYPE_SPELL, ch, nullptr, learned);
@@ -338,7 +338,7 @@ command_return_t Character::do_sustain(QStringList arguments, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (!spell_info[spl].sustainable())
+  if (!DC::spell_info[spl].sustainable())
   {
     sendln("That spell cannot be sustained.");
     return ReturnValue::eFAILURE;

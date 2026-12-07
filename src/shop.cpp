@@ -1476,7 +1476,7 @@ int player_shop_keeper(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *ar
   return ReturnValue::eSUCCESS;
 }
 /*
-int do_pshopedit(CharacterPtr  ch, char * arg, cmd_t cmd)
+int do_pshopedit(CharacterPtr  ch, const char * arg, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   char select[MAX_INPUT_LENGTH];

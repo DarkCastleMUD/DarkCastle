@@ -1463,7 +1463,7 @@ command_return_t do_repop(CharacterPtr ch, std::string arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_clear(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_clear(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int zone = DC::getInstance()->world[ch->in_room].zone;
@@ -1510,7 +1510,7 @@ int do_clear(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_linkdead(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_linkdead(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x = 0;
   char buf[100];
@@ -1537,7 +1537,7 @@ int do_linkdead(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_echo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_echo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];
@@ -1561,7 +1561,7 @@ int do_echo(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_restore(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_restore(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char buf[100];
@@ -1765,7 +1765,7 @@ void check_end_of_hunt(hunt_data *h, bool forced = false)
   }
 }
 
-int do_huntclear(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_huntclear(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   arg = one_argument(arg, arg1);
@@ -1872,7 +1872,7 @@ char *last_hunt_time(char *last_hunt)
   return time_of_last_hunt;
 }
 
-void begin_hunt(int item, int duration, int amount, char *huntname)
+void begin_hunt(int item, int duration, int amount, const char *huntname)
 { // time, itme, item
   hunt_data *n;
   char *tmp;
@@ -2099,7 +2099,7 @@ void pulse_hunts()
   }
 }
 
-int do_showhunt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_showhunt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   std::string buf;
   hunt_data *h;
@@ -2152,7 +2152,7 @@ int do_showhunt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_huntstart(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_huntstart(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH], buf[MAX_INPUT_LENGTH];
 #ifdef TWITTER

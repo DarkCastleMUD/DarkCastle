@@ -27,7 +27,7 @@
 #include "DC/common.h"
 #include "DC/levels.h"
 
-int do_suicide(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_suicide(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE; // just in case
@@ -143,7 +143,7 @@ command_return_t Character::do_hit(QStringList arguments, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_murder(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_murder(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   CharacterPtr victim;
@@ -193,7 +193,7 @@ int do_murder(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_slay(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char arg[MAX_STRING_LENGTH];
@@ -252,7 +252,7 @@ int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS; // shouldn't get here
 }
 
-int do_kill(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_kill(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char arg[MAX_STRING_LENGTH];

@@ -1700,7 +1700,7 @@ void AuctionHouse::AddItem(CharacterPtr ch, ObjectPtr obj, unsigned int price, Q
   return;
 }
 
-int do_vend(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_vend(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   ObjectPtr obj;
