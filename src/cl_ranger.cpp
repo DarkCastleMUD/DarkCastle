@@ -825,7 +825,7 @@ int do_forage(CharacterPtr ch, const char *arg, cmd_t cmd)
    also, checks level to make sure char is high enough
    return 0 for failure */
 
-int parse_arrow(CharacterPtr ch, char *arrow)
+int parse_arrow(CharacterPtr ch, const char *arrow)
 {
 
   if (GET_CLASS(ch) != CLASS_RANGER && ch->getLevel() < 100)

@@ -1147,7 +1147,7 @@ int clan_desc(CharacterPtr ch, const char *arg)
   return 1;
 }
 
-int clan_motd(CharacterPtr ch, char *arg)
+int clan_motd(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1192,34 +1192,33 @@ int clan_motd(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_death_message(CharacterPtr ch, char *arg)
+int clan_death_message(CharacterPtr ch, const char *args)
 {
-  auto argumentsStr = QString(arg);
+  auto argumentsStr = QString(args);
   auto arguments = argumentsStr.split(' ');
   auto arg1 = arguments.value(0);
+  if (!arguments.isEmpty())
+    arguments.removeFirst();
+  auto remaining = arguments.join(' ');
   auto clan = get_clan(ch);
 
-  char buf[MAX_STRING_LENGTH];
-
   clan = get_clan(ch);
-  if (!*arg)
+  if (argumentsStr.isEmpty())
   {
-    sprintf(buf, "$3Syntax$R:  clans death <new message>\n\nCurrent message: %s\n",
-            qPrintable(clan->death_message));
-    ch->send(buf);
+
+    ch->send(u"$3Syntax$R:  clans death <new message>\n\nCurrent message: %1\n"_s.arg(clan->death_message));
     ch->sendln("To not have any message use:  clans death delete");
     return 0;
   }
 
-  one_argument(arg, buf);
-  if (!strncmp(buf, "delete", 6))
+  if (arg1 == "delete")
   {
     ch->sendln("Clan death message removed.");
     clan->death_message = {};
     return 1;
   }
 
-  if (strstr(arg, "~"))
+  if (remaining.contains("~"))
   {
     ch->sendln("No ~s fatt butt!");
     return 0;
@@ -1227,37 +1226,37 @@ int clan_death_message(CharacterPtr ch, char *arg)
 
   char *curr;
 
-  if (!(curr = strstr(arg, "%")))
+  if (!remaining.contains("%"))
   {
     ch->sendln("You must include a '%' to represent the victim's name.");
     return 0;
   }
 
-  if (strstr(curr + 1, "%"))
+  if (remaining.count("%") > 1)
   {
     ch->sendln("You may only have one '%' in the message.");
     return 0;
   }
 
-  if (!(curr = strstr(arg, "#")))
+  if (!remaining.contains("#"))
   {
     ch->sendln("You must include a '#' to represent the killer's name.");
     return 0;
   }
 
-  if (strstr(curr + 1, "#"))
+  if (remaining.count("#") > 1)
   {
     ch->sendln("You may only have one '#' in the message.");
     return 0;
   }
 
-  clan->death_message = arg;
+  clan->death_message = remaining;
 
   ch->sendln(u"Clan death message changed to: %1"_s.arg(clan->death_message));
   return 1;
 }
 
-int clan_logout_message(CharacterPtr ch, char *arg)
+int clan_logout_message(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1301,7 +1300,7 @@ int clan_logout_message(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_login_message(CharacterPtr ch, char *arg)
+int clan_login_message(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1346,7 +1345,7 @@ int clan_login_message(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_email(CharacterPtr ch, char *arg)
+int clan_email(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');

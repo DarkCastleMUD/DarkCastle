@@ -1995,7 +1995,7 @@ int do_mpretval(CharacterPtr ch, const char *argument, cmd_t cmd)
 }
 
 // Yes, I'm sure there's a better way to do this. Stop whining.
-int process_math(CharacterPtr ch, char *string)
+int process_math(CharacterPtr ch, const char *string)
 {
   int result = 0, curr = 0;
   char lastsign = '\0';

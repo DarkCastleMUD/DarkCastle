@@ -279,7 +279,7 @@ int barbweap(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   }
   return ReturnValue::eFAILURE;
 }
-int souldrainer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int souldrainer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   // ObjectPtr wielded;
@@ -755,7 +755,7 @@ int hooktippedsteelhalberd(CharacterPtr ch, ObjectPtr obj, cmd_t cmd,
 }
 
 // TODO - I think we actually used this for a while but it was too powerful
-int drainingstaff(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int drainingstaff(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
   CharacterPtr vict;
@@ -919,7 +919,7 @@ int casino_atm(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 // where the exit is supposed to go
 // I should probably just change the exit temporarily to point to the "bad" room
 // and then change it back after the move.
-int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
 
@@ -1693,7 +1693,7 @@ int eliara_non_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg
   return ReturnValue::eFAILURE;
 }
 
-int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
   // this ain't done yet...it's natashas half written proc
@@ -1718,7 +1718,7 @@ int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   // only go off when a player types a command
@@ -1753,7 +1753,7 @@ int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int movingarenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int movingarenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                       CharacterPtr invoker)
 {
   room_t room = 17840;
@@ -2024,7 +2024,7 @@ int generic_push_proc(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg
   return ReturnValue::eSUCCESS;
 }
 
-int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2084,7 +2084,7 @@ int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2147,7 +2147,7 @@ int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -2167,7 +2167,7 @@ int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2221,7 +2221,7 @@ int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2288,7 +2288,7 @@ int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2350,7 +2350,7 @@ int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int protection_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int protection_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -3040,7 +3040,7 @@ int hornoplenty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Char
   return ReturnValue::eSUCCESS;
 }
 
-int gl_dragon_fire(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int gl_dragon_fire(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -3085,7 +3085,7 @@ int dk_rend(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int magic_missile_boots(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int magic_missile_boots(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                         CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -3149,7 +3149,7 @@ int shield_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *a
   return ReturnValue::eFAILURE;
 }
 
-int generic_weapon_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg, CharacterPtr invoker)
+int generic_weapon_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -3309,7 +3309,7 @@ int noremove_eq(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int glove_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int glove_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                        CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -4220,7 +4220,7 @@ int godload_lorne(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 }
 
 // 528
-int godload_leprosy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int godload_leprosy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)

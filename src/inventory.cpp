@@ -1266,7 +1266,7 @@ int do_drop(CharacterPtr ch, const char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-void do_putalldot(CharacterPtr ch, const char *name, char *target, cmd_t cmd)
+void do_putalldot(CharacterPtr ch, const char *name, const char *target, cmd_t cmd)
 {
   ObjectPtr tmp_object;
   ObjectPtr next_object;
@@ -2077,7 +2077,7 @@ bool search_container_for_vnum(ObjectPtr obj, int vnum)
   return false;
 }
 
-int find_door(CharacterPtr ch, char *type, char *dir)
+int find_door(CharacterPtr ch, const char *type, const char *dir)
 {
   int door;
 

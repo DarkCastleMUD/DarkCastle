@@ -40,7 +40,6 @@
 
 extern int rev_dir[];
 
-int find_door(CharacterPtr ch, char *type, char *dir);
 int get_weapon_damage_type(ObjectPtr wielded);
 int check_autojoiners(CharacterPtr ch, int skill = 0);
 int check_joincharmie(CharacterPtr ch, int skill = 0);

@@ -892,7 +892,7 @@ void update_bard_singing()
   DC::getInstance()->removeDead();
 }
 
-int song_hypnotic_harmony(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_hypnotic_harmony(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -917,7 +917,7 @@ int song_hypnotic_harmony(uint8_t level, CharacterPtr ch, char *arg, CharacterPt
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_hypnotic_harmony(uint8_t level, CharacterPtr ch, char *Arg, CharacterPtr victim, int skill)
+int execute_song_hypnotic_harmony(uint8_t level, CharacterPtr ch, const char *Arg, CharacterPtr victim, int skill)
 {
   affected_type af;
   std::vector<songInfo>::iterator i;
@@ -990,7 +990,7 @@ int execute_song_hypnotic_harmony(uint8_t level, CharacterPtr ch, char *Arg, Cha
   return ReturnValue::eSUCCESS;
 }
 
-int song_disrupt(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_disrupt(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (!victim || !ch)
   {
@@ -1039,7 +1039,7 @@ int song_disrupt(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim,
   return spell_dispel_magic(ch->getLevel() - 1, ch, victim, 0, 0);
 }
 
-int song_whistle_sharp(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_whistle_sharp(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int dam = 0;
   int retval;
@@ -1098,7 +1098,7 @@ int song_whistle_sharp(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr v
   return ReturnValue::eSUCCESS;
 }
 
-int song_healing_melody(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_healing_melody(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1117,7 +1117,7 @@ int song_healing_melody(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr 
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_healing_melody(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_healing_melody(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int heal = 0;
   int combat, non_combat;
@@ -1189,7 +1189,7 @@ int execute_song_healing_melody(uint8_t level, CharacterPtr ch, char *arg, Chara
   return ReturnValue::eSUCCESS;
 }
 
-int song_revealing_stacato(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_revealing_stacato(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1205,7 +1205,7 @@ int song_revealing_stacato(uint8_t level, CharacterPtr ch, char *arg, CharacterP
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_revealing_stacato(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_revealing_stacato(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr i;
   RoomPtr room;
@@ -1290,7 +1290,7 @@ int execute_song_revealing_stacato(uint8_t level, CharacterPtr ch, char *arg, Ch
   return ReturnValue::eSUCCESS;
 }
 
-int song_note_of_knowledge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_note_of_knowledge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1309,7 +1309,7 @@ int song_note_of_knowledge(uint8_t level, CharacterPtr ch, char *arg, CharacterP
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_note_of_knowledge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_note_of_knowledge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   ObjectPtr obj = {};
   CharacterPtr vict = {};
@@ -1350,7 +1350,7 @@ int execute_song_note_of_knowledge(uint8_t level, CharacterPtr ch, char *arg, Ch
   return ReturnValue::eSUCCESS;
 }
 
-int song_terrible_clef(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_terrible_clef(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1365,7 +1365,7 @@ int song_terrible_clef(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr v
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_terrible_clef(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_terrible_clef(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int dam = 0;
   int retval;
@@ -1428,7 +1428,7 @@ int execute_song_terrible_clef(uint8_t level, CharacterPtr ch, char *arg, Charac
   return ReturnValue::eSUCCESS;
 }
 
-int song_listsongs(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_listsongs(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   char buf[200];
 
@@ -1444,7 +1444,7 @@ int song_listsongs(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victi
   return ReturnValue::eSUCCESS;
 }
 
-int song_soothing_remembrance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_soothing_remembrance(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1459,7 +1459,7 @@ int song_soothing_remembrance(uint8_t level, CharacterPtr ch, char *arg, Charact
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_soothing_remembrance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_soothing_remembrance(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int heal = 0;
   char buf[MAX_STRING_LENGTH];
@@ -1526,7 +1526,7 @@ int execute_song_soothing_remembrance(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int song_traveling_march(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_traveling_march(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1545,7 +1545,7 @@ int song_traveling_march(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_traveling_march(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_traveling_march(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int heal;
   affected_type af;
@@ -1626,7 +1626,7 @@ int execute_song_traveling_march(uint8_t level, CharacterPtr ch, char *arg, Char
   return ReturnValue::eSUCCESS;
 }
 
-int song_stop(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_stop(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (origsing)
     return ReturnValue::eFAILURE;
@@ -1677,7 +1677,7 @@ int song_stop(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, in
   return ReturnValue::eSUCCESS;
 }
 
-int song_astral_chanty(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_astral_chanty(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1756,7 +1756,7 @@ void do_astral_chanty_movement(CharacterPtr victim, CharacterPtr target)
   act("$n appears out of nowhere in a chorus of light and song.", victim, 0, 0, TO_ROOM, 0);
 }
 
-int execute_song_astral_chanty(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_astral_chanty(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int status = 0;
   std::vector<songInfo>::iterator i;
@@ -1851,7 +1851,7 @@ int execute_song_astral_chanty(uint8_t level, CharacterPtr ch, char *arg, Charac
   return status;
 }
 
-int pulse_song_astral_chanty(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int pulse_song_astral_chanty(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (number(1, 3) == 3)
     act("$n sings a rousing chanty!", ch, 0, 0, TO_ROOM, 0);
@@ -1859,7 +1859,7 @@ int pulse_song_astral_chanty(uint8_t level, CharacterPtr ch, char *arg, Characte
   return ReturnValue::eSUCCESS;
 }
 
-int song_forgetful_rhythm(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_forgetful_rhythm(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1878,7 +1878,7 @@ int song_forgetful_rhythm(uint8_t level, CharacterPtr ch, char *arg, CharacterPt
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_forgetful_rhythm(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_forgetful_rhythm(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int retval;
   std::vector<songInfo>::iterator i;
@@ -1929,7 +1929,7 @@ int execute_song_forgetful_rhythm(uint8_t level, CharacterPtr ch, char *arg, Cha
   return ReturnValue::eSUCCESS;
 }
 
-int song_shattering_resonance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_shattering_resonance(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -1951,7 +1951,7 @@ int song_shattering_resonance(uint8_t level, CharacterPtr ch, char *arg, Charact
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_shattering_resonance(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_shattering_resonance(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   ObjectPtr obj = {};
   ObjectPtr tobj = {};
@@ -2035,7 +2035,7 @@ int execute_song_shattering_resonance(uint8_t level, CharacterPtr ch, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int song_insane_chant(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_insane_chant(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2050,7 +2050,7 @@ int song_insane_chant(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vi
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_insane_chant(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_insane_chant(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   affected_type af;
 
@@ -2088,7 +2088,7 @@ int execute_song_insane_chant(uint8_t level, CharacterPtr ch, char *arg, Charact
   return ReturnValue::eSUCCESS;
 }
 
-int song_flight_of_bee(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_flight_of_bee(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2104,7 +2104,7 @@ int song_flight_of_bee(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr v
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_flight_of_bee(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_flight_of_bee(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   affected_type af;
 
@@ -2138,7 +2138,7 @@ int execute_song_flight_of_bee(uint8_t level, CharacterPtr ch, char *arg, Charac
   return ReturnValue::eSUCCESS;
 }
 
-int song_searching_song(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_searching_song(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2158,7 +2158,7 @@ int song_searching_song(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr 
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_searching_song(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_searching_song(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr target = {};
   char buf[200];
@@ -2226,7 +2226,7 @@ int execute_song_searching_song(uint8_t level, CharacterPtr ch, char *arg, Chara
   return ReturnValue::eSUCCESS;
 }
 
-int song_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_jig_of_alacrity(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2272,7 +2272,7 @@ int song_summon_song(uint8_t level, CharacterPtr ch, char *Aag, CharacterPtr vic
 
   return ReturnValue::eSUCCESS;
 }
-int execute_song_summon_song(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_summon_song(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   bool summoned = false;
   follow_type *fvictim = {};
@@ -2311,7 +2311,7 @@ int song_mking_charge(uint8_t level, CharacterPtr ch, char *Aag, CharacterPtr vi
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_jig_of_alacrity(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   // Note, the jig effects everyone in the group BUT the bard.
   std::vector<songInfo>::iterator i;
@@ -2382,7 +2382,7 @@ int execute_song_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, Char
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   affected_type af1, af2, af3;
 
@@ -2439,7 +2439,7 @@ int execute_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *arg, Ch
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_mking_charge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_mking_charge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2518,26 +2518,26 @@ int execute_song_mking_charge(uint8_t level, CharacterPtr ch, char *arg, Charact
   return ReturnValue::eSUCCESS;
 }
 
-/*int pulse_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+/*int pulse_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
  {
  if (number(1,5) == 2)
  act("$n combines singing and poking the people with a stick, getting people worked up.", ch, 0, 0, TO_ROOM,0);
  return ReturnValue::eSUCCESS;
  }*/
 
-int pulse_mking_charge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int pulse_mking_charge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   return ReturnValue::eSUCCESS;
 }
 
-int pulse_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int pulse_jig_of_alacrity(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (number(1, 5) == 3)
     act("$n prances around like a fairy.", ch, 0, 0, TO_ROOM, 0);
   return ReturnValue::eSUCCESS;
 }
 
-int intrp_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int intrp_jig_of_alacrity(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
@@ -2567,7 +2567,7 @@ int intrp_jig_of_alacrity(uint8_t level, CharacterPtr ch, char *arg, CharacterPt
   return ReturnValue::eSUCCESS;
 }
 
-int intrp_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int intrp_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
@@ -2604,7 +2604,7 @@ int intrp_song_fanatical_fanfare(uint8_t level, CharacterPtr ch, char *arg, Char
 
   return ReturnValue::eSUCCESS;
 }
-int intrp_mking_charge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int intrp_mking_charge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
@@ -2634,7 +2634,7 @@ int intrp_mking_charge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr v
   return ReturnValue::eSUCCESS;
 }
 
-int song_glitter_dust(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_glitter_dust(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2650,7 +2650,7 @@ int song_glitter_dust(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vi
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_glitter_dust(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_glitter_dust(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   affected_type af;
   affected_type af2;
@@ -2712,7 +2712,7 @@ int execute_song_glitter_dust(uint8_t level, CharacterPtr ch, char *arg, Charact
   return ReturnValue::eSUCCESS;
 }
 
-int song_bountiful_sonnet(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_bountiful_sonnet(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2728,7 +2728,7 @@ int song_bountiful_sonnet(uint8_t level, CharacterPtr ch, char *arg, CharacterPt
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_bountiful_sonnet(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_bountiful_sonnet(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
@@ -2768,7 +2768,7 @@ int execute_song_bountiful_sonnet(uint8_t level, CharacterPtr ch, char *arg, Cha
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_dischordant_dirge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_dischordant_dirge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr target = {};
   // char buf[400];
@@ -2871,7 +2871,7 @@ int execute_song_dischordant_dirge(uint8_t level, CharacterPtr ch, char *arg, Ch
   return ReturnValue::eSUCCESS;
 }
 
-int song_dischordant_dirge(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_dischordant_dirge(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2893,7 +2893,7 @@ int song_dischordant_dirge(uint8_t level, CharacterPtr ch, char *arg, CharacterP
   return ReturnValue::eSUCCESS;
 }
 
-int song_synchronous_chord(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_synchronous_chord(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -2915,7 +2915,7 @@ int song_synchronous_chord(uint8_t level, CharacterPtr ch, char *arg, CharacterP
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_synchronous_chord(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_synchronous_chord(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr target = {};
   char buf[400];
@@ -2991,7 +2991,7 @@ int execute_song_synchronous_chord(uint8_t level, CharacterPtr ch, char *arg, Ch
   return ReturnValue::eSUCCESS;
 }
 
-int song_sticky_lullaby(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_sticky_lullaby(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3013,7 +3013,7 @@ int song_sticky_lullaby(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr 
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_sticky_lullaby(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_sticky_lullaby(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3052,7 +3052,7 @@ int execute_song_sticky_lullaby(uint8_t level, CharacterPtr ch, char *arg, Chara
   return ReturnValue::eSUCCESS;
 }
 
-int song_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_vigilant_siren(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3068,7 +3068,7 @@ int song_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr 
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_vigilant_siren(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (GET_KI(ch) < 2) // we don't have the ki to keep the song going
   {
@@ -3148,14 +3148,14 @@ int execute_song_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, Chara
   return ReturnValue::eSUCCESS;
 }
 
-int pulse_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int pulse_vigilant_siren(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   if (number(1, 5) == 3)
     act("$n chatters a ditty about being alert and ever watchful.", ch, 0, 0, TO_ROOM, 0);
   return ReturnValue::eSUCCESS;
 }
 
-int intrp_vigilant_siren(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int intrp_vigilant_siren(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
@@ -3208,7 +3208,7 @@ void make_person_dance(CharacterPtr ch)
   ch->command_interpreter(dothis);
 }
 
-int song_unresistable_ditty(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_unresistable_ditty(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3224,7 +3224,7 @@ int song_unresistable_ditty(uint8_t level, CharacterPtr ch, char *arg, Character
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_unresistable_ditty(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_unresistable_ditty(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr i;
 
@@ -3256,7 +3256,7 @@ int execute_song_unresistable_ditty(uint8_t level, CharacterPtr ch, char *arg, C
   return ReturnValue::eSUCCESS;
 }
 
-int song_crushing_crescendo(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_crushing_crescendo(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3273,7 +3273,7 @@ int song_crushing_crescendo(uint8_t level, CharacterPtr ch, char *arg, Character
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_crushing_crescendo(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_crushing_crescendo(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   int dam = 0;
   int retval;
@@ -3401,7 +3401,7 @@ int execute_song_crushing_crescendo(uint8_t level, CharacterPtr ch, char *arg, C
   return ReturnValue::eSUCCESS;
 }
 
-int song_submariners_anthem(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int song_submariners_anthem(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   std::vector<songInfo>::iterator i;
 
@@ -3417,7 +3417,7 @@ int song_submariners_anthem(uint8_t level, CharacterPtr ch, char *arg, Character
   return ReturnValue::eSUCCESS;
 }
 
-int execute_song_submariners_anthem(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill)
+int execute_song_submariners_anthem(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill)
 {
   CharacterPtr master = {};
   follow_type *fvictim = {};
