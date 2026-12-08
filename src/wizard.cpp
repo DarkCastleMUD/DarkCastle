@@ -1381,10 +1381,7 @@ void do_start(CharacterPtr ch)
   ch->setLevel(1);
   GET_EXP(ch) = 1;
 
-  if (GET_TITLE(ch) == nullptr)
-  {
-    GET_TITLE(ch) = str_dup("is a virgin.");
-  }
+  GET_TITLE(ch) = "is a virgin.";
 
   sprintf(buf, "%s appears with an ear-splitting bang!", GET_SHORT(ch));
   ch->player->poofin = buf;

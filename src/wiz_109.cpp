@@ -68,8 +68,6 @@ command_return_t Character::do_linkload(QStringList arguments, cmd_t cmd)
 
   redo_hitpoints(new_new);
   redo_mana(new_new);
-  if (GET_TITLE(new_new).isEmpty())
-    GET_TITLE(new_new) = u"is a virgin"_s;
   if (GET_CLASS(new_new) == CLASS_MONK)
     GET_AC(new_new) -= new_new->getLevel() * 3;
   isr_set(new_new);

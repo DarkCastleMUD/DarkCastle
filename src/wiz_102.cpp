@@ -127,8 +127,7 @@ int do_check(CharacterPtr ch, const char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
+
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
@@ -359,8 +358,6 @@ int do_stat(CharacterPtr ch, const char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
