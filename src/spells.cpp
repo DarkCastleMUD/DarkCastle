@@ -2113,85 +2113,84 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
         if (spl == SPELL_BURNING_HANDS || spl == SPELL_FIREBALL || spl == SPELL_FIRESTORM || spl == SPELL_HELLSTREAM ||
             spl == SPELL_MAGIC_MISSILE || spl == SPELL_METEOR_SWARM || spl == SPELL_LIGHTNING_BOLT || spl == SPELL_CHILL_TOUCH)
         {
-          auto directionStr = argumentsStr.mid(pos + 1);
-          auto arguments = directionStr.split(' ');
+          auto arguments = argumentsStr.split(' ');
+          if (!arguments.isEmpty())
+            arguments.removeFirst();
           auto filter = arguments.value(0);
-          if (!filter.isEmpty())
-          {
-
-            if (filter.startsWith('f'))
-              fil = FILTER_FIRE;
-            else if (filter.startsWith('m'))
-              fil = FILTER_MAGIC;
-            else if (filter.startsWith('c'))
-              fil = FILTER_COLD;
-            else if (filter.startsWith('e'))
-              fil = FILTER_ENERGY;
-
-            if (!fil)
-            {
-              ch->sendln("You do not know how to filter your spell through that.");
-              return ReturnValue::eFAILURE;
-            }
-
-            if (spl == SPELL_BURNING_HANDS || spl == SPELL_FIREBALL || spl == SPELL_FIRESTORM || spl == SPELL_HELLSTREAM)
-            {
-              if (fil == FILTER_MAGIC && fillvl > 50)
-                rel = 1.25;
-              else if (fil == FILTER_ENERGY && fillvl > 70)
-                rel = 1.5;
-              else if (fil == FILTER_COLD && fillvl > 90)
-                rel = 1.75;
-              else
-                fil = 0;
-            }
-            else if (spl == SPELL_MAGIC_MISSILE || spl == SPELL_METEOR_SWARM)
-            {
-              if (fil == FILTER_FIRE && fillvl > 50)
-                rel = 1.25;
-              else if (fil == FILTER_COLD && fillvl > 70)
-                rel = 1.5;
-              else if (fil == FILTER_ENERGY && fillvl > 90)
-                rel = 1.75;
-              else
-                fil = 0;
-            }
-            else if (spl == SPELL_LIGHTNING_BOLT)
-            {
-              if (fil == FILTER_COLD && fillvl > 50)
-                rel = 1.25;
-              else if (fil == FILTER_FIRE && fillvl > 70)
-                rel = 1.5;
-              else if (fil == FILTER_MAGIC && fillvl > 90)
-                rel = 1.75;
-              else
-                fil = 0;
-            }
-            else if (spl == SPELL_CHILL_TOUCH)
-            {
-              if (fil == FILTER_ENERGY && fillvl > 50)
-                rel = 1.25;
-              else if (fil == FILTER_MAGIC && fillvl > 70)
-                rel = 1.5;
-              else if (fil == FILTER_FIRE && fillvl > 90)
-                rel = 1.75;
-              else
-                fil = 0;
-            }
-          }
-          else
+          if (filter.isEmpty())
           {
             ch->sendln("You need to specify a filter type.");
             return ReturnValue::eFAILURE;
           }
 
+          if (filter.startsWith('f'))
+            fil = FILTER_FIRE;
+          else if (filter.startsWith('m'))
+            fil = FILTER_MAGIC;
+          else if (filter.startsWith('c'))
+            fil = FILTER_COLD;
+          else if (filter.startsWith('e'))
+            fil = FILTER_ENERGY;
+
+          if (!fil)
+          {
+            ch->sendln("You do not know how to filter your spell through that.");
+            return ReturnValue::eFAILURE;
+          }
+
+          if (spl == SPELL_BURNING_HANDS || spl == SPELL_FIREBALL || spl == SPELL_FIRESTORM || spl == SPELL_HELLSTREAM)
+          {
+            if (fil == FILTER_MAGIC && fillvl > 50)
+              rel = 1.25;
+            else if (fil == FILTER_ENERGY && fillvl > 70)
+              rel = 1.5;
+            else if (fil == FILTER_COLD && fillvl > 90)
+              rel = 1.75;
+            else
+              fil = 0;
+          }
+          else if (spl == SPELL_MAGIC_MISSILE || spl == SPELL_METEOR_SWARM)
+          {
+            if (fil == FILTER_FIRE && fillvl > 50)
+              rel = 1.25;
+            else if (fil == FILTER_COLD && fillvl > 70)
+              rel = 1.5;
+            else if (fil == FILTER_ENERGY && fillvl > 90)
+              rel = 1.75;
+            else
+              fil = 0;
+          }
+          else if (spl == SPELL_LIGHTNING_BOLT)
+          {
+            if (fil == FILTER_COLD && fillvl > 50)
+              rel = 1.25;
+            else if (fil == FILTER_FIRE && fillvl > 70)
+              rel = 1.5;
+            else if (fil == FILTER_MAGIC && fillvl > 90)
+              rel = 1.75;
+            else
+              fil = 0;
+          }
+          else if (spl == SPELL_CHILL_TOUCH)
+          {
+            if (fil == FILTER_ENERGY && fillvl > 50)
+              rel = 1.25;
+            else if (fil == FILTER_MAGIC && fillvl > 70)
+              rel = 1.5;
+            else if (fil == FILTER_FIRE && fillvl > 90)
+              rel = 1.75;
+            else
+              fil = 0;
+          }
         } // end if filterable spell
       } // end filter
       if (!target_ok && !isSet(DC::spell_info[spl].targets(), TAR_IGNORE))
       {
         auto directionStr = argumentsStr.mid(pos + 1).trimmed();
         auto arguments = directionStr.split(' ');
-        auto name = arguments.value(0);
+        QString name;
+        if (!arguments.isEmpty())
+          name = arguments.last();
         if (!name.isEmpty())
         {
           if (isSet(DC::spell_info[spl].targets(), TAR_CHAR_ROOM))
