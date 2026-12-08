@@ -123,12 +123,10 @@ command_return_t Character::do_new_help(QStringList arguments, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  auto arg1 = arguments.at(0);
-
-  auto this_help = find_help(arg1);
+  auto this_help = find_help(arguments.join(' '));
   if (!this_help)
   {
-    sendln(u"There is no help entry for \'%1\'."_s.arg(arg1));
+    sendln(u"There is no help entry for \'%1\'."_s.arg(arguments.join(' ')));
 
 #if 0
     // Find similar help entries based on the Levenshtein distance
@@ -213,7 +211,7 @@ command_return_t Character::do_new_help(QStringList arguments, cmd_t cmd)
       }
     }
 #endif
-    logentry(u"'%1' has no help entry.  %2 just tried to call it."_s.arg(arg1).arg(getName()), IMMORTAL, DC::LogChannel::LOG_HELP);
+    logentry(u"'%1' has no help entry.  %2 just tried to call it."_s.arg(arguments.join(' ')).arg(getName()), IMMORTAL, DC::LogChannel::LOG_HELP);
     return ReturnValue::eFAILURE;
   }
 
