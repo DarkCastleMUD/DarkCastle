@@ -25,6 +25,7 @@
 #include <qcompare.h>
 #include <qlist.h>
 #include <qmap.h>
+#include <qnamespace.h>
 #include <qstring.h>
 #include <qswap.h>
 #include <qtypes.h>
@@ -1911,15 +1912,15 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
     ch->sendln("Magic must always be enclosed by the holy magic symbols : '");
     return ReturnValue::eFAILURE;
   }
-
-  argumentsStr = argumentsStr.sliced(1);
-  auto pos = argumentsStr.indexOf('\'');
-  if (pos == -1)
+  argumentsStr.removeFirst();
+  auto position_of_second_quote = argumentsStr.indexOf('\'');
+  if (position_of_second_quote == -1)
   {
     ch->sendln("Magic must always be enclosed by the holy magic symbols : '");
     return ReturnValue::eFAILURE;
   }
-  auto spell_name = argumentsStr.mid(0, pos);
+  auto spell_name = argumentsStr.sliced(0, position_of_second_quote);
+  argumentsStr = argumentsStr.sliced(position_of_second_quote + 1).trimmed();
   spl = old_search_block(qPrintable(spell_name), 0, spell_name.size(), spells, 0);
   if (spl <= 0)
   {
@@ -1984,11 +1985,11 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
       int oldroom = 0;
       int dir = -1;
       bool group_spell = false;
-      auto spell_arguments = argumentsStr.mid(pos + 1).split(' ', Qt::SkipEmptyParts);
+      auto spell_arguments = argumentsStr.split(' ', Qt::SkipEmptyParts);
       QString name;
+      // cast 'lightning bolt' target direction
       if (spl == SPELL_LIGHTNING_BOLT && ch->has_skill(SKILL_SPELLCRAFT) && cmd != cmd_t::FILTER)
       { // Oh the special cases of spellcraft.
-
         if (spell_arguments.size() > 1)
         {
           name = spell_arguments.value(0);
