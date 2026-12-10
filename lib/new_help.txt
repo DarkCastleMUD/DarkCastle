@@ -15925,9 +15925,9 @@ usage of practice sessions can improve the mage's "Spellcraft" Skill.
 $Bf)$R When Spellcraft is learned to a level of "Fair" the mage will
 find that their ability to summon forth a "Meteor Swarm" has the
 additional affect of occasionally knocking their opponent off
-their feet.  This ability causes no further delay to their foe
-beyond the fact that they will need to "stand" to continue
-special combat action.
+their feet.  Their foe stays on the ground for one round of
+combat, unable to avoid attacks, before scrambling back to
+their feet.
 Note that at this stage only the casting of "Meteor Swarm"
 can improve the mage's "Spellcraft" Skill.
  
