@@ -251,11 +251,13 @@ send_tokens_return DC::send_tokens(TokenList *tokens, CharacterPtr ch, ObjectPtr
 
   if (buf.endsWith("\n") || buf.endsWith("\n"))
   {
-    buf = buf.chopped(2);
+    if (buf.size() >= 2)
+      buf = buf.chopped(2);
   }
   if (buf.endsWith("\n") || buf.endsWith(""))
   {
-    buf = buf.chopped(1);
+    if (buf.size() >= 1)
+      buf = buf.chopped(1);
   }
 
   send_tokens_return str;

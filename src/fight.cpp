@@ -2069,21 +2069,21 @@ void Character::addHP(int newhp, CharacterPtr causer)
 int DC::damage(CharacterPtr ch, CharacterPtr victim, int dam, int weapon_type, int attacktype, int weapon, bool is_death_prog, ObjectPtr obj)
 {
   int can_miss = 1;
-  int32_t weapon_bit;
-  ObjectPtr wielded;
-  int typeofdamage;
+  int32_t weapon_bit = {};
+  ObjectPtr wielded = {};
+  int typeofdamage = {};
   int damage_type(int weapon_type);
   int32_t get_weapon_bit(int weapon_type);
   int32_t hit_limit(CharacterPtr ch);
   int retval = 0;
   int modifier = 0;
-  int percent;
-  int learned;
+  int percent = {};
+  int learned = {};
   int ethereal = 0;
   bool reflected = false;
-  char buf[MAX_STRING_LENGTH], buf2[MAX_STRING_LENGTH], buf3[MAX_STRING_LENGTH];
+  char buf[MAX_STRING_LENGTH] = {}, buf2[MAX_STRING_LENGTH] = {}, buf3[MAX_STRING_LENGTH] = {};
 
-  bool bingo;
+  bool bingo = {};
   if (is_bingo(dam, weapon_type, attacktype))
   {
     bingo = true;
@@ -6018,12 +6018,12 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
           "hit", "pound", "pierce", "slash", "whip", "claw",
           "bite", "sting", "crush"};
 
-  char buf1[MAX_STRING_LENGTH], buf2[MAX_STRING_LENGTH], buf3[MAX_STRING_LENGTH];
-  const char *vs, *vp, *vx;
-  const char *attack = 0;
-  char punct;
-  char modstring[200];
-  char endstring[200];
+  char buf1[MAX_STRING_LENGTH] = {}, buf2[MAX_STRING_LENGTH] = {}, buf3[MAX_STRING_LENGTH] = {};
+  const char *vs = {}, *vp = {}, *vx = {};
+  const char *attack = {};
+  char punct = {};
+  char modstring[200] = {};
+  char endstring[200] = {};
 
   if (0 == dam && isSet(modifier, COMBAT_MOD_IGNORE))
   {
@@ -6220,8 +6220,8 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
   else
     *endstring = '\0';
 
-  char shield[MAX_INPUT_LENGTH];
-  char dammsg[MAX_INPUT_LENGTH];
+  char shield[MAX_INPUT_LENGTH] = {};
+  char dammsg[MAX_INPUT_LENGTH] = {};
   dammsg[0] = '\0';
 
   if (dam > 0)
@@ -6269,7 +6269,7 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
     else if (victim->equipment[WEAR_SHIELD])
       sprintf(shield, "%s", qPrintable(victim->equipment[WEAR_SHIELD]->short_description));
 
-    if (GET_CLASS(victim) == CLASS_MONK)
+    if (GET_CLASS(victim) == CLASS_MONK && attack)
     {
       if (w_type == 0)
       {
