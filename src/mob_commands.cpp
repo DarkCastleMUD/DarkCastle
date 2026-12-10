@@ -2122,7 +2122,7 @@ char *expand_data(CharacterPtr ch, const char *args)
 
     int16_t *lvali = {};
     uint32_t *lvalui = {};
-    QString *lvalstr = new QString;
+    QString *lvalstr = {};
     QString lvalqstr;
     int64_t *lvali64 = {};
     quint64 *lvalui64 = {};
@@ -2132,7 +2132,6 @@ char *expand_data(CharacterPtr ch, const char *args)
     if (!lvali && !lvalui && !lvalb)
     {
       ch->prog_error(QStringLiteral("Mpsetmath - Expand_data - Accessing unknown data."));
-      delete lvalstr;
       return {};
     }
 
@@ -2153,7 +2152,6 @@ char *expand_data(CharacterPtr ch, const char *args)
     strcat(buf, tmp);
     i += strlen(tmp);
     z = (ptr - orig) + r + 1;
-    delete lvalstr;
   }
 
   for (o = z;; o++)
@@ -2204,7 +2202,7 @@ int do_mpsetmath(CharacterPtr ch, const char *args, cmd_t cmd)
 
   int16_t *lvali = {};
   uint32_t *lvalui = {};
-  QString *lvalstr = new QString;
+  QString *lvalstr = {};
   QString lvalqstr;
   int64_t *lvali64 = {};
   quint64 *lvalui64 = {};
@@ -2237,11 +2235,9 @@ int do_mpsetmath(CharacterPtr ch, const char *args, cmd_t cmd)
     if (!nw[0])
     {
       ch->prog_error(QStringLiteral("Mpsetmath - Invalid string."));
-      delete lvalstr;
       return ReturnValue::eFAILURE;
     }
-    *lvalstr = str_dup(nw);
-    delete lvalstr;
+    *lvalstr = nw;
     return ReturnValue::eSUCCESS;
   }
   if (!lvalui && !lvali && !lvalb)
