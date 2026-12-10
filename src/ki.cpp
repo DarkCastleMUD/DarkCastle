@@ -115,7 +115,11 @@ int do_ki(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   auto arguments = QString(args).toLower().split(' ');
   auto ki_ability = arguments.value(0);
-  auto target_name = arguments.value(1);
+  if (!arguments.isEmpty())
+    arguments.removeFirst();
+  auto target_name = arguments.value(0);
+  if (!arguments.isEmpty())
+    arguments.removeFirst();
   CharacterPtr tar_char = ch;
   int qend, spl = -1;
   bool target_ok;
@@ -194,14 +198,12 @@ int do_ki(CharacterPtr ch, const char *args, cmd_t cmd)
     {
       if (!target_name.isEmpty())
       {
-        auto name = arguments.last();
-
         if (isSet(ki_info[spl].targets(), TAR_CHAR_ROOM))
           if ((tar_char = ch->get_char_room_vis(target_name)) != nullptr)
             target_ok = true;
 
         if (!target_ok && isSet(ki_info[spl].targets(), TAR_SELF_ONLY))
-          if (name == ch->getName())
+          if (target_name == ch->getName())
           {
             tar_char = ch;
             target_ok = true;
@@ -335,7 +337,7 @@ int do_ki(CharacterPtr ch, const char *args, cmd_t cmd)
       ch->sendln("Ok.");
       GET_KI(ch) -= use_ki(ch, spl);
 
-      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, qPrintable(arguments.mid(isSet(ki_info[spl].targets(), TAR_IGNORE) ? 1 : 2).join(' ')), tar_char));
+      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, qPrintable(isSet(ki_info[spl].targets(), TAR_IGNORE) ? target_name : arguments.join(' ')), tar_char));
     }
     return ReturnValue::eFAILURE;
   }
