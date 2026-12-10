@@ -1920,7 +1920,7 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
   auto spell_name = argumentsStr.sliced(0, position_of_second_quote);
-  argumentsStr = argumentsStr.sliced(position_of_second_quote + 1);
+  argumentsStr = argumentsStr.sliced(position_of_second_quote + 1).trimmed();
   spl = old_search_block(qPrintable(spell_name), 0, spell_name.size(), spells, 0);
   if (spl <= 0)
   {
@@ -2084,7 +2084,7 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
 
       if (spl == SPELL_IMMUNITY)
       {
-        auto arguments = argumentsStr.mid(position_of_second_quote + 1).split(' ');
+        auto arguments = argumentsStr.mid(position_of_second_quote + 1).split(' ', Qt::SkipEmptyParts);
         auto name = arguments.value(0);
 
         int64_t spell_id{};
@@ -2113,7 +2113,7 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
         if (spl == SPELL_BURNING_HANDS || spl == SPELL_FIREBALL || spl == SPELL_FIRESTORM || spl == SPELL_HELLSTREAM ||
             spl == SPELL_MAGIC_MISSILE || spl == SPELL_METEOR_SWARM || spl == SPELL_LIGHTNING_BOLT || spl == SPELL_CHILL_TOUCH)
         {
-          auto arguments = argumentsStr.split(' ');
+          auto arguments = argumentsStr.split(' ', Qt::SkipEmptyParts);
           if (!arguments.isEmpty())
             arguments.removeFirst();
           auto filter = arguments.value(0);
@@ -2597,7 +2597,6 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
         }
 
         uint8_t level = ch->getLevel();
-        argumentsStr = argumentsStr.mid(position_of_second_quote + 1);
         if (group_spell)
         {
           ch->sendln("You utter a swift prayer to the gods to amplify your powers.");
