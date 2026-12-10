@@ -269,7 +269,7 @@ const char *imm_vault_usage = "        vault <stats> [name]\n";
 
 int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  auto arguments = QString(args).split(' ');
+  auto arguments = QString(args).split(' ', Qt::SkipEmptyParts);
   auto arg1 = arguments.value(0);
   auto arg2 = arguments.value(1);
   auto arg3 = arguments.value(2);
@@ -368,7 +368,8 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
   {
     if (!arg2.isEmpty())
     {
-      return vault_search(ch, qPrintable(arg2));
+      arguments.removeFirst();
+      return vault_search(ch, qPrintable(arguments.join(' ')));
     }
     else
     {
@@ -384,47 +385,41 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
   }
   else if (arg1 == "withdraw")
   {
-    if (!arg2.isEmpty())
-    {
-      if (arg2 == "clan" && ch->clan)
-      {
-        arg2 = clanVName(ch->clan);
-      }
-      else if (arg2.isEmpty())
-      {
-        arg2 = ch->getName();
-      }
-    }
-
     bool ok = false;
     auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
-    vault_withdraw(ch, amount, arg2);
+
+    if (arg3 == "clan" && ch->clan)
+    {
+      arg3 = clanVName(ch->clan);
+    }
+    else if (arg3.isEmpty())
+    {
+      arg3 = ch->getName();
+    }
+    vault_withdraw(ch, amount, arg3);
   }
   else if (arg1 == "deposit")
   {
-    if (!arg2.isEmpty())
-    {
-      if (arg2 == "clan" && ch->clan)
-      {
-        arg2 = clanVName(ch->clan);
-      }
-      else if (arg2.isEmpty())
-      {
-        arg2 = ch->getName();
-      }
-    }
-
     bool ok = false;
     auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
-    vault_deposit(ch, amount, arg2);
+
+    if (arg3 == "clan" && ch->clan)
+    {
+      arg3 = clanVName(ch->clan);
+    }
+    else if (arg3.isEmpty())
+    {
+      arg3 = ch->getName();
+    }
+    vault_deposit(ch, amount, arg3);
   }
   else if (arg1 == "put")
   {
