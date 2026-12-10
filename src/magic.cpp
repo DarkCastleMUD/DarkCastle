@@ -537,6 +537,7 @@ int spell_meteor_swarm(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
     act("The force of the spell knocks $N over!", ch, 0, victim, TO_CHAR, 0);
     victim->sendln("The force of the spell knocks you over!");
     victim->setSitting();
+    SET_BIT(victim->combat, COMBAT_BASH2);
   }
   return retval;
 }
