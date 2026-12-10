@@ -544,6 +544,9 @@ bool set_utility_mortar(CharacterPtr ch, ObjectPtr obj, const char *args)
     return false;
   }
 
+  while (*args == ' ')
+    args++;
+
   if (args[0] == 'n')
     dir = 0;
   else if (args[0] == 'e')

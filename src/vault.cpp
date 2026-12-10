@@ -292,7 +292,7 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
     arg2 = clanVName(ch->clan);
 
   // show the contents of your or someone elses vault
-  if (arg1 == "list")
+  if (u"list"_s.startsWith(arg1))
   {
     if (arg2.isEmpty())
       arg2 = ch->getName();
@@ -300,7 +300,7 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 
     // show how much gold in vault
   }
-  else if (arg1 == "balance")
+  else if (u"balance"_s.startsWith(arg1))
   {
     if (arg2.isEmpty())
       arg2 = ch->getName();
@@ -308,23 +308,23 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 
     // show what vaults I have access to
   }
-  else if (arg1 == "myaccess")
+  else if (u"myaccess"_s.startsWith(arg1))
   {
     ch->vault_myaccess(arg2);
 
     // show my current access, add access, or remove access
   }
-  else if (arg1 == "access")
+  else if (u"access"_s.startsWith(arg1))
   {
     ch->vault_access(arg2);
   }
-  else if (ch->isImmortalPlayer() && arg1 == "stats")
+  else if (ch->isImmortalPlayer() && u"stats"_s.startsWith(arg1))
   {
     ch->vault_stats(arg2);
 
     // show vault log
   }
-  else if (arg1 == "log")
+  else if (u"log"_s.startsWith(arg1))
   {
     if (!arg2.isEmpty())
     {
@@ -368,7 +368,7 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
   {
     if (!arg2.isEmpty())
     {
-      return vault_search(ch, qPrintable(arg2));
+      return vault_search(ch, qPrintable(arguments.mid(1).join(' ')));
     }
     else
     {
@@ -382,18 +382,11 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
     ch->sendln("You don't feel safe enough to manage your valuables.");
     return ReturnValue::eSUCCESS;
   }
-  else if (arg1 == "withdraw")
+  else if (u"withdraw"_s.startsWith(arg1))
   {
-    if (!arg2.isEmpty())
+    if (arg3 == "clan" && ch->clan)
     {
-      if (arg2 == "clan" && ch->clan)
-      {
-        arg2 = clanVName(ch->clan);
-      }
-      else if (arg2.isEmpty())
-      {
-        arg2 = ch->getName();
-      }
+      arg3 = clanVName(ch->clan);
     }
 
     bool ok = false;
@@ -402,20 +395,13 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
     {
       amount = 0;
     }
-    vault_withdraw(ch, amount, arg2);
+    vault_withdraw(ch, amount, arg3);
   }
-  else if (arg1 == "deposit")
+  else if (u"deposit"_s.startsWith(arg1))
   {
-    if (!arg2.isEmpty())
+    if (arg3 == "clan" && ch->clan)
     {
-      if (arg2 == "clan" && ch->clan)
-      {
-        arg2 = clanVName(ch->clan);
-      }
-      else if (arg2.isEmpty())
-      {
-        arg2 = ch->getName();
-      }
+      arg3 = clanVName(ch->clan);
     }
 
     bool ok = false;
@@ -424,9 +410,9 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
     {
       amount = 0;
     }
-    vault_deposit(ch, amount, arg2);
+    vault_deposit(ch, amount, arg3);
   }
-  else if (arg1 == "put")
+  else if (u"put"_s.startsWith(arg1))
   {
     if (arg3 == "clan" && ch->clan)
       arg3 = clanVName(ch->clan);
@@ -443,7 +429,7 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 
     // get something from your or someone elses vault
   }
-  else if (arg1 == "get")
+  else if (u"get"_s.startsWith(arg1))
   {
     if (arg3 == "clan" && ch->clan)
       arg3 = clanVName(ch->clan);
