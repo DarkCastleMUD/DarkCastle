@@ -6245,7 +6245,7 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
 
   if (isSet(modifier, COMBAT_MOD_REDUCED))
   {
-    if (GET_CLASS(victim) == CLASS_MONK)
+    if (GET_CLASS(victim) == CLASS_MONK || !victim->equipment[WEAR_SHIELD])
     {
       switch (number(0, 3))
       {
@@ -6269,7 +6269,7 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
     else if (victim->equipment[WEAR_SHIELD])
       sprintf(shield, "%s", qPrintable(victim->equipment[WEAR_SHIELD]->short_description));
 
-    if (GET_CLASS(victim) == CLASS_MONK && attack)
+    if (GET_CLASS(victim) == CLASS_MONK || (!victim->equipment[WEAR_SHIELD] && !victim->has_skill(SKILL_TUMBLING)))
     {
       if (w_type == 0)
       {
