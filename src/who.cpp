@@ -42,11 +42,11 @@ clan_data *get_clan(CharacterPtr);
 // we're not repeatedly allocing it, and it grows as needed to fit all the data (like a CString)
 // That way we never have to worry about having a bunch of players on, and overflowing it.
 // -pir 2/20/01
-char *gWhoBuffer = nullptr;
+char *gWhoBuffer = {};
 int32_t gWhoBufferCurSize = 0;
 int32_t gWhoBufferMaxSize = 0;
 
-void add_to_who(char *strAdd)
+void add_to_who(const char *strAdd)
 {
   int32_t strLength = 0;
 
@@ -74,7 +74,7 @@ void clear_who_buffer()
   gWhoBufferCurSize = 0; // update the size
 }
 
-int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whogroup(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   Connection *d;
@@ -99,8 +99,7 @@ int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
 
   if (*target)
   {
-    sprintf(gWhoBuffer, "Searching for '$B%s$R'...\n", target);
-    ch->send(gWhoBuffer);
+    ch->send(u"Searching for '$B%1$R'...\n"_s.arg(target));
   }
 
   clear_who_buffer();
@@ -201,7 +200,7 @@ int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whosolo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whosolo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   Connection *d;
   CharacterPtr i;
@@ -273,7 +272,7 @@ command_return_t Character::do_who(QStringList arguments, cmd_t cmd)
       "   --------  ",
       " Coordinator ",
       "   --------  ",
-      " Implementer "};
+      " Implementor "};
 
   quint64 lowlevel{}, highlevel{UINT64_MAX}, numPC{}, numImmort{};
   bool anoncheck{}, sexcheck{}, guidecheck{}, lfgcheck{}, charcheck{}, nomatch{}, charmatchistrue{}, addimmbuf{};
@@ -578,7 +577,7 @@ command_return_t Character::do_who(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whoarena(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whoarena(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int count = 0;
   clan_data *clan;
@@ -635,7 +634,7 @@ int do_whoarena(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_where(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_where(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   class Connection *d;
   int zonenumber;

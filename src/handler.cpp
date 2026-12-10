@@ -15,6 +15,7 @@
 /* $Id: handler.cpp,v 1.208 2013/03/27 03:32:58 jhhudso Exp $ */
 
 #include <qlogging.h>
+#include <qsize.h>
 #include <sys/time.h>
 #include <qcompare.h>
 #include <qchar.h>
@@ -442,7 +443,7 @@ bool still_affected_by_poison(CharacterPtr ch)
   return 0;
 }
 
-const set_data set_list[] = {
+const QList<set_data> DC::set_list = {
     {"Ascetic's Focus",
      19,
      {2700, 6904, 8301, 8301, 9567, 9567, 12108, 14805, 15621, 21718, 22302, 22314, 22600, 22601, 22602, 24815, 24815, 24816, 26237},
@@ -557,24 +558,24 @@ void add_set_stats(CharacterPtr ch, ObjectPtr obj, int flag, int pos)
   int z = 0, y;
   // Quadruple nested for. Annoying, but it's gotta be done.
 
-  for (; *(set_list[z].SetName) != '\n'; z++)
-    for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
-      if (set_list[z].vnum[y] == obj_vnum)
+  for (; z < DC::set_list.size(); z++)
+    for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
+      if (DC::set_list[z].vnum[y] == obj_vnum)
       { // Aye, 'tis part of a set.
         if ((obj_vnum == 4818 || obj_vnum == 4819) && pos == WEAR_HANDS)
           continue;
-        for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
+        for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
         {
-          if (set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
+          if (DC::set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
             continue;
-          if (set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
+          if (DC::set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
             continue;
           bool found = false, doublea = false;
           for (i = 0; i < MAX_WEAR; i++)
           {
-            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == set_list[z].vnum[y])
+            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == DC::set_list[z].vnum[y])
             {
-              if (y > 0 && !doublea && set_list[z].vnum[y] == set_list[z].vnum[y - 1])
+              if (y > 0 && !doublea && DC::set_list[z].vnum[y] == DC::set_list[z].vnum[y - 1])
               {
                 doublea = true;
                 continue;
@@ -597,8 +598,8 @@ void add_set_stats(CharacterPtr ch, ObjectPtr obj, int flag, int pos)
         // By gawd, they just completed the set.
         if (ch->affected_by_spell(BASE_SETS + z))
           return;
-        if (!flag && set_list[z].Set_Wear_Message != nullptr)
-          send_to_char(set_list[z].Set_Wear_Message, ch);
+        if (!flag && DC::set_list[z].Set_Wear_Message != nullptr)
+          send_to_char(DC::set_list[z].Set_Wear_Message, ch);
         switch (z)
         {
         case SET_SAIYAN: // (aka Ascetic's Focus)
@@ -828,22 +829,22 @@ void remove_set_stats(CharacterPtr ch, ObjectPtr obj, int flag)
   int z = 0, y;
   // Quadruply nested for. Annoying, but it's gotta be done.
   // I'm sure "quadruply" is a word.
-  for (; *(set_list[z].SetName) != '\n'; z++)
-    for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
-      if (set_list[z].vnum[y] == obj_vnum)
+  for (; z < DC::set_list.size(); z++)
+    for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
+      if (DC::set_list[z].vnum[y] == obj_vnum)
       { // Aye, 'tis part of a set.
-        for (y = 0; y < 19 && set_list[z].vnum[y] != -1; y++)
+        for (y = 0; y < 19 && DC::set_list[z].vnum[y] != -1; y++)
         {
-          if (set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
+          if (DC::set_list[z].vnum[y] == 17326 && GET_CLASS(ch) != CLASS_BARD)
             continue;
-          if (set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
+          if (DC::set_list[z].vnum[y] == 17325 && GET_CLASS(ch) != CLASS_MONK)
             continue;
           bool found = false, doublea = false;
           for (i = 0; i < MAX_WEAR; i++)
           {
-            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == set_list[z].vnum[y])
+            if (ch->equipment[i] && DC::getInstance()->obj_index[ch->equipment[i]->vnum_].vnum() == DC::set_list[z].vnum[y])
             {
-              if (y > 0 && !doublea && set_list[z].vnum[y] == set_list[z].vnum[y - 1])
+              if (y > 0 && !doublea && DC::set_list[z].vnum[y] == DC::set_list[z].vnum[y - 1])
               {
                 doublea = true;
                 continue;
@@ -857,8 +858,8 @@ void remove_set_stats(CharacterPtr ch, ObjectPtr obj, int flag)
         }
         // Remove it
         affect_from_char(ch, BASE_SETS + z);
-        if (!flag && set_list[z].Set_Remove_Message != nullptr)
-          send_to_char(set_list[z].Set_Remove_Message, ch);
+        if (!flag && DC::set_list[z].Set_Remove_Message != nullptr)
+          send_to_char(DC::set_list[z].Set_Remove_Message, ch);
         break;
       }
 }
@@ -2141,6 +2142,12 @@ void affect_remove(CharacterPtr ch, affected_type *af, int flags)
       ch->sendln("You feel ready to scribe something again.");
     }
     break;
+  case SKILL_SUSTAIN_TIMER:
+    if (!(flags & SUPPRESS_MESSAGES))
+    {
+      ch->sendln("You feel able to sustain your magic again.");
+    }
+    break;
   case OBJ_LILITHRING:
     if (ch->isNonPlayer())
     {
@@ -2200,13 +2207,13 @@ affected_type *Character::affected_by_spell(uint32_t skill)
   affected_type *curr;
 
   if (skill < 0) // all affect types are unsigned
-    return nullptr;
+    return {};
 
   for (curr = affected; curr; curr = curr->next)
     if (curr->type == skill)
       return curr;
 
-  return nullptr;
+  return {};
 }
 
 affected_type *affected_by_spell(CharacterPtr ch, uint32_t skill)
@@ -2390,7 +2397,7 @@ int char_to_room(CharacterPtr ch, room_t room, bool stop_all_fighting)
   if (ch->isPlayer() && ISSET(ch->affected_by, AFF_HIDE) && (a = ch->has_skill(SKILL_HIDE)))
   {
     for (i = 0; i < MAX_HIDE; i++)
-      ch->player->hiding_from[i] = nullptr;
+      ch->player->hiding_from[i] = {};
     i = 0;
     for (temp = ch->next_in_room; temp; temp = temp->next_in_room)
     {
@@ -2650,7 +2657,7 @@ ObjectPtr Character::unequip_char(int pos, bool flag)
     GET_AC(this) += apply_ac(this, pos);
 
   remove_set_stats(this, obj, flag);
-  ObjectPtr a, b = nullptr;
+  ObjectPtr a, b = {};
 b: // ew
   if (this->isPlayer())
     for (a = player->skillchange; a; a = a->next_skill)
@@ -2658,7 +2665,7 @@ b: // ew
       if (a == (ObjectPtr)0x95959595)
       {
         int i;
-        player->skillchange = nullptr;
+        player->skillchange = {};
         for (i = 0; i < MAX_WEAR; i++)
         {
           int j;
@@ -2762,7 +2769,7 @@ int get_number(std::string &name)
 int get_number(char **name)
 {
   unsigned i;
-  char *ppos = nullptr;
+  char *ppos = {};
   char number[MAX_INPUT_LENGTH];
   char buffer[MAX_INPUT_LENGTH];
 
@@ -2790,7 +2797,7 @@ int get_number(char **name)
 }
 
 /* Search a given list for an object, and return a pointer to that object */
-ObjectPtr get_obj_in_list(char *name, ObjectPtr list)
+ObjectPtr get_obj_in_list(const char *name, ObjectPtr list)
 {
   ObjectPtr i;
   int j, number;
@@ -2921,7 +2928,7 @@ CharacterPtr get_char_room(QString name, room_t room, bool careful)
   auto nameC = strdup(qPrintable(name));
   if (!nameC)
   {
-    return nullptr;
+    return {};
   }
   auto ch = get_char_room(nameC, room, careful);
   free(nameC);
@@ -2931,7 +2938,7 @@ CharacterPtr get_char_room(QString name, room_t room, bool careful)
 /* search all over the world for a char, and return a pointer if found */
 CharacterPtr get_char(QString name)
 {
-  CharacterPtr partial_match = nullptr;
+  CharacterPtr partial_match = {};
   int j = 0, number = 0;
   QString tmpname = {}, tmp = {};
 
@@ -3373,8 +3380,18 @@ int obj_from_char(ObjectPtr object)
   return 1;
 }
 
+// put objects in a room
+bool obj_to_room(ObjectPtrs objects, room_t room)
+{
+  for (const auto &object : objects)
+    if (!obj_to_room(object, room))
+      return false;
+
+  return true;
+}
+
 // put an object in a room
-int obj_to_room(ObjectPtr object, room_t room)
+bool obj_to_room(ObjectPtr object, room_t room)
 {
   ObjectPtr obj;
 
@@ -3392,11 +3409,10 @@ int obj_to_room(ObjectPtr object, room_t room)
     DC::getInstance()->world[room].light++;
   }
 
-  // combine any cash amounts
-  if (GET_ITEM_TYPE(object) == ITEM_MONEY)
+  if (GET_ITEM_TYPE(object) == ITEM_MONEY && object->obj_flags.value[0] != std::numeric_limits<object_value_t>::max())
   {
     for (obj = DC::getInstance()->world[room].contents; obj; obj = obj->next_content)
-      if (GET_ITEM_TYPE(obj) == ITEM_MONEY)
+      if (GET_ITEM_TYPE(obj) == ITEM_MONEY && obj->obj_flags.value[0] != std::numeric_limits<object_value_t>::max())
       {
         object->obj_flags.value[0] += obj->obj_flags.value[0];
         object->long_description = str_hsh("A pile of $B$5gold$R coins.");
@@ -3415,7 +3431,7 @@ int obj_to_room(ObjectPtr object, room_t room)
   // put it in the list
   if (!obj)
   {
-    object->next_content = nullptr;
+    object->next_content = {};
     DC::getInstance()->world[room].contents = object;
   }
   else
@@ -3497,8 +3513,18 @@ int obj_from_room(ObjectPtr object)
   return 1;
 }
 
+// put objects in an object (quaint)
+bool obj_to_obj(ObjectPtrs objects, ObjectPtr obj_to)
+{
+  for (const auto &object : objects)
+    if (!obj_to_obj(object, obj_to))
+      return false;
+
+  return true;
+}
+
 // put an object in an object (quaint)
-int obj_to_obj(ObjectPtr obj, ObjectPtr obj_to)
+bool obj_to_obj(ObjectPtr obj, ObjectPtr obj_to)
 {
   ObjectPtr tobj;
 
@@ -3514,7 +3540,7 @@ int obj_to_obj(ObjectPtr obj, ObjectPtr obj_to)
   // put it in the list
   if (!tobj)
   {
-    obj->next_content = nullptr;
+    obj->next_content = {};
     obj_to->contains = obj;
   }
   else
@@ -3675,15 +3701,15 @@ void extract_obj(ObjectPtr obj)
   {
     if (r.second.choice1_obj == obj)
     {
-      r.second.choice1_obj = nullptr;
+      r.second.choice1_obj = {};
     }
     if (r.second.choice2_obj == obj)
     {
-      r.second.choice2_obj = nullptr;
+      r.second.choice2_obj = {};
     }
     if (r.second.orig_obj == obj)
     {
-      r.second.orig_obj = nullptr;
+      r.second.orig_obj = {};
     }
   }
 
@@ -3755,7 +3781,7 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   bool isGolem = false;
 
   ObjectPtr i;
-  CharacterPtr omast = nullptr;
+  CharacterPtr omast = {};
   int ret = ReturnValue::eSUCCESS;
   if (ch->isPlayer() && !ch->desc)
     for (t_desc = DC::getInstance()->descriptor_list; t_desc; t_desc = t_desc->next)
@@ -3772,7 +3798,7 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   }
 
   if (ch->isNonPlayer() && ch->mobdata && ch->mobdata->reset && ch->mobdata->reset->lastPop)
-    ch->mobdata->reset->lastPop = nullptr;
+    ch->mobdata->reset->lastPop = {};
 
   remove_totem_stats(ch);
   if (ch->isPlayer())
@@ -3805,7 +3831,7 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   if (ch->group_name)
   {
     dc_free(ch->group_name);
-    ch->group_name = nullptr;
+    ch->group_name = {};
     REMBIT(ch->affected_by, AFF_GROUP); // shrug
   }
 
@@ -3850,6 +3876,16 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   // Someone is guarding me.  Let them know I don't exist anymore:)
   if (ch->guarded_by)
     stop_guarding_me(ch);
+
+  if (ch->brace_at)
+    ch->brace_at->bracee = {};
+  if (ch->brace_exit)
+    ch->brace_exit->bracee = {};
+  ch->brace_at = {};
+  ch->brace_exit = {};
+
+  if (pull && ch->isPlayer() && ch->beacon)
+    extract_obj(ch->beacon);
 
   // make sure no eq left on char.  But only if pulling completely
   if (pull)
@@ -3941,8 +3977,12 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
   if (ch->desc && ch->desc->original_character)
     do_return(ch, "", cmd_t::LOOK);
 
-  if (ch->isNonPlayer() && DC::getInstance()->mob_index.contains(ch->mobdata->vnum_))
+  if (ch->isNonPlayer() &&
+      DC::getInstance()->mob_index.contains(ch->mobdata->vnum_) &&
+      DC::getInstance()->mob_index[ch->mobdata->vnum_].qty > 0)
+  {
     DC::getInstance()->mob_index[ch->mobdata->vnum_].qty--;
+  }
 
   if (pull || isGolem)
   {
@@ -3971,11 +4011,11 @@ void extract_char(CharacterPtr ch, bool pull, Trace t)
  * Get a random character from the player's current room that is visible to
  * him and not him.
  *
- * Remember that this function can return nullptr!
+ * Remember that this function can return {}!
  */
 CharacterPtr Character::get_rand_other_char_room_vis(void)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int count = 0;
 
   // Count the number of players in room
@@ -3984,7 +4024,7 @@ CharacterPtr Character::get_rand_other_char_room_vis(void)
       count++;
 
   if (!count) // no players
-    return nullptr;
+    return {};
 
   // Pick a random one
   count = number(1, count);
@@ -4006,7 +4046,7 @@ CharacterPtr Character::get_rand_other_char_room_vis(void)
   }
 
   // we should never get here
-  return nullptr;
+  return {};
 }
 
 void lastseen_targeted(CharacterPtr ch, CharacterPtr victim)
@@ -4085,7 +4125,7 @@ CharacterPtr Character::get_char_room_vis(QString name)
     number = name.split('.').value(0).trimmed().toULongLong(&ok);
     if (!ok)
     {
-      return nullptr;
+      return {};
     }
     name = name.split('.').value(1).trimmed();
   }
@@ -4191,10 +4231,10 @@ CharacterPtr get_pc_room_vis_exact(CharacterPtr ch, const char *name)
     if (isexact(name, GET_NAME(i)) && CAN_SEE(ch, i) && i->isPlayer())
       return (i);
   }
-  return nullptr;
+  return {};
 }
 
-CharacterPtr get_mob_vis(CharacterPtr ch, char *name)
+CharacterPtr get_mob_vis(CharacterPtr ch, const char *name)
 {
   CharacterPtr i;
   CharacterPtr partial_match;
@@ -4256,7 +4296,7 @@ ObjectPtr get_obj_vnum(int vnum)
   for (i = DC::getInstance()->object_list; i; i = i->next)
     if (i->vnum_ == num)
       return i;
-  return nullptr;
+  return {};
 }
 
 vnum_t get_vnum(QString vnum_str)
@@ -4282,7 +4322,7 @@ ObjectPtr get_objindex_vnum(vnum_t vnum)
 {
   rnum_t rnum = vnum;
   if (!DC::getInstance()->obj_index.contains(rnum))
-    return nullptr;
+    return {};
 
   return static_cast<ObjectPtr>(DC::getInstance()->obj_index[rnum].item);
 }
@@ -4317,7 +4357,7 @@ CharacterPtr get_random_mob_vnum(int vnum)
     return *result;
   }
 
-  return nullptr;
+  return {};
 }
 
 CharacterPtr get_mob_vnum(int vnum)
@@ -4335,7 +4375,7 @@ CharacterPtr get_mob_vnum(int vnum)
   {
     return *result;
   }
-  return nullptr;
+  return {};
 }
 CharacterPtr get_char_vis(CharacterPtr ch, const std::string &name)
 {
@@ -4429,7 +4469,7 @@ CharacterPtr get_pc(QString name)
     return *result;
   }
 
-  return nullptr;
+  return {};
 }
 
 CharacterPtr get_active_pc(QString name)
@@ -4634,13 +4674,13 @@ ObjectPtr get_obj_in_list_vis(CharacterPtr ch, int item_num, ObjectPtr list, boo
 
   // never match invalid items
   if (number == -1)
-    return nullptr;
+    return {};
 
   for (i = list; i; i = i->next_content)
     if (i->vnum_ == number && CAN_SEE_OBJ(ch, i, blindfighting))
       return i;
 
-  return nullptr;
+  return {};
 }
 
 ObjectPtr get_obj_in_list_vis(CharacterPtr ch, QString name, ObjectPtr list, bool blindfighting)
@@ -4713,13 +4753,25 @@ ObjectPtr get_obj_vis(CharacterPtr ch, const char *name, bool loc)
   return (0);
 }
 
-ObjectPtr create_money(int amount)
+ObjectPtrs create_money(quint64 amount)
 {
-  if (amount <= 0)
+  if (!amount)
+    return {};
+
+  qsizetype piles = amount / std::numeric_limits<object_value_t>::max();
+  gold_t remainder = amount % std::numeric_limits<object_value_t>::max();
+  ObjectPtrs objects;
+
+  if (piles && remainder)
   {
-    logentry(QStringLiteral("ERROR: Try to create negative money."), ANGEL, DC::LogChannel::LOG_BUG);
-    return (0);
+    for (auto i = 0; i < piles; ++i)
+      objects.append(create_money(std::numeric_limits<object_value_t>::max()));
+
+    objects.append(create_money(remainder));
+    return objects;
   }
+  else if (piles == 1 && !remainder)
+    remainder = std::numeric_limits<object_value_t>::max();
 
   auto obj = new Object;
   clear_object(obj);
@@ -4748,14 +4800,14 @@ ObjectPtr create_money(int amount)
 
   obj->obj_flags.type_flag = ITEM_MONEY;
   obj->obj_flags.wear_flags = {TAKE};
-  obj->obj_flags.value[0] = amount;
-  obj->obj_flags.cost = amount;
+  obj->obj_flags.value[0] = remainder;
+  obj->obj_flags.cost = remainder;
   obj->vnum_ = 0;
 
   obj->next = DC::getInstance()->object_list;
   DC::getInstance()->object_list = obj;
 
-  return (obj);
+  return {obj};
 }
 
 /* Generic Find, designed to find any object/character                    */
@@ -5003,8 +5055,8 @@ int fears_someone(CharacterPtr ch)
 
 void remove_memory(CharacterPtr ch, char type, CharacterPtr vict)
 {
-  char *temp = nullptr;
-  char *curr = nullptr;
+  char *temp = {};
+  char *curr = {};
 
   if (type == 't')
     ch->hunting = 0;
@@ -5190,9 +5242,9 @@ skill_results_t find_skills_by_name(QString name)
   }
 
   // sets?
-  for (auto i = 0; *set_list[i].SetName != '\n'; i++)
+  for (auto i = 0; i < DC::set_list.size(); i++)
   {
-    if (add_matching_results(results, name, set_list[i].SetName, i + BASE_SETS) == MatchType::Exact)
+    if (add_matching_results(results, name, DC::set_list[i].SetName, i + BASE_SETS) == MatchType::Exact)
     {
       return results;
     }
@@ -5332,8 +5384,8 @@ int find_skill_num(char *name)
       return (i + SKILL_SONG_BASE);
 
   // sets?
-  for (i = 0; *set_list[i].SetName != '\n'; i++)
-    if (name_length <= strlen(set_list[i].SetName) && !str_n_nosp_cmp(name, set_list[i].SetName, name_length))
+  for (i = 0; i < DC::set_list.size(); i++)
+    if (name_length <= DC::set_list[i].SetName.size() && !str_n_nosp_cmp(name, DC::set_list[i].SetName, name_length))
       return (i + BASE_SETS);
   // timers/other stuff
   switch (LOWER(*name))

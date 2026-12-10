@@ -47,7 +47,7 @@ void load_game_portals()
   // TODO - make this a read which portals from a file like it should instead of
   // being hard coded
 
-  char *portal_files[MAX_GAME_PORTALS] =
+  const char *portal_files[MAX_GAME_PORTALS] =
       {
           "portal/portal.wagon",
           "portal/portal.tower",

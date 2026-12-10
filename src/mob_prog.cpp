@@ -27,6 +27,7 @@
  ***************************************************************************/
 
 #include <qcompare.h>
+#include <qcontainerfwd.h>
 #include <qsharedpointer.h>
 #include <qchar.h>
 #include <qlist.h>
@@ -39,12 +40,10 @@
 #include <cstring>
 #include <cstdlib>
 #include <cctype>
-#include <map>
 #include <string>
 #include <algorithm>
 #include <QString>
-#include <utility>
-
+#include "DC/comm.h"
 #include "DC/player.h"
 #include "DC/room.h"
 #include "DC/structs.h"
@@ -74,11 +73,11 @@ CharacterPtr rndm2;
 
 int activeProgs = 0; // loop protection
 
-CharacterPtr activeActor = nullptr;
-CharacterPtr activeRndm = nullptr;
-CharacterPtr activeTarget = nullptr;
-ObjectPtr activeObj = nullptr;
-void *activeVo = nullptr;
+CharacterPtr activeActor = {};
+CharacterPtr activeRndm = {};
+CharacterPtr activeTarget = {};
+ObjectPtr activeObj = {};
+void *activeVo = {};
 
 char *activeProg;
 char *activePos;
@@ -120,7 +119,7 @@ bool SelfPurge::getState(void) const
 
 selfpurge_t selfpurge = {};
 
-int cIfs[256]; // for MPPAUSE
+DC::IfReturnType cIfs[256]; // for MPPAUSE
 int ifpos;
 
 // This 2 variables keep track of what command and line number a mprog script
@@ -165,6 +164,9 @@ DC::IfReturnType mprog_veval(auto lhs, QString opr, auto rhs)
  */
 char *mprog_next_command(char *clist)
 {
+  if (!clist)
+    return {};
+
   bool open = false;
   char *pointer = clist;
 
@@ -189,6 +191,15 @@ char *mprog_next_command(char *clist)
 
   mprog_line_num++;
   return (pointer);
+}
+QString mprog_next_command(QString clist)
+{
+  auto lf = clist.indexOf('\n');
+  if (lf != -1)
+  {
+    clist.slice(lf);
+  }
+  return clist;
 }
 
 /* These two functions do the basic evaluation of ifcheck operators.
@@ -261,17 +272,17 @@ void DC::translate_value(char *leftptr, char *rightptr, int16_t **vali, uint32_t
    'hasskill' = right
    */
 
-  CharacterPtr target = nullptr;
-  ObjectPtr otarget = nullptr;
+  CharacterPtr target = {};
+  ObjectPtr otarget = {};
   int rtarget = -1, ztarget = -1;
   bool valset = false; // done like that to determine if value is set, since it can be 0
-  tempvariable *mobTempVar = nullptr;
+  tempvariable *mobTempVar = {};
   if (mob)
   {
     mobTempVar = mob->tempVariable;
   }
 
-  activeTarget = nullptr;
+  activeTarget = {};
   char *tmp, half[MAX_INPUT_LENGTH];
   half[0] = '\0';
   if ((tmp = strchr(leftptr, ',')) != nullptr)
@@ -493,12 +504,12 @@ void DC::translate_value(char *leftptr, char *rightptr, int16_t **vali, uint32_t
   activeTarget = target;
   // target acquired. fucking boring code.
   // more boring code. FUCK.
-  int16_t *intval = nullptr;
-  uint32_t *uintval = nullptr;
-  QString *stringval = nullptr;
-  int64_t *llval = nullptr;
-  quint64 *ullval = nullptr;
-  int8_t *sbval = nullptr;
+  int16_t *intval = {};
+  uint32_t *uintval = {};
+  QString *stringval = {};
+  int64_t *llval = {};
+  quint64 *ullval = {};
+  int8_t *sbval = {};
   bool tError = false;
 
   /*
@@ -623,7 +634,7 @@ void DC::translate_value(char *leftptr, char *rightptr, int16_t **vali, uint32_t
         valqstr = otarget->in_obj->equipped_by->getName();
       }
       else
-        stringval = nullptr;
+        stringval = {};
     }
     else if (!str_cmp(right, "carryingitems"))
     {
@@ -1403,7 +1414,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
 
   if (*ifchckpt == '\0')
   {
-    logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%d: null ifchck: '%s'", mob->mobdata->vnum_, ifchck);
+    logworld(u"Mob: v%1: null ifchck: '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
     return DC::IfReturnType::ILLEGAL;
   }
   /* skip leading spaces */
@@ -1430,7 +1441,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
     else if (*ifchckpt == '\0')
     {
       mob->prog_error(QStringLiteral("ifchck syntax error"));
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%d: ifchck syntax error: '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: ifchck syntax error: '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     else if (*ifchckpt == ' ')
@@ -1452,7 +1463,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
     }
     else if (*ifchckpt == '\0')
     {
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: ifchck syntax error: '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: ifchck syntax error: '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     else if (*ifchckpt == ' ')
@@ -1478,7 +1489,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
     while ((*ifchckpt != ' ') && (!isalnum(*ifchckpt)))
       if (*ifchckpt == '\0')
       {
-        logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: ifchck operator without value: '%s'", mob->mobdata->vnum_, ifchck);
+        logworld(u"Mob: v%1: ifchck operator without value: '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
         return DC::IfReturnType::ILLEGAL;
       }
       else
@@ -1518,7 +1529,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
    *  send the lhs,opr,rhs off to be evaluated.
    */
 
-  CharacterPtr fvict = nullptr;
+  CharacterPtr fvict = {};
   bool ye = false;
   if (arg[0] == '$' && arg[1] == 'v')
   {
@@ -1566,97 +1577,89 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
     ye = true;
   }
 
-  int16_t *lvali = nullptr;
-  uint32_t *lvalui = nullptr;
+  int16_t *lvali = {};
+  uint32_t *lvalui = {};
   QString lval;
   QString *lvalstr = &lval;
   QString lvalqstr;
-  int64_t *lvali64 = nullptr;
-  quint64 *lvalui64 = nullptr;
-  int8_t *lvalb = nullptr;
+  int64_t *lvali64 = {};
+  quint64 *lvalui64 = {};
+  int8_t *lvalb = {};
   //  int type = 0;
 
   if (!traditional)
   {
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", buf, arg);
     translate_value(buf, arg, &lvali, &lvalui, &lvalstr, &lvali64, &lvalui64, &lvalb, mob, actor, obj, vo, rndm, lvalqstr);
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", buf, arg);
   }
   else
   {
     // switch order of traditional so it'd be $n(ispc), to conform with
     // new ifchecks
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", arg, buf);
     translate_value(arg, buf, &lvali, &lvalui, &lvalstr, &lvali64, &lvalui64, &lvalb, mob, actor, obj, vo, rndm, lvalqstr);
-    if (mob->mobdata->vnum_ == 23)
-      qDebug("%s vs %s", arg, buf);
-  }
-
-  // qDebug() << ifchck << ifcheck[buf] << val[0] << val2[0];
-
-  if (val[0] != '\0' && val2[0] == '\0')
-  {
-    if (lvali)
-      return mprog_veval(*lvali, opr, atoi(val));
-    if (lvalui)
-      return mprog_veval(*lvalui, opr, (uint)atoi(val));
-    if (lvali64)
-      return mprog_veval((int)*lvali64, opr, atoi(val));
-    if (lvalui64)
-      return mprog_veval((int)*lvalui64, opr, atoi(val));
-    if (lvalb)
-      return mprog_veval((int)*lvalb, opr, atoi(val));
-    if (lvalstr)
-      return mob->mprog_seval(*lvalstr, opr, val);
-    if (!lvalqstr.isEmpty())
-      return mob->mprog_seval(lvalqstr, opr, val);
-  }
-  else if (val2[0] != '\0')
-  {
-    int16_t *rvali = nullptr;
-    uint32_t *rvalui = nullptr;
-    QString rvalstr_buffer;
-    QString *rvalstr = &rvalstr_buffer;
-    QString rvalqstr;
-    int64_t *rvali64 = nullptr;
-    quint64 *rvalui64 = nullptr;
-    int8_t *rvalb = nullptr;
-    translate_value(val, val2, &rvali, &rvalui, &rvalstr, &rvali64, &rvalui64, &rvalb, mob, actor, obj, vo, rndm, rvalqstr);
-    int64_t rval = 0;
-    if (rvalstr || rvali || rvalui || rvali64 || rvalui64 || rvalb)
-    {
-      if (rvalstr && lvalstr)
-        return mob->mprog_seval(*lvalstr, opr, *rvalstr);
-      // The rest fit in an int64_t, so let's just use that.
-      if (rvalstr)
-        rval = (*rvalstr).toInt();
-      if (rvali)
-        rval = *rvali;
-      if (rvalui)
-        rval = *rvalui;
-      if (rvalb)
-        rval = *rvalb;
-      if (rvali64)
-        rval = *rvali64;
-      if (rvalui64)
-        rval = *rvalui64;
-
-      if (lvali)
-        return mprog_veval(*lvali, opr, rval);
-      if (lvalui)
-        return mprog_veval(*lvalui, opr, rval);
-      if (lvali64)
-        return mprog_veval(*lvali64, opr, rval);
-      if (lvalb)
-        return mprog_veval((int)*lvalb, opr, rval);
-    }
   }
 
   switch (ifcheck[buf])
   {
+  case eUNKNOWN:
+    if (val[0] != '\0' && val2[0] == '\0')
+    {
+      if (lvali)
+        return mprog_veval(*lvali, opr, atoi(val));
+      if (lvalui)
+        return mprog_veval(*lvalui, opr, (uint)atoi(val));
+      if (lvali64)
+        return mprog_veval((int)*lvali64, opr, atoi(val));
+      if (lvalui64)
+        return mprog_veval((int)*lvalui64, opr, atoi(val));
+      if (lvalb)
+        return mprog_veval((int)*lvalb, opr, atoi(val));
+      if (lvalstr)
+        return mob->mprog_seval(*lvalstr, opr, val);
+      if (!lvalqstr.isEmpty())
+        return mob->mprog_seval(lvalqstr, opr, val);
+    }
+    else if (val2[0] != '\0')
+    {
+      int16_t *rvali = {};
+      uint32_t *rvalui = {};
+      QString rvalstr_buffer;
+      QString *rvalstr = &rvalstr_buffer;
+      QString rvalqstr;
+      int64_t *rvali64 = {};
+      quint64 *rvalui64 = {};
+      int8_t *rvalb = {};
+      translate_value(val, val2, &rvali, &rvalui, &rvalstr, &rvali64, &rvalui64, &rvalb, mob, actor, obj, vo, rndm, rvalqstr);
+      int64_t rval = 0;
+      if (rvalstr || rvali || rvalui || rvali64 || rvalui64 || rvalb)
+      {
+        if (rvalstr && lvalstr)
+          return mob->mprog_seval(*lvalstr, opr, *rvalstr);
+        // The rest fit in an int64_t, so let's just use that.
+        if (rvalstr)
+          rval = (*rvalstr).toInt();
+        if (rvali)
+          rval = *rvali;
+        if (rvalui)
+          rval = *rvalui;
+        if (rvalb)
+          rval = *rvalb;
+        if (rvali64)
+          rval = *rvali64;
+        if (rvalui64)
+          rval = *rvalui64;
+
+        if (lvali)
+          return mprog_veval(*lvali, opr, rval);
+        if (lvalui)
+          return mprog_veval(*lvalui, opr, rval);
+        if (lvali64)
+          return mprog_veval(*lvali64, opr, rval);
+        if (lvalb)
+          return mprog_veval((int)*lvalb, opr, rval);
+      }
+    }
+
+    break;
   case eRAND:
     return DC::IfReturnType(number(1, 100) <= atoi(arg));
     break;
@@ -1682,33 +1685,22 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
 
   case eNUMOFMOBSINWORLD:
   {
-    int target = atoi(arg);
-    int count = 0;
-
+    vnum_t target = atol(arg);
     const auto &character_list = DC::getInstance()->character_list;
-    count = std::count_if(character_list.begin(), character_list.end(),
-                          [&target](CharacterPtr vch)
-                          {
-                            if (vch->isNonPlayer() && vch->in_room != DC::NOWHERE && vch->mobdata->vnum_ == target)
-                            {
-                              return true;
-                            }
-                            else
-                            {
-                              return false;
-                            }
-                          });
-
+    auto count = std::count_if(character_list.begin(), character_list.end(),
+                               [&target](CharacterPtr vch)
+                               {
+                                 return vch->isNonPlayer() && vch->in_room != DC::NOWHERE && vch->mobdata->vnum_ == target;
+                               });
     return mprog_veval(count, opr, atoi(val));
   }
   break;
   case eNUMOFOBJSINWORLD:
   {
-    int target = atoi(arg);
+    vnum_t target = atol(arg);
     int count = 0;
 
-    ObjectPtr p;
-    for (p = DC::getInstance()->object_list; p; p = p->next)
+    for (auto p = DC::getInstance()->object_list; p; p = p->next)
     {
       if (p->vnum_ == target)
       {
@@ -1722,10 +1714,12 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
 
   case eNUMOFMOBSINROOM:
   {
-    int target = atoi(arg);
-    CharacterPtr p;
+    bool ok = false;
+    auto target = QString(arg).toULongLong(&ok);
+    if (!ok)
+      return DC::IfReturnType::ILLEGAL;
     int count = 0;
-    for (p = DC::getInstance()->world[mob->in_room].people; p; p = p->next_in_room)
+    for (auto p = DC::getInstance()->world[mob->in_room].people; p; p = p->next_in_room)
       if (p->isNonPlayer() && p->mobdata->vnum_ == target)
         count++;
 
@@ -1931,7 +1925,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::FALSE;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isnpc(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isnpc(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::FALSE;
     }
     break;
@@ -1967,7 +1961,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isgood(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isgood(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
@@ -2003,7 +1997,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isgood(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isgood(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
@@ -2039,14 +2033,14 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isgood(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isgood(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
 
   case eISWORN:
   {
-    ObjectPtr o = nullptr;
+    ObjectPtr o = {};
     if (mob->mobdata->isObject())
     {
       o = mob->mobdata->getObject();
@@ -2080,7 +2074,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isword(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isword(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
   }
@@ -2117,7 +2111,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isfight(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isfight(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
@@ -2153,7 +2147,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to istank(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to istank(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
@@ -2189,7 +2183,7 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
       else
         return DC::IfReturnType::ILLEGAL;
     default:
-      logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: v%llu: bad argument to isimmort(): '%s'", mob->mobdata->vnum_, ifchck);
+      logworld(u"Mob: v%1: bad argument to isimmort(): '%2'"_s.arg(mob->mobdata->vnum_).arg(ifchck));
       return DC::IfReturnType::ILLEGAL;
     }
     break;
@@ -2895,10 +2889,12 @@ DC::IfReturnType DC::mprog_do_ifchck(char *ifchck, CharacterPtr mob, CharacterPt
     // Ok... all the ifchcks are done, so if we didnt find ours then something
     // odd happened.  So report the bug and abort the MOBprogram (return error)
     //
-    logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu unknown ifchck  \"%s\" value %d",
-         mob->mobdata->vnum_, buf, ifcheck[buf]);
+    auto metaEnum = QMetaEnum::fromType<DC::mprog_ifs>();
+    logworld(u"Mob: %1 unknown ifchck  \"%2\" value %3"_s.arg(mob->mobdata->vnum_).arg(buf).arg(metaEnum.valueToKey(ifcheck[buf])));
     return DC::IfReturnType::ILLEGAL;
   }
+
+  return {};
 }
 
 /* Quite a long and arduous function, this guy handles the control
@@ -2933,38 +2929,42 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
   char *cmnd = 0;
   bool loopdone = false;
   bool flag = false;
-  int legal;
+  DC::IfReturnType legal;
 
   *null = '\0';
 
   if (!thrw || DIFF(ifchck, activeProgTmpBuf) >= thrw->startPos)
   {
     /* check for trueness of the ifcheck */
-    if ((cIfs[ifpos++] = legal = mprog_do_ifchck(ifchck, mob, actor, obj, vo, rndm)))
-    {
-      if (legal >= 1)
-        flag = true;
-      else
-        return null;
-    }
+    cIfs[ifpos++] = legal = mprog_do_ifchck(ifchck, mob, actor, obj, vo, rndm);
+
+    if (legal == DC::IfReturnType::ILLEGAL)
+      return {};
+
+    if (legal == DC::IfReturnType::FALSE)
+      flag = false;
+    else
+      flag = true;
   }
   else
   {
     legal = thrw->ifchecks[thrw->cPos++];
     cIfs[ifpos++] = legal;
-    if (legal >= 1)
+    if (legal == DC::IfReturnType::ILLEGAL)
+      return {};
+    if (legal == DC::IfReturnType::FALSE)
+      flag = false;
+    else
       flag = true;
-    else if (legal < 0)
-      return nullptr;
   }
 
   while (loopdone == false) /*scan over any existing or statements */
   {
     cmnd = com_list;
     activePos = com_list = mprog_next_command(com_list);
-    while (*cmnd == ' ')
+    while (cmnd && *cmnd == ' ')
       cmnd++;
-    if (*cmnd == '\0')
+    if (!cmnd || *cmnd == '\0')
     {
       logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu no commands after IF/OR", mob->mobdata->vnum_);
       return null;
@@ -2975,22 +2975,21 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
 
       if (!thrw || DIFF(morebuf, activeProgTmpBuf) >= thrw->startPos)
       {
-        if ((cIfs[ifpos++] = legal = mprog_do_ifchck(morebuf, mob, actor, obj, vo, rndm)))
-        {
-          if (legal == 1)
-            flag = true;
-          else
-            return null;
-        }
+        cIfs[ifpos++] = legal = mprog_do_ifchck(morebuf, mob, actor, obj, vo, rndm);
+        if (legal == DC::IfReturnType::TRUE)
+          flag = true;
+
+        if (legal == DC::IfReturnType::ILLEGAL)
+          return {};
       }
       else
       {
         legal = thrw->ifchecks[thrw->cPos++];
         cIfs[ifpos++] = legal;
-        if (legal == 1)
+        if (legal == DC::IfReturnType::TRUE)
           flag = true;
-        else if (legal < 0)
-          return nullptr;
+        else if (legal == DC::IfReturnType::ILLEGAL)
+          return {};
       }
     }
     else
@@ -3000,16 +2999,16 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
   if (flag)
     for (;;) /*ifcheck was true, do commands but ignore else to endif*/
     {
+      // if (mob->mobdata->vnum_ == 5909)
+      //   qDebug("[%s]", buf);
       if (!str_cmp(buf, "if"))
       {
-        if (mob->mobdata->vnum_ == 6908 || mob->mobdata->vnum_ == 6925 || mob->mobdata->vnum_ == 23)
-          qDebug("here!!");
         com_list = mprog_process_if(morebuf, com_list, mob, actor, obj, vo, rndm, thrw);
         if (isSet(mprog_cur_result, ReturnValue::eCH_DIED))
           return null;
         while (*cmnd == ' ')
           cmnd++;
-        if (*com_list == '\0')
+        if (com_list && *com_list == '\0')
           return null;
         cmnd = com_list;
         activePos = com_list = mprog_next_command(com_list);
@@ -3030,13 +3029,16 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
           if (!str_cmp(buf, "endif"))
             nest--;
           cmnd = com_list;
+          if (!cmnd)
+            return {};
+
           activePos = com_list = mprog_next_command(com_list);
-          while (*cmnd == ' ')
+          while (cmnd && *cmnd == ' ')
             cmnd++;
-          if (*cmnd == '\0')
+          if (!cmnd || *cmnd == '\0')
           {
-            logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing endif after else",
-                 mob->mobdata->vnum_);
+            // if (mob->mobdata->vnum_ == 5909)
+            // logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "1. Mob: %llu missing endif after else", mob->mobdata->vnum_);
             return null;
           }
           morebuf = one_argument(cmnd, buf);
@@ -3046,64 +3048,27 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
 
       if (!thrw || DIFF(cmnd, activeProgTmpBuf) >= thrw->startPos)
       {
-
-#ifdef DEBUG_MPROG
-        if (mob && mob->mobdata != (Mobile *)0x95959595 && mob->mobdata->vnum_ == 4821)
-        {
-          qDebug("debug: ");
-          if (cmnd)
-                                                qDebug(qUtf8Printable(QStringLiteral("cmd: %1 ").arg(cmnd));
-					else
-						qDebug("cmd: (null) ");
-
-					if (mob && mob->name)
-						qDebug(qUtf8Printable(QStringLiteral("mob: %1 ").arg(mob->name)));
-					else
-						qDebug("mob: (null) ");
-
-					if (actor && actor->name)
-						qDebug(qUtf8Printable(QStringLiteral("actor: %1 = ").arg(actor->name)));
-					else
-						qDebug("actor: (null) = ");
-        }
-#endif
         SET_BIT(mprog_cur_result, mprog_process_cmnd(cmnd, mob, actor, obj, vo, rndm));
 
-#ifdef DEBUG_MPROG
-        if (mob && mob->mobdata != (Mobile *)0x95959595 && mob->mobdata->vnum_ == 4821)
-        {
-          if (isSet(mprog_cur_result, ReturnValue::eFAILURE))
-            qDebug("ReturnValue::eFAILURE ");
-          if (isSet(mprog_cur_result, ReturnValue::eSUCCESS))
-            qDebug("ReturnValue::eSUCCESS ");
-          if (isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-            qDebug("ReturnValue::eCH_DIED ");
-          if (isSet(mprog_cur_result, ReturnValue::eVICT_DIED))
-            qDebug("ReturnValue::eVICT_DIED ");
-          if (isSet(mprog_cur_result, ReturnValue::eINTERNAL_ERROR))
-            qDebug("ReturnValue::eINTERNAL_ERROR ");
-          if (isSet(mprog_cur_result, ReturnValue::eEXTRA_VALUE))
-            qDebug("ReturnValue::eEXTRA_VALUE ");
-          if (isSet(mprog_cur_result, ReturnValue::eEXTRA_VAL2))
-            qDebug("ReturnValue::eEXTRA_VAL2 ");
-          if (isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC))
-            qDebug("ReturnValue::eDELAYED_EXEC ");
-
-          qDebug("\n");
-        }
-#endif
         if (isSet(mprog_cur_result, ReturnValue::eCH_DIED) ||
             isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC) ||
             isSet(mprog_cur_result, ReturnValue::eVICT_DIED))
           return null;
       }
       cmnd = com_list;
+      // auto before = makePrintable(com_list);
       activePos = com_list = mprog_next_command(com_list);
-      while (*cmnd == ' ')
+      // auto after = makePrintable(com_list);
+      while (cmnd && *cmnd == ' ')
         cmnd++;
-      if (*cmnd == '\0')
+      if (!cmnd || *cmnd == '\0')
       {
-        logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing else or endif", mob->mobdata->vnum_);
+        // if (mob->mobdata->vnum_ == 5909)
+        //{
+        //   logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "2. Mob: %llu missing else or endif", mob->mobdata->vnum_);
+        //   qDebug("[%s](before)", qPrintable(before));
+        //   qDebug("[%s](after mprog_next_command())", qPrintable(after));
+        //  }
         return null;
       }
       morebuf = one_argument(cmnd, buf);
@@ -3129,7 +3094,7 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
       activePos = com_list = mprog_next_command(com_list);
       while (*cmnd == ' ')
         cmnd++;
-      if (*cmnd == '\0')
+      if (!cmnd || *cmnd == '\0')
       {
         logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing an else or endif", mob->mobdata->vnum_);
         return null;
@@ -3144,7 +3109,7 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
     activePos = com_list = mprog_next_command(com_list);
     while (*cmnd == ' ')
       cmnd++;
-    if (*cmnd == '\0')
+    if (!cmnd || *cmnd == '\0')
     {
       logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing endif", mob->mobdata->vnum_);
       return null;
@@ -3165,8 +3130,8 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
           return null;
         while (*cmnd == ' ')
           cmnd++;
-        if (*com_list == '\0')
-          return null;
+        if (!com_list || *com_list == '\0')
+          return {};
         cmnd = com_list;
         activePos = com_list = mprog_next_command(com_list);
         morebuf = one_argument(cmnd, buf);
@@ -3190,9 +3155,9 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
       }
       cmnd = com_list;
       activePos = com_list = mprog_next_command(com_list);
-      while (*cmnd == ' ')
+      while (cmnd && *cmnd == ' ')
         cmnd++;
-      if (*cmnd == '\0')
+      if (!cmnd || *cmnd == '\0')
       {
         logf(IMMORTAL, DC::LogChannel::LOG_WORLD, "Mob: %llu missing endif in else section", mob->mobdata->vnum_);
         return null;
@@ -3201,7 +3166,7 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
     }
   }
 
-  return nullptr;
+  return {};
 }
 
 /* This routine handles the variables for command expansion.
@@ -3218,9 +3183,9 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
 void DC::mprog_translate(char ch, char *t, CharacterPtr mob, CharacterPtr actor,
                          ObjectPtr obj, void *vo, CharacterPtr rndm)
 {
-  static char *he_she[] = {"it", "he", "she"};
-  static char *him_her[] = {"it", "him", "her"};
-  static char *his_her[] = {"its", "his", "her"};
+  static const char *he_she[] = {"it", "he", "she"};
+  static const char *him_her[] = {"it", "him", "her"};
+  static const char *his_her[] = {"its", "his", "her"};
   CharacterPtr vict = (CharacterPtr)vo;
   ObjectPtr v_obj = (ObjectPtr)vo;
 
@@ -3539,7 +3504,7 @@ void DC::mprog_translate(char ch, char *t, CharacterPtr mob, CharacterPtr actor,
   return;
 }
 
-bool do_bufs(char *bufpt, char *argpt, char *point)
+bool do_bufs(char *bufpt, char *argpt, const char *point)
 {
   bool traditional = false;
 
@@ -3607,7 +3572,7 @@ int DC::mprog_process_cmnd(char *cmnd, CharacterPtr mob, CharacterPtr actor, Obj
 
   point = buf;
   str = cmnd;
-  while (*str == ' ')
+  while (str && *str == ' ')
     str++;
   /*
     while (*str != '\0')
@@ -3653,6 +3618,8 @@ int DC::mprog_process_cmnd(char *cmnd, CharacterPtr mob, CharacterPtr actor, Obj
            str++;
     }*/
   str = cmnd;
+  if (!str)
+    return {};
   while (*str != '\0')
   {
     if (*str != '$')
@@ -3709,7 +3676,7 @@ int DC::mprog_process_cmnd(char *cmnd, CharacterPtr mob, CharacterPtr actor, Obj
         while (*str != ']' && *str != '\0')
           *tmp1++ = *str++;
         *tmp1 = '\0';
-        CharacterPtr who = nullptr;
+        CharacterPtr who = {};
         if (a == 'v')
           who = mob;
         else if (a == 'V')
@@ -3774,8 +3741,8 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
   char *morebuf;
   char *command_list;
   char *cmnd;
-  // CharacterPtr rndm  = nullptr;
-  CharacterPtr vch = nullptr;
+  // CharacterPtr rndm  = {};
+  CharacterPtr vch = {};
   int count = 0;
   if (IS_AFFECTED(mob, AFF_CHARM))
     return;
@@ -3797,9 +3764,9 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
   memset(&cIfs[0], 0, sizeof(int) * 256);
 
   if (!charExists(actor))
-    actor = nullptr;
+    actor = {};
   if (!objExists(obj))
-    obj = nullptr;
+    obj = {};
 
   activeActor = actor;
   activeObj = obj;
@@ -3809,9 +3776,9 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
 
   if (!com_list) // this can happen when someone is editing
   {
-    activeActor = activeRndm = nullptr;
-    activeObj = nullptr;
-    activeVo = nullptr;
+    activeActor = activeRndm = {};
+    activeObj = {};
+    activeVo = {};
     activeProgs--;
     return;
   }
@@ -3849,7 +3816,7 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
   activePos = command_list = mprog_next_command(command_list);
 
   // if (thrw) thrw->orig = &tmpcmndlst[0];
-  while (*cmnd != '\0')
+  while (cmnd && *cmnd != '\0')
   {
     morebuf = one_argument(cmnd, buf);
 
@@ -3859,9 +3826,9 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
                                                   actor, obj, vo, rndm, thrw);
       if (isSet(mprog_cur_result, ReturnValue::eCH_DIED) || isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC))
       {
-        activeActor = activeRndm = nullptr;
-        activeObj = nullptr;
-        activeVo = nullptr;
+        activeActor = activeRndm = {};
+        activeObj = {};
+        activeVo = {};
         activeProgs--;
         return;
       }
@@ -3874,9 +3841,9 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
         SET_BIT(mprog_cur_result, mprog_process_cmnd(cmnd, mob, actor, obj, vo, rndm));
         if (isSet(mprog_cur_result, ReturnValue::eCH_DIED) || selfpurge || isSet(mprog_cur_result, ReturnValue::eDELAYED_EXEC))
         {
-          activeActor = activeRndm = nullptr;
-          activeObj = nullptr;
-          activeVo = nullptr;
+          activeActor = activeRndm = {};
+          activeObj = {};
+          activeVo = {};
           activeProgs--;
           return;
         }
@@ -3885,42 +3852,24 @@ void DC::mprog_driver(char *com_list, CharacterPtr mob, CharacterPtr actor, Obje
     cmnd = command_list;
     activePos = command_list = mprog_next_command(command_list);
   }
-  activeActor = activeRndm = nullptr;
-  activeObj = nullptr;
-  activeVo = nullptr;
+  activeActor = activeRndm = {};
+  activeObj = {};
+  activeVo = {};
   activeProgs--;
   return;
 }
 
-/***************************************************************************
- * Global function code and brief comments.
- */
-
-/* The next two routines are the basic trigger types. Either trigger
- *  on a certain percent, or trigger on a keyword or word phrase.
- *  To see how this works, look at the various trigger routines..
- */
-// Returns true if match
-// false if no match
 int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, ObjectPtr obj, void *vo, int type, bool reverse)
 // reverse ALSO IMPLIES IT ALSO ONLY CHECKS THE FIRST WORD
 {
+  if (arg.isEmpty() || (actor && actor->isNonPlayer()))
+    return false;
 
-  char temp1[MAX_STRING_LENGTH]{};
-  char temp2[MAX_STRING_LENGTH]{};
-  char word[MAX_INPUT_LENGTH]{};
-  mob_prog_data *mprg{};
-  mob_prog_data *next{};
-  char *list{};
-  char *start{};
-  char *dupl{};
-  char *end{};
-  int i{};
+  arg = arg.remove('\n').trimmed().toLower();
   int retval{};
-  bool done{};
-  //  for ( mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs; mprg != nullptr; mprg
-  //= next )
-  mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;
+
+  auto mprg = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobprogs;
+  bool done = false;
   if (!mprg)
   {
     done = true;
@@ -3928,79 +3877,57 @@ int DC::mprog_wordlist_check(QString arg, CharacterPtr mob, CharacterPtr actor, 
   }
 
   mprog_command_num = 0;
+  mob_prog_data *next{};
   for (; mprg != nullptr; mprg = next)
   {
     mprog_command_num++;
     next = mprg->next;
     if (mprg->type & type)
     {
-      if (!reverse)
-        strcpy(temp1, qPrintable(mprg->arglist));
-      else
-        strcpy(temp1, arg.toStdString().c_str());
-
-      list = temp1;
-      for (i = 0; i < (signed)strlen(list); i++)
-        list[i] = LOWER(list[i]);
-
-      if (!reverse)
-        strcpy(temp2, arg.toStdString().c_str());
-      else
-        strcpy(temp2, qPrintable(mprg->arglist));
-
-      dupl = temp2;
-      for (i = 0; i < (signed)strlen(dupl); i++)
-        dupl[i] = LOWER(dupl[i]);
-      if ((list[0] == 'p') && (list[1] == ' '))
+      auto haystack = arg;
+      QStringList needles;
+      if (reverse)
       {
-        list += 2;
-        while ((start = strstr(dupl, list)))
-          if ((start == dupl || *(start - 1) == ' ') && (*(end = start + strlen(list)) == ' ' || *end == '\n' || *end == '\0'
-                                                         // allow punctuation at the end
-                                                         || *end == '.' || *end == '?' || *end == '!'))
-          {
-            retval = 1;
-            auto buffer = strdup(qPrintable(mprg->comlist));
-            mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
-            free(buffer);
-            if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-              return retval;
-            break;
-          }
-          else
-            dupl = start + 1;
+        haystack = mprg->arglist.toLower();
+        needles.append(arg.section(' ', 0, 0));
+      }
+      else if (mprg->arglist.startsWith("p ", Qt::CaseInsensitive))
+      {
+        needles.append(mprg->arglist.mid(2).toLower());
       }
       else
       {
-        list = one_argument(list, word);
-        for (; word[0] != '\0'; list = one_argument(list, word))
+        needles = mprg->arglist.toLower().split(' ', Qt::SkipEmptyParts);
+      }
+
+      for (const auto &needle : needles)
+      {
+        bool found = false;
+        for (auto pos = haystack.indexOf(needle); pos != -1 && !found; pos = haystack.indexOf(needle, pos + 1))
         {
-          while ((start = strstr(dupl, word)))
-            if ((start == dupl || *(start - 1) == ' ') && (*(end = start + strlen(word)) == ' ' || *end == '\n' || *end == '\0'
-                                                           // allow punctuation at the end
-                                                           || *end == '.' || *end == '?' || *end == '!'))
-            {
-              retval = 1;
-              auto buffer = strdup(qPrintable(mprg->comlist));
-              mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
-              free(buffer);
-              if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
-                return retval;
-              break;
-            }
-            else
-              dupl = start + 1;
-          if (reverse)
-            break;
+          auto end = pos + needle.length();
+          found = !needle.isEmpty() && (pos == 0 || haystack[pos - 1] == ' ') && (end == haystack.length() || u" .?!"_s.contains(haystack[end]));
+        }
+
+        if (found)
+        {
+          retval = 1;
+          auto buffer = strdup(qPrintable(mprg->comlist));
+          mprog_driver(buffer, mob, actor, obj, vo, nullptr, nullptr);
+          free(buffer);
+          if (selfpurge || isSet(mprog_cur_result, ReturnValue::eCH_DIED))
+            return retval;
         }
       }
     }
+
     if (next == nullptr && !done)
     {
       done = true;
       next = DC::getInstance()->mob_index[mob->mobdata->vnum_].mobspec;
     }
   }
+
   return retval;
 }
 
@@ -4084,7 +4011,7 @@ int DC::mprog_act_trigger(std::string buf, CharacterPtr mob, CharacterPtr ch,
                   curr->next = tmp_act;
             }
 
-            tmp_act->next = nullptr;
+            tmp_act->next = {};
             tmp_act->buf = str_dup( buf );
             tmp_act->ch  = ch;
             tmp_act->obj = obj;
@@ -4501,7 +4428,7 @@ void DC::update_mprog_throws(void)
 {
   mprog_throw_type *curr;
   mprog_throw_type *action;
-  mprog_throw_type *last = nullptr;
+  mprog_throw_type *last = {};
   CharacterPtr vict;
   ObjectPtr vobj;
   for (curr = g_mprog_throw_list; curr;)
@@ -4514,8 +4441,8 @@ void DC::update_mprog_throws(void)
       curr = curr->next;
       continue;
     }
-    vobj = nullptr;
-    vict = nullptr;
+    vobj = {};
+    vict = {};
 
     //		if (curr->data_num == -999)
     //			debugpoint();
@@ -4681,7 +4608,7 @@ int Character::oprog_speech_trigger(const char *txt)
     return ReturnValue::eFAILURE;
   }
 
-  CharacterPtr vmob = nullptr;
+  CharacterPtr vmob = {};
   ObjectPtr item;
 
   mprog_cur_result = ReturnValue::eSUCCESS;
@@ -4860,7 +4787,7 @@ int DC::oprog_rand_trigger(ObjectPtr item)
   if (item->carried_by)
     ch = item->carried_by;
   else
-    ch = nullptr;
+    ch = {};
   if (obj_index[item->vnum_].progtypes & RAND_PROG)
   {
     vmob = initiate_oproc(ch, item);
@@ -4880,7 +4807,7 @@ int DC::oprog_arand_trigger(ObjectPtr item)
   if (item->carried_by)
     ch = item->carried_by;
   else
-    ch = nullptr;
+    ch = {};
   if (obj_index[item->vnum_].progtypes & ARAND_PROG)
   {
     vmob = initiate_oproc(ch, item);
@@ -4978,8 +4905,8 @@ command_return_t Character::oprog_command_trigger(QString command, QString argum
     return ReturnValue::eFAILURE;
   }
 
-  CharacterPtr vmob = nullptr;
-  ObjectPtr item = nullptr;
+  CharacterPtr vmob = {};
+  ObjectPtr item = {};
   mprog_cur_result = ReturnValue::eFAILURE;
   QString buf;
   if (in_room >= 0)

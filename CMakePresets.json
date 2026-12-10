@@ -19,7 +19,7 @@
                 "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
                 "CMAKE_CXX_STANDARD": "26",
                 "CMAKE_CXX_STANDARD_REQUIRED": "ON",
-                "CMAKE_CXX_FLAGS": "-Wno-write-strings",
+                "CMAKE_CXX_FLAGS": "",
                 "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
                 "CMAKE_LINK_WARNING_AS_ERROR": "ON",
                 "CMAKE_LINKER_TYPE": "MOLD",
@@ -33,7 +33,7 @@
             "inherits": "debug",
             "cacheVariables": {
                 "TRACY_ENABLE": "ON",
-                "CMAKE_CXX_FLAGS": "-Wno-write-strings -I_deps/tracy-src/public/"
+                "CMAKE_CXX_FLAGS": "-I_deps/tracy-src/public/"
             }
         },
         {
@@ -42,7 +42,7 @@
             "description": "profile build using Ninja generator",
             "inherits": "debug",
             "cacheVariables": {
-                "CMAKE_CXX_FLAGS": "-Wno-write-strings -fprofile-instr-generate -fcoverage-mapping"
+                "CMAKE_CXX_FLAGS": "-fprofile-instr-generate -fcoverage-mapping"
             }
         },
         {
@@ -51,7 +51,8 @@
             "description": "release build using Ninja generator",
             "inherits": "debug",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_CXX_FLAGS": ""
             }
         },
         {

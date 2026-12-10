@@ -83,7 +83,7 @@ int number_or_name(char **name, int *num)
 int number_or_name(char **name, int *num)
 {
   unsigned i;
-  char *ppos = nullptr;
+  char *ppos = {};
   char number[MAX_INPUT_LENGTH];
 
   for (i = 0; i < strlen(*name); i++)
@@ -119,7 +119,7 @@ void do_mload(CharacterPtr ch, int rnum, int cnt)
 {
   if (!ch)
     return;
-  CharacterPtr mob = nullptr;
+  CharacterPtr mob = {};
   char buf[MAX_STRING_LENGTH];
   int i;
   if (cnt == 0)
@@ -137,7 +137,7 @@ void do_mload(CharacterPtr ch, int rnum, int cnt)
     ch->getDC()->mprog_load_trigger(mob);
     if (selfpurge)
     {
-      mob = nullptr;
+      mob = {};
     }
   }
 
@@ -185,7 +185,7 @@ void do_mload(CharacterPtr ch, int rnum, int cnt)
 
 obj_list_t oload(CharacterPtr ch, int rnum, int cnt, bool random)
 {
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   obj_list_t obj_list = {};
   std::string buf;
 
@@ -204,7 +204,7 @@ obj_list_t oload(CharacterPtr ch, int rnum, int cnt, bool random)
       randomize_object(obj);
     }
 
-    if (obj->obj_flags.type_flag == ITEM_MONEY && !ch->isImplementerPlayer())
+    if (obj->obj_flags.type_flag == ITEM_MONEY && !ch->isImplementorPlayer())
     {
       extract_obj(obj);
       ch->send("Denied.\n");
@@ -234,7 +234,7 @@ obj_list_t oload(CharacterPtr ch, int rnum, int cnt, bool random)
 
 void do_oload(CharacterPtr ch, int rnum, int cnt, bool random)
 {
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   char buf[MAX_STRING_LENGTH];
   int i;
 
@@ -252,7 +252,7 @@ void do_oload(CharacterPtr ch, int rnum, int cnt, bool random)
     }
 
     if ((obj->obj_flags.type_flag == ITEM_MONEY) &&
-        (ch->getLevel() < IMPLEMENTER))
+        (ch->getLevel() < IMPLEMENTOR))
     {
       extract_obj(obj);
       ch->sendln("Denied.");
@@ -621,9 +621,10 @@ command_return_t mob_stat(CharacterPtr ch, CharacterPtr k)
   if (k->isNonPlayer())
   {
     sprintf(buf,
-            "$3%s$R - $3Name$R: [%s]  $3VNum$R: %llu  $3In room:$R %d $3Mobile type:$R ",
+            "$3%s$R - $3Name$R: [%s]  $3VNum$R: %llu  $3QTY:$R %llu  $3In room:$R %d $3Mobile type:$R ",
             (k->isPlayer() ? "PC" : "MOB"), GET_NAME(k),
-            (k->isNonPlayer() ? k->mobdata->vnum_ : 0),
+            (k->isNonPlayer() ? k->mobdata->vnum_ : 0ULL),
+            (k->isNonPlayer() ? countMobsInWorld(k->mobdata->vnum_) : 0ULL),
             k->in_room == DC::NOWHERE ? -1 : DC::getInstance()->world[k->in_room].number);
 
     sprinttype(GET_MOB_TYPE(k), mob_types, buf2);
@@ -1380,10 +1381,7 @@ void do_start(CharacterPtr ch)
   ch->setLevel(1);
   GET_EXP(ch) = 1;
 
-  if (GET_TITLE(ch) == nullptr)
-  {
-    GET_TITLE(ch) = str_dup("is a virgin.");
-  }
+  GET_TITLE(ch) = "is a virgin.";
 
   sprintf(buf, "%s appears with an ear-splitting bang!", GET_SHORT(ch));
   ch->player->poofin = buf;
@@ -1462,7 +1460,7 @@ command_return_t do_repop(CharacterPtr ch, std::string arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_clear(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_clear(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int zone = DC::getInstance()->world[ch->in_room].zone;
@@ -1509,7 +1507,7 @@ int do_clear(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_linkdead(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_linkdead(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x = 0;
   char buf[100];
@@ -1536,7 +1534,7 @@ int do_linkdead(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_echo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_echo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];
@@ -1560,7 +1558,7 @@ int do_echo(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_restore(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_restore(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char buf[100];
@@ -1683,8 +1681,8 @@ public:
   QString mobname;
 };
 
-hunt_data *hunt_list = nullptr;
-hunt_items *hunt_items_list = nullptr;
+hunt_data *hunt_list = {};
+hunt_items *hunt_items_list = {};
 
 void check_end_of_hunt(hunt_data *h, bool forced = false)
 {
@@ -1746,7 +1744,7 @@ void check_end_of_hunt(hunt_data *h, bool forced = false)
     }
     send_info(buf);
 
-    hunt_data *hl, *p = nullptr;
+    hunt_data *hl, *p = {};
     for (hl = hunt_list; hl; hl = hl->next)
     {
       if (hl == h)
@@ -1764,7 +1762,7 @@ void check_end_of_hunt(hunt_data *h, bool forced = false)
   }
 }
 
-int do_huntclear(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_huntclear(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   arg = one_argument(arg, arg1);
@@ -1790,7 +1788,7 @@ int do_huntclear(CharacterPtr ch, char *arg, cmd_t cmd)
 
 void huntclear_item(ObjectPtr obj)
 {
-  hunt_items *hi, *hin, *hip = nullptr;
+  hunt_items *hi, *hin, *hip = {};
   for (hi = hunt_items_list; hi; hi = hin)
   {
     hin = hi->next;
@@ -1856,7 +1854,7 @@ void init_random_hunt_items(hunt_data *h)
 
 char *last_hunt_time(char *last_hunt)
 {
-  static char *time_of_last_hunt = nullptr;
+  static char *time_of_last_hunt = {};
   char buf[MAX_STRING_LENGTH];
 
   if (!time_of_last_hunt)
@@ -1871,11 +1869,11 @@ char *last_hunt_time(char *last_hunt)
   return time_of_last_hunt;
 }
 
-void begin_hunt(int item, int duration, int amount, char *huntname)
+void begin_hunt(int item, int duration, int amount, const char *huntname)
 { // time, itme, item
   hunt_data *n;
   char *tmp;
-  tm *pTime = nullptr;
+  tm *pTime = {};
   time_t ct;
 
 #ifdef LEAK_CHECK
@@ -2098,7 +2096,7 @@ void pulse_hunts()
   }
 }
 
-int do_showhunt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_showhunt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   std::string buf;
   hunt_data *h;
@@ -2151,7 +2149,7 @@ int do_showhunt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_huntstart(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_huntstart(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH], buf[MAX_INPUT_LENGTH];
 #ifdef TWITTER

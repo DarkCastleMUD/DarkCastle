@@ -15,16 +15,13 @@
  ***************************************************************************/
 /* $Id: spells.h,v 1.142 2015/06/14 02:38:12 pirahna Exp $ */
 
+#include "DC/types.h"
 #include <qtypes.h>
 #include <stdint.h>
 #include <map>
+#include <QList>
 
-#include "DC/structs.h" // uint8_t, int16_t
-
-class Character;
 enum class position_t : uint_fast8_t;
-template <typename T>
-class QList;
 
 #define MAX_BUF_LENGTH 240
 
@@ -49,18 +46,18 @@ public:
 
 class skill_stuff
 {
-  char *name_;
+  const char *name_;
   int difficulty_;
 
 public:
-  skill_stuff(char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
-  char *name(void) const { return name_; }
+  skill_stuff(const char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
+  const char *name(void) const { return name_; }
   int difficulty(void) const { return difficulty_; }
 };
 
 void barb_magic_resist(CharacterPtr ch, int old, int nw);
 skill_quest *find_sq(int sq);
-skill_quest *find_sq(char *);
+skill_quest *find_sq(const char *);
 int dam_percent(int learned, int damage);
 
 /*
@@ -429,8 +426,9 @@ int dam_percent(int learned, int damage);
 // bard
 #define SKILL_TROUBADOUR 440
 #define SKILL_MINISTREL 441
+#define SKILL_SUSTAIN 442
 
-#define SKILL_MAX 441
+#define SKILL_MAX 442
 
 // if you add a skill, make sure you update "skills[]" in spells.C
 // as well as SKILL_MAX
@@ -608,7 +606,8 @@ int dam_percent(int learned, int damage);
 #define OBJ_DAWNSWORD 4021
 #define OBJ_DURENDAL 4022
 #define SPELL_VAMPIRIC_AURA_TIMER 4023
-#define RESERVED_MAX 4023
+#define SKILL_SUSTAIN_TIMER 4024
+#define RESERVED_MAX 4024
 
 ///////////////////////////////////////////////////////////////////////
 
@@ -636,12 +635,12 @@ int dam_percent(int learned, int damage);
 ////////////////////////////////////////////////////////////////////////
 
 typedef int SPELL_FUN(uint8_t level, CharacterPtr ch,
-                      char *arg, int type,
+                      const char *arg, int type,
                       CharacterPtr tar_ch,
                       ObjectPtr tar_obj,
                       int skill);
 typedef int SPELL_FUN2(uint8_t level, CharacterPtr ch,
-                       char *arg, int type,
+                       const char *arg, int type,
                        CharacterPtr tar_ch,
                        ObjectPtr tar_obj,
                        int skill, quint64 mana_cost);
@@ -651,6 +650,8 @@ typedef int SPELL_FUN2(uint8_t level, CharacterPtr ch,
 // NOTE:  If you change this structure, keep in mind how it is used in guild.C
 // The min_level_XXX stuff MUST be updated in guild.C if you change this.  It is
 // using an offset from min_level_magic depending on class *(min_level_magic+2bytes)
+constexpr bool SUSTAINABLE = true;
+
 class spell_info_type
 {
 public:
@@ -658,12 +659,12 @@ public:
       : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer_(nullptr), spell_pointer2_(nullptr), difficulty_(difficulty)
   {
   }
-  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN *spell_pointer, int16_t difficulty)
-      : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer_(spell_pointer), difficulty_(difficulty)
+  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN *spell_pointer, int16_t difficulty, bool sustainable = false)
+      : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer_(spell_pointer), difficulty_(difficulty), sustainable_(sustainable)
   {
   }
-  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN2 *spell_pointer, int16_t difficulty)
-      : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer2_(spell_pointer), difficulty_(difficulty)
+  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN2 *spell_pointer, int16_t difficulty, bool sustainable = false)
+      : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer2_(spell_pointer), difficulty_(difficulty), sustainable_(sustainable)
   {
   }
   // spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, spell_gen2_t spell_pointer, int16_t difficulty)
@@ -677,6 +678,7 @@ public:
   SPELL_FUN *spell_pointer(void) const { return spell_pointer_; }
   int16_t difficulty(void) const { return difficulty_; }
   SPELL_FUN2 *spell_pointer2(void) const { return spell_pointer2_; }
+  bool sustainable(void) const { return sustainable_; }
 
 private:
   uint32_t beats_;              /* Waiting time after spell	*/
@@ -686,8 +688,8 @@ private:
   SPELL_FUN *spell_pointer_;    /* Function to call		*/
   int16_t difficulty_;          /* Spell difficulty */
   SPELL_FUN2 *spell_pointer2_;  /* Function to call		*/
+  bool sustainable_ = {};
 };
-extern const QList<spell_info_type> spell_info;
 
 #define SPELL_TYPE_SPELL 0
 #define SPELL_TYPE_POTION 1

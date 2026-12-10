@@ -81,7 +81,7 @@ const char *fillwords[] =
         "to",
         "\n"};
 
-int do_motd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_motd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   extern char motd[];
 
@@ -89,7 +89,7 @@ int do_motd(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_imotd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_imotd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   extern char imotd[];
 
@@ -127,7 +127,7 @@ public:
       command_duration_.stop();
       auto timediff = ((command_duration_.getDiff().tv_sec * 1000000.0) + command_duration_.getDiff().tv_usec) / 1000000.0;
       auto timediffStr = QString::number(timediff, 'f');
-      logentry(QStringLiteral("ch=%1 in=%2 cmd=\"%3\" rc=%4 reason=\"%5\" duration=%6").arg(ch_->getName()).arg(QString::number(ch_->in_room)).arg(command_).arg(QString::number(rc_)).arg(rc_reason_).arg(timediffStr), IMPLEMENTER, DC::LogChannel::LOG_PLAYER, ch_);
+      logentry(QStringLiteral("ch=%1 in=%2 cmd=\"%3\" rc=%4 reason=\"%5\" duration=%6").arg(ch_->getName()).arg(QString::number(ch_->in_room)).arg(command_).arg(QString::number(rc_)).arg(rc_reason_).arg(timediffStr), IMPLEMENTOR, DC::LogChannel::LOG_PLAYER, ch_);
     }
   }
 
@@ -202,6 +202,20 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
   auto command = pcomm_list.value(0).toLower();
   pcomm_list.pop_front();
   auto command_arguments = pcomm_list.join(' ');
+  if (command_arguments.length() > MAX_STRING_LENGTH - 192)
+  {
+    logmisc(u"input by %1 size %2 exceeds %3"_s.arg(name_).arg(command_arguments.length()).arg(MAX_STRING_LENGTH - 192));
+    command_arguments.truncate(MAX_STRING_LENGTH - 192);
+    qsizetype trailing_dollars = 0;
+    while (trailing_dollars < command_arguments.length() && command_arguments[command_arguments.length() - 1 - trailing_dollars] == '$')
+    {
+      trailing_dollars++;
+    }
+    if (trailing_dollars % 2)
+    {
+      command_arguments.chop(1);
+    }
+  }
 
   if (command.isEmpty())
   {
@@ -226,7 +240,7 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
   auto found = DC::getInstance()->CMD_.find(command);
   if (found.has_value())
   {
-    if (getLevel() >= found->getMinimumLevel() && (found->getFunction1() != nullptr || found->getFunction1b() != nullptr || found->getFunction2() != nullptr || found->getFunction3() != nullptr))
+    if (getLevel() >= found->getMinimumLevel() && (found->getFunction1() != nullptr || found->getFunction2() != nullptr || found->getFunction3() != nullptr))
     {
       if (found->getMinimumLevel() == GIFTED_COMMAND)
       {
@@ -395,7 +409,7 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
         break;
 
       case CommandType::implementors_only:
-        if (player == nullptr || getLevel() < IMPLEMENTER)
+        if (player == nullptr || getLevel() < IMPLEMENTOR)
         {
           return logcmd.setReturn(ReturnValue::eFAILURE, QStringLiteral("implementor only"));
         }
@@ -405,7 +419,7 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
         break;
       }
 
-      if ((found->getFunction1() || found->getFunction1b()) && command_arguments.length() > MAX_STRING_LENGTH - 81)
+      if (found->getFunction1() && command_arguments.length() > MAX_STRING_LENGTH - 81)
       {
         logmisc(u"input buffer by %1 size %2 exceeds %3"_s.arg(name_).arg(command_arguments.length()).arg(MAX_STRING_LENGTH - 81));
         command_arguments.truncate(MAX_STRING_LENGTH - 81);
@@ -414,14 +428,9 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
       // Normal dispatch
       if (found->getFunction1())
       {
-        auto c = strdup(command_arguments.toStdString().c_str());
+        command_arguments.truncate(MAX_INPUT_LENGTH - 1);
+        auto c = strdup(qPrintable(command_arguments));
         retval = (*(found->getFunction1()))(this, c, found->getNumber());
-        free(c);
-      }
-      else if (found->getFunction1b())
-      {
-        auto c = strdup(command_arguments.toStdString().c_str());
-        retval = (*(found->getFunction1b()))(this, c, found->getNumber());
         free(c);
       }
       else if (found->getFunction2())
@@ -628,12 +637,12 @@ int search_block(QString needle, QStringList list, bool exact)
     for (auto i = 0; i < list.size(); i++)
     {
       auto haystack = list[i];
-      if (haystack.size() == 0 && needle.size() == 0)
+      if (haystack.isEmpty() && needle.isEmpty())
       {
         return i;
       }
 
-      if (needle.size() > 0 && !haystack.compare(needle))
+      if (!needle.isEmpty() && haystack.startsWith(needle))
       {
         return i;
       }
@@ -667,7 +676,7 @@ int search_blocknolow(char *arg, const char **list, bool exact)
   return (-1);
 }
 
-int do_boss(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_boss(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[200];
   int x;
@@ -823,6 +832,13 @@ bool is_number(QString str)
 // Multiline arguments, used for mobprogs
 char *one_argument_long(char *argument, char *first_arg)
 {
+  if (!argument)
+  {
+    if (first_arg)
+      *first_arg = {};
+    return {};
+  }
+
   int begin, look_at;
   bool end = false;
   begin = 0;
@@ -932,6 +948,17 @@ char *one_argument(char *argument, char *first_arg)
   } while (fill_word(first_arg));
 
   return (argument + begin);
+}
+
+QString one_argument(QString argument, QString *first_arg)
+{
+  if (!first_arg)
+    return argument;
+
+  auto arguments = argument.trimmed().split(' ');
+  *first_arg = arguments.value(0);
+  arguments.removeFirst();
+  return arguments.join(' ');
 }
 
 const char *one_argument(const char *argument, char *first_arg)
@@ -1153,11 +1180,10 @@ std::tuple<std::string, std::string> last_argument(std::string arguments)
 std::tuple<QString, QString> last_argument(QString argumentStr)
 {
   auto arguments = argumentStr.trimmed().split(' ');
-  auto arg1 = arguments.value(0);
-  if (!arguments.isEmpty())
-    arguments.removeFirst();
-  auto remaining = arguments.join(' ');
-  return {arg1, remaining};
+  if (arguments.isEmpty())
+    return {};
+  auto last_arg = arguments.takeLast();
+  return {last_arg, arguments.join(' ').trimmed()};
 }
 
 /* return first 'word' plus trailing substring of input std::string */
@@ -1320,7 +1346,7 @@ bool Character::can_use_command(cmd_t cmd)
 
 void pulse_command_lag()
 {
-  command_lag *cmdl{}, *cmdlp = nullptr, *cmdlnext = nullptr;
+  command_lag *cmdl{}, *cmdlp = nullptr, *cmdlnext = {};
 
   for (cmdl = DC::getInstance()->getCommandLag(); cmdl; cmdl = cmdlnext)
   {

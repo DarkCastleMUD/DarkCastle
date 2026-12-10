@@ -79,13 +79,14 @@
 #include "DC/levels.h"
 #include "DC/structs.h"
 #include "DC/timeinfo.h"
+#include "DC/sustain.h"
 
 #define MAX_CHAMP_DEATH_MESSAGE 14
 
 CharacterPtr combat_list{};
 CharacterPtr combat_next_dude{};
 
-char *champ_death_messages[] =
+const char *champ_death_messages[] =
     {
         /*1*/ "\n##Somewhere a village has been deprived of their idiot.\n",
         "\n##Don't feel bad %s. A lot of people have no talent!\n",
@@ -334,7 +335,7 @@ void DC::perform_violence(void)
       {
         // if this happened, most likely the mob died somehow during the proc and didn't return ReturnValue::eCH_DIED and is
         // now invalid memory.  report what class we were and return
-        logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "Crash bug!!!!  fight.cpp last_class changed (%d) Mob=%d", last_class, last_virt);
+        logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "Crash bug!!!!  fight.cpp last_class changed (%d) Mob=%d", last_class, last_virt);
         break;
       }
       // DEBUG CODE
@@ -943,7 +944,7 @@ bool do_frostshield(CharacterPtr ch, CharacterPtr vict)
 {
   if (!ch || !vict)
   {
-    logentry(QStringLiteral("Null ch or vict sent to do_frostshield"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict sent to do_frostshield"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return (false);
   }
   if (!IS_AFFECTED(vict, AFF_FROSTSHIELD))
@@ -970,7 +971,7 @@ int do_lightning_shield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict)
   {
-    logentry(QStringLiteral("Null ch or vict sent to do_lightning_shield"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict sent to do_lightning_shield"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return ReturnValue::eFAILURE | ReturnValue::eINTERNAL_ERROR;
   }
 
@@ -1052,7 +1053,7 @@ int do_vampiric_aura(CharacterPtr ch, CharacterPtr vict)
 {
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_vampiric_aura!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_vampiric_aura!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1085,7 +1086,7 @@ int do_fireshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_fireshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_fireshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1174,7 +1175,7 @@ int do_acidshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_acidshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_acidshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -1259,7 +1260,7 @@ int do_boneshield(CharacterPtr ch, CharacterPtr vict, int dam)
 
   if (!ch || !vict || ch == vict)
   {
-    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_boneshield!"), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch or vict, or ch==vict sent to do_boneshield!"), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     abort();
   }
 
@@ -2569,7 +2570,7 @@ int DC::damage(CharacterPtr ch, CharacterPtr victim, int dam, int weapon_type, i
 
   int pre_stoneshield_dam = 0;
   std::stringstream string1;
-  affected_type *pspell = nullptr;
+  affected_type *pspell = {};
   if (!victim->isImmortalPlayer() && dam > 0 && typeofdamage == DAMAGE_TYPE_PHYSICAL &&
       ((pspell = victim->affected_by_spell(SPELL_STONE_SHIELD)) ||
        (pspell = victim->affected_by_spell(SPELL_GREATER_STONE_SHIELD))))
@@ -2889,8 +2890,7 @@ int DC::damage(CharacterPtr ch, CharacterPtr victim, int dam, int weapon_type, i
 
 // this function deals damage in noncombat situations (falls, drowning, etc.)
 // returns standard returnvals.h return codes
-int noncombat_damage(CharacterPtr ch, int dam, char *char_death_msg,
-                     char *room_death_msg, char *death_log_msg, int type)
+int noncombat_damage(CharacterPtr ch, int dam, const char *char_death_msg, const char *room_death_msg, const char *death_log_msg, int type)
 {
   int kill_type = TYPE_CHOOSE;
 
@@ -3186,6 +3186,12 @@ void set_cantquit(CharacterPtr ch, CharacterPtr vict, bool forced)
 
   if (realvict == realch) // killing your own pet was giving you a CQ
     return;
+
+  if (is_pkill(realch, realvict))
+  {
+    sustain_delay(realch);
+    sustain_delay(realvict);
+  }
 
   if (!realch->fighting)
     SET_BIT(realch->combat, COMBAT_ATTACKER);
@@ -4045,7 +4051,7 @@ bool check_dodge(CharacterPtr ch, CharacterPtr victim, int attacktype, bool disp
 /*
  * Load fighting messages into memory.
  */
-void load_messages(char *file, int base)
+void load_messages(const char *file, int base)
 {
   FILEPtr fl;
   int i, type;
@@ -4240,7 +4246,7 @@ void stop_fighting(CharacterPtr ch, int clearlag)
 
   if (!ch)
   {
-    logentry(QStringLiteral("Null ch in stop_fighting.  This would have crashed us."), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+    logentry(QStringLiteral("Null ch in stop_fighting.  This would have crashed us."), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
     return;
   }
 
@@ -4429,7 +4435,7 @@ static constexpr quint64 MAX_PC_CORPSE_TIME = 30;
 void make_corpse(CharacterPtr ch)
 {
   ObjectPtr corpse{}, o{}, o_in_container{}, next_o_in_container{};
-  ObjectPtr money{}, next_obj{};
+  ObjectPtr next_obj{};
 
   char buf[MAX_STRING_LENGTH]{};
   int i{};
@@ -4557,14 +4563,14 @@ void make_corpse(CharacterPtr ch)
 
     if (ch->getGold() > 0)
     {
-      money = create_money(ch->getGold());
+      auto money = create_money(ch->getGold());
       ch->setGold(0);
       obj_to_obj(money, corpse);
     }
 
     if (ch->isNonPlayer() && ch->getLevel() > 60 && number(1, 100) > 90) // 10%
     {
-      ObjectPtr recipeitem = nullptr;
+      ObjectPtr recipeitem = {};
       int rarity = number(1, 100);
       auto itemtype = number(0, 1);
       if (rarity > 95) // 96-100 5%
@@ -4678,7 +4684,7 @@ void make_corpse(CharacterPtr ch)
 void make_dust(CharacterPtr ch)
 {
   ObjectPtr o, tmp_o, blah;
-  ObjectPtr money, next_obj;
+  ObjectPtr next_obj;
   int i;
 
   for (i = 0; i < MAX_WEAR; i++)
@@ -4687,7 +4693,7 @@ void make_dust(CharacterPtr ch)
 
   if (ch->getGold() > 0)
   {
-    money = create_money(ch->getGold());
+    auto money = create_money(ch->getGold());
     ch->setGold(0);
     obj_to_room(money, ch->in_room);
   }
@@ -5048,7 +5054,7 @@ void make_heart(CharacterPtr ch, CharacterPtr vict)
 void death_cry(CharacterPtr ch)
 {
   int door, was_in;
-  char *message;
+  const char *message;
 
   act("Your blood freezes as you hear $n's death cry.",
       ch, 0, 0, TO_ROOM, 0);
@@ -5418,7 +5424,7 @@ void raw_kill(CharacterPtr ch, CharacterPtr victim)
   DC::getInstance()->incrementZoneDiedTick(DC::getInstance()->world[victim->in_room].zone);
 
   victim->setStanding();
-  int retval = ch->getDC()->mprog_death_trigger(victim, ch);
+  int retval = DC::getInstance()->mprog_death_trigger(victim, ch);
   if (SOMEONE_DIED(retval))
     return;
   victim->setDead();
@@ -5993,12 +5999,12 @@ CharacterPtr loop_followers(follow_type **f)
     *f = (*f)->next;
   }
   else
-    tmp_ch = nullptr;
+    tmp_ch = {};
 
   return (tmp_ch);
 }
 
-char *elem_type[] =
+const char *elem_type[] =
     {
         "$B$4stream of flame$R",
         "$B$3shards of ice$R",
@@ -6013,7 +6019,7 @@ void DC::dam_message(int dam, CharacterPtr ch, CharacterPtr victim, int w_type, 
           "bite", "sting", "crush"};
 
   char buf1[MAX_STRING_LENGTH], buf2[MAX_STRING_LENGTH], buf3[MAX_STRING_LENGTH];
-  char *vs, *vp, *vx;
+  const char *vs, *vp, *vx;
   const char *attack = 0;
   char punct;
   char modstring[200];
@@ -6766,7 +6772,7 @@ void do_pkill(CharacterPtr ch, CharacterPtr victim, int type, bool vict_is_attac
   if (IS_AFFECTED(victim, AFF_CHAMPION) && ch && ch != victim)
   {
     REMBIT(victim->affected_by, AFF_CHAMPION);
-    ObjectPtr obj = nullptr;
+    ObjectPtr obj = {};
     if (!(obj = get_obj_in_list_num(CHAMPION_ITEM, victim->carrying)))
     {
       logentry(QStringLiteral("Champion without the flag, no bueno amigo!"), IMMORTAL, DC::LogChannel::LOG_BUG);
@@ -6803,8 +6809,8 @@ void arena_kill(CharacterPtr ch, CharacterPtr victim, int type)
 
   char killer_message[MAX_STRING_LENGTH];
   //  CharacterPtr i;
-  clan_data *ch_clan = nullptr;
-  clan_data *victim_clan = nullptr;
+  clan_data *ch_clan = {};
+  clan_data *victim_clan = {};
   int eliminated = 1;
   void move_player_home(CharacterPtr victim);
 
@@ -6817,7 +6823,7 @@ void arena_kill(CharacterPtr ch, CharacterPtr victim, int type)
   // Kill mobs outright
   if (victim->isNonPlayer())
   {
-    ch->getDC()->mprog_death_trigger(victim, ch);
+    DC::getInstance()->mprog_death_trigger(victim, ch);
     remove_nosave(victim);
     extract_char(victim, true);
     return;
@@ -7091,9 +7097,9 @@ int can_be_attacked(CharacterPtr ch, CharacterPtr vict)
         return true;
     }
     /* Imps ignore safe flags  */
-    if (ch->isPlayer() && (ch->getLevel() == IMPLEMENTER))
+    if (ch->isPlayer() && (ch->getLevel() == IMPLEMENTOR))
     {
-      vict->sendln("There is no safe haven from an angry IMPLEMENTER!");
+      vict->sendln("There is no safe haven from an angry IMPLEMENTOR!");
       return true;
     }
 
@@ -7461,7 +7467,7 @@ int is_fighting_mob(CharacterPtr ch)
   return 0;
 }
 
-int do_flee(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_flee(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i, attempt, retval, escape = 0;
   CharacterPtr chTemp{};
@@ -7576,6 +7582,7 @@ int do_flee(CharacterPtr ch, char *argument, cmd_t cmd)
             }
           } // for
 
+          sustain_delay(ch);
           return ReturnValue::eSUCCESS;
         }
         else

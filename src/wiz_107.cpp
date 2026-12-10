@@ -20,7 +20,7 @@
 #include "DC/common.h"
 #include "DC/levels.h"
 
-int do_archive(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_archive(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[50];
   CharacterPtr victim;
@@ -57,7 +57,7 @@ int do_archive(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_unarchive(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_unarchive(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[50];
   argument = one_argument(argument, name);
@@ -141,7 +141,7 @@ command_return_t Character::do_snoop(QStringList arguments, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (victim->getLevel() == IMPLEMENTER)
+  if (victim->getLevel() == IMPLEMENTOR)
   {
     sendln("What are you!? Crazy! You can't snoop an Imp.");
     victim->sendln(QStringLiteral("%1 failed snooping you.").arg(getName()));
@@ -167,7 +167,7 @@ command_return_t Character::do_snoop(QStringList arguments, cmd_t cmd)
   sendln("Ok.");
 
   if (this->desc->snooping)
-    this->desc->snooping->snoop_by = nullptr;
+    this->desc->snooping->snoop_by = {};
 
   this->desc->snooping = victim->desc;
   victim->desc->snoop_by = this->desc;
@@ -175,7 +175,7 @@ command_return_t Character::do_snoop(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_stealth(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_stealth(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -198,7 +198,7 @@ int do_stealth(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_send(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_send(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   CharacterPtr vict;

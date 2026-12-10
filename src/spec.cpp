@@ -19,8 +19,8 @@ enum class cmd_t;
 class spec_data
 {
 public:
-  char *name;
-  char *description;
+  const char *name;
+  const char *description;
   int pcclass;
   int skills[10];
 };
@@ -30,7 +30,7 @@ const spec_data spec_list[] =
         {"Blah", "Blehe", 1, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
         {nullptr, nullptr, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}};
 
-int do_spec(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_spec(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   char arg[MAX_INPUT_LENGTH];

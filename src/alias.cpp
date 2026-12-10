@@ -16,7 +16,6 @@
 #include <qtypeinfo.h>
 #include <qtypes.h>
 #include <string>
-#include <utility>
 
 #include "DC/character.h"
 #include "DC/returnvals.h"
@@ -29,7 +28,6 @@
 #include "DC/isr.h"
 #include "DC/mobile.h"
 #include "DC/structs.h"
-#include "DC/player.h"
 
 command_return_t Character::do_alias(QStringList arguments, cmd_t cmd)
 {

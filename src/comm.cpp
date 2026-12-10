@@ -97,6 +97,7 @@
 #include "DC/SSH.h"
 #include "DC/character.h"
 #include "DC/memory.h"
+#include "DC/sustain.h"
 
 class multiplayer
 {
@@ -166,7 +167,7 @@ Database db;
 void short_activity();
 void skip_spaces(char **string);
 char *any_one_arg(char *argument, char *first_arg);
-char *calc_color(int hit, int max_hit);
+const char *calc_color(int hit, int max_hit);
 QByteArray get_from_q(std::queue<QByteArray> &input_queue);
 void signal_setup(void);
 int new_descriptor(int s);
@@ -181,7 +182,6 @@ void report_debug_logging();
 
 /* extern fcnts */
 void pulse_takeover(void);
-void zone_update(void);
 void point_update(void); /* In limits.c */
 void food_update(void);  /* In limits.c */
 void object_activity(quint64 pulse_type);
@@ -1091,6 +1091,7 @@ void DC::heartbeat(void)
   {
     pulse_timer = DC::PULSE_TIMER;
     check_timer();
+    sustain_update();
 
     PerfTimers["affect"].start();
     affect_update(DC::PULSE_TIMER);
@@ -1283,7 +1284,7 @@ void telnet_ga(Connection *d)
   SEND_TO_Q(QByteArray(go_ahead), d);
 }
 
-int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_lastprompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch->getLastPrompt().isEmpty())
     ch->sendln("Last prompt: unset");
@@ -1293,7 +1294,7 @@ int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_prompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_prompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   while (*arg == ' ')
     arg++;
@@ -1332,7 +1333,7 @@ int do_prompt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *calc_color_align(int align)
+const char *calc_color_align(int align)
 {
   if (align <= -351)
     return BOLD RED;
@@ -1345,7 +1346,7 @@ char *calc_color_align(int align)
   return BOLD GREEN;
 }
 
-char *calc_color(int hit, int max_hit)
+const char *calc_color(int hit, int max_hit)
 {
   /* damn whiney players
   int percentage = hit * 100 / max_hit;
@@ -1374,7 +1375,7 @@ char *calc_color(int hit, int max_hit)
   return GREEN;
 }
 
-char *cond_txtz[] = {
+const char *cond_txtz[] = {
     "excellent condition",
     "a few scratches",
     "slightly hurt",
@@ -1384,7 +1385,7 @@ char *cond_txtz[] = {
     "near death",
     "dead as a doornail"};
 
-char *cond_txtc[] = {
+const char *cond_txtc[] = {
     BOLD GREEN "excellent condition" NTEXT,
     GREEN "a few scratches" NTEXT,
     BOLD YELLOW "slightly hurt" NTEXT,
@@ -1484,7 +1485,7 @@ CharacterPtr get_charmie(CharacterPtr ch)
       if (IS_AFFECTED(k->follower, AFF_CHARM))
         return k->follower;
 
-  return nullptr;
+  return {};
 }
 
 void write_to_q(QByteArray txt, std::queue<QByteArray> &input_queue)
@@ -1518,7 +1519,7 @@ void flush_queues(class Connection *d)
 
 void DC::free_buff_pool_from_memory(void)
 {
-  txt_block *curr = nullptr;
+  txt_block *curr = {};
 
   while (bufpool)
   {
@@ -1902,11 +1903,11 @@ int process_input(class Connection *t)
     {
       if (t->character && GET_NAME(t->character))
       {
-        logsocket(u"Connection broken by peer %1 playing %2."_s.arg(t->getPeerAddress().toString()).arg(GET_NAME(t->character)));
+        // logsocket(u"Connection broken by peer %1 playing %2."_s.arg(t->getPeerAddress().toString()).arg(GET_NAME(t->character)));
       }
       else
       {
-        logsocket(u"Connection broken by peer %1 not playing a character."_s.arg(t->getPeerAddress().toString()));
+        // logsocket(u"Connection broken by peer %1 not playing a character."_s.arg(t->getPeerAddress().toString()));
       }
 
       return -1;
@@ -1938,9 +1939,9 @@ int process_input(class Connection *t)
     {
       write_to_descriptor(t->descriptor, buffer);
     }
-    qDebug("[%s](%lld)", qPrintable(makePrintable(t->inbuf)), t->inbuf.size());
-    // Keep looping until client sends us a \n or
-    // if read() above has nothing then we return
+    // qDebug("[%s](%lld)", qPrintable(makePrintable(t->inbuf)), t->inbuf.size());
+    //  Keep looping until client sends us a \n or
+    //  if read() above has nothing then we return
   } while (t->inbuf.indexOf('\n') == -1);
 
   do
@@ -2062,7 +2063,7 @@ int process_input(class Connection *t)
   // see if there's another newline in the input buffer
 
     read_point = ptr = nl_pos;
-    for (nl_pos = nullptr; *ptr && !nl_pos; ptr++)
+    for (nl_pos = {}; *ptr && !nl_pos; ptr++)
       if (ISNEWL(*ptr) || (t->connected != Connection::states::WRITE_BOARD && t->connected != Connection::states::EDITING && t->connected != Connection::states::EDIT_MPROG && *ptr == '|'))
         nl_pos = ptr;
 
@@ -2152,12 +2153,12 @@ int close_socket(class Connection *d)
 
   /* Forget snooping */
   if (d->snooping)
-    d->snooping->snoop_by = nullptr;
+    d->snooping->snoop_by = {};
 
   if (d->snoop_by)
   {
     SEND_TO_Q("Your victim is no longer among us.\n", d->snoop_by);
-    d->snoop_by->snooping = nullptr;
+    d->snoop_by->snooping = {};
   }
 
   // Force descriptors to send tilde (~) or "/s" to finish in-progress edits
@@ -2195,7 +2196,7 @@ int close_socket(class Connection *d)
       {
         logsocket(QStringLiteral("%1@%2 has disconnected from room %3.").arg(d->character->getName()).arg(d->getPeerFullAddressString()).arg(DC::getInstance()->world[d->character->in_room].number));
       }
-      d->character->desc = nullptr;
+      d->character->desc = {};
     }
     else
     {
@@ -2273,7 +2274,7 @@ void report_debug_logging()
 
 void DC::crash_hotboot(void)
 {
-  class Connection *d = nullptr;
+  class Connection *d = {};
   extern int try_to_hotboot_on_crash;
   extern int died_from_sigsegv;
 
@@ -2354,7 +2355,7 @@ void unrestrict_game(int sig)
 
   logentry(QStringLiteral("Received SIGUSR2 - completely unrestricting game (emergent)"),
            ANGEL, DC::LogChannel::LOG_GOD);
-  ban_list = nullptr;
+  ban_list = {};
   restrict = 0;
   num_invalid = 0;
 }
@@ -2416,7 +2417,7 @@ void signal_handler(int signal, siginfo_t *si, void *)
   }
   if (signal == SIGHUP)
   {
-    char **new_argv = nullptr;
+    char **new_argv = {};
     extern int do_not_save_corpses;
     do_not_save_corpses = 1;
     send_to_all(QStringLiteral("Hot reboot by SIGHUP.\n"));
@@ -2455,7 +2456,7 @@ void signal_setup(void)
   sahup.sa_sigaction = signal_handler;
   sigemptyset(&sahup.sa_mask);
   sahup.sa_flags = SA_SIGINFO;
-  sahup.sa_restorer = nullptr;
+  sahup.sa_restorer = {};
   sigaction(SIGHUP, &sahup, nullptr);
 
   my_signal(SIGTERM, hupsig);
@@ -2511,7 +2512,7 @@ void record_msg(QString messg, CharacterPtr ch)
   }
 }
 
-int do_awaymsgs(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_awaymsgs(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int lines = 0;
   QString tmp;
@@ -2651,7 +2652,7 @@ void send_info(const char *messg)
     }
 }
 
-void send_to_outdoor(char *messg)
+void send_to_outdoor(const char *messg)
 {
   class Connection *i;
 
@@ -2662,9 +2663,9 @@ void send_to_outdoor(char *messg)
           SEND_TO_Q(messg, i);
 }
 
-void send_to_zone(char *messg, int zone)
+void send_to_zone(const char *messg, int zone)
 {
-  class Connection *i = nullptr;
+  class Connection *i = {};
   if (messg)
   {
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
@@ -2679,7 +2680,7 @@ void send_to_zone(char *messg, int zone)
 
 void send_to_room(QString messg, room_t room, bool awakeonly, CharacterPtr nta)
 {
-  CharacterPtr i = nullptr;
+  CharacterPtr i = {};
 
   // If a megaphone goes off when in someone's inventory this happens
   if (room == DC::NOWHERE)
@@ -2799,7 +2800,7 @@ void warn_if_duplicate_ip(CharacterPtr ch)
   }
 }
 
-int do_editor(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_editor(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (argument == 0)
@@ -2861,7 +2862,7 @@ Proxy::Proxy(QString h)
     else
     {
       inet_protocol_family = inet_protocol_family_t::UNRECOGNIZED;
-      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Unrecognized PROXY inet protocol family in arg2 [%1]").arg(arg2).toStdString().c_str());
+      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Unrecognized PROXY inet protocol family in arg2 [%1]").arg(arg2));
     }
   }
 
@@ -2883,7 +2884,7 @@ Proxy::Proxy(QString h)
     source_port = arg5.toUInt(&ok);
     if (!ok)
     {
-      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Invalid source port [%1]").arg(arg5).toStdString().c_str());
+      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Invalid source port [%1]").arg(arg5));
       return;
     }
   }
@@ -2896,7 +2897,7 @@ Proxy::Proxy(QString h)
     destination_port = arg6.toUInt(&ok);
     if (!ok)
     {
-      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Invalid source port [%1]").arg(arg6).toStdString().c_str());
+      logf(IMMORTAL, DC::LogChannel::LOG_BUG, QStringLiteral("Invalid source port [%1]").arg(arg6));
       return;
     }
 

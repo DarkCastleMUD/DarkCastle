@@ -1,14 +1,14 @@
 #pragma once
-/* Set eq stuff. defines. */
+#include <QString>
 
 class set_data
 {
 public:
-  char *SetName;
+  QString SetName;
   int amount;
   int vnum[19];
-  char *Set_Wear_Message;
-  char *Set_Remove_Message;
+  QString Set_Wear_Message;
+  QString Set_Remove_Message;
 };
 
 #define BASE_SETS 1400
@@ -33,5 +33,3 @@ public:
 #define SET_TRAPPINGS 18
 #define SET_FINERY 19
 #define SET_MAX 1419
-
-extern const set_data set_list[];

@@ -34,7 +34,7 @@
 
 int get_number(char **name);
 
-int do_zoneexits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_zoneexits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   //  try
   // {
@@ -161,7 +161,7 @@ int do_zoneexits(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_purloin(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_purloin(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char bufName[200], *pBuf;
   ObjectPtr k;
@@ -223,7 +223,7 @@ int do_purloin(CharacterPtr ch, char *argument, cmd_t cmd)
 
     if (j == nIndex)
     {
-      CharacterPtr vict = nullptr;
+      CharacterPtr vict = {};
       if (k->carried_by)
       {
         vict = k->carried_by;
@@ -271,10 +271,10 @@ int do_purloin(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_set(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   //   renamed the command "setup" so don't need this anymore
-  //    void do_mortal_set(CharacterPtr ch, char *argument, cmd_t cmd);
+  //    void do_mortal_set(CharacterPtr ch, const char *argument, cmd_t cmd);
   //
   //    if(!ch->isImmortalPlayer() || ch->isNonPlayer()) {
   //      do_mortal_set(ch, argument, cmd);
@@ -341,7 +341,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (vict->isPlayer() && (vict->getLevel() == IMPLEMENTER) && (GET_NAME(vict) != GET_NAME(ch)))
+  if (vict->isPlayer() && (vict->getLevel() == IMPLEMENTOR) && (GET_NAME(vict) != GET_NAME(ch)))
   {
     ch->sendln("Forget it dweeb.");
     return ReturnValue::eFAILURE;
@@ -375,7 +375,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set age of victim */
     vict->player->time.birth =
         time(0) - (int32_t)value * (int32_t)SECS_PER_MUD_YEAR;
@@ -388,7 +388,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("Sex must be 'm','f' or 'n'.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set sex of victim */
     switch (*buf)
     {
@@ -419,7 +419,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
                    ch);
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set class of victim */
     switch (*buf)
     {
@@ -479,7 +479,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("That level is higher than you!");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set level of victim */
     vict->setLevel(value);
     DC::getInstance()->update_wizlist(vict);
@@ -488,7 +488,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 4: /* height */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set height of victim */
     vict->height = value;
   }
@@ -496,7 +496,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 5: /* weight */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set weight of victim */
     vict->weight = value;
   }
@@ -510,7 +510,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 26.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original strength of victim */
     vict->raw_str = value;
   }
@@ -529,7 +529,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 26.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original INT of victim */
     vict->raw_intel = value;
     redo_mana(vict);
@@ -545,7 +545,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 26.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original WIS of victim */
     vict->raw_wis = value;
   }
@@ -559,7 +559,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 26.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original DEX of victim */
     vict->raw_dex = value;
   }
@@ -573,7 +573,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 26.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original CON of victim */
     vict->raw_con = value;
     redo_hitpoints(vict);
@@ -582,7 +582,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 12: /* gold */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original gold of victim */
     vict->setGold(value);
   }
@@ -600,7 +600,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 14: /* mana */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original mana of victim */
     vict->raw_mana = value;
     redo_mana(vict);
@@ -609,7 +609,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 15: /* hit */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original hit of victim */
     vict->raw_hit = value;
     redo_hitpoints(vict);
@@ -618,7 +618,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   case 16: /* move */
   {
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original move of victim */
     vict->raw_move = value;
   }
@@ -631,7 +631,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
     value = atoi(buf);
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original sessions of victim */
     vict->player->practices = value;
   }
@@ -645,7 +645,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 1000.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original alignment of victim */
     vict->alignment = value;
   }
@@ -659,7 +659,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 101.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original thirst of victim */
     vict->conditions[THIRST] = value;
   }
@@ -673,7 +673,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 101.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original drunk of victim */
     vict->conditions[DRUNK] = value;
   }
@@ -687,7 +687,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("and less than 101.");
       return ReturnValue::eFAILURE;
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     /* set original full of victim */
     vict->conditions[FULL] = value;
   }
@@ -710,7 +710,7 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
         break;
       }
     }
-    logentry(buf2, IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(buf2, IMPLEMENTOR, DC::LogChannel::LOG_GOD);
   }
   break;
   case 23: /* bank */
@@ -721,11 +721,11 @@ int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
   break;
   case 24: /* platinum */
   {
-    if (ch->getLevel() == IMPLEMENTER)
+    if (ch->getLevel() == IMPLEMENTOR)
     {
       uint32_t before_plat = GET_PLATINUM(vict);
       GET_PLATINUM(vict) = atoi(buf);
-      logf(IMPLEMENTER, DC::LogChannel::LOG_GOD, "%s sets %s's platinum from %u to %u.",
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_GOD, "%s sets %s's platinum from %u to %u.",
            GET_NAME(ch), GET_NAME(vict), before_plat, GET_PLATINUM(vict));
     }
   }

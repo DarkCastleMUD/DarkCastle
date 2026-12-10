@@ -64,7 +64,7 @@ bool many_charms(CharacterPtr ch);
 // Marauder proc uses this
 int call_for_help_in_room(CharacterPtr ch, int iFriendId)
 {
-  CharacterPtr ally = nullptr;
+  CharacterPtr ally = {};
   int friends = 0;
 
   if (!ch)
@@ -108,8 +108,8 @@ int call_for_help_in_room(CharacterPtr ch, int iFriendId)
 // Several procs use this
 int protect(CharacterPtr ch, int iFriendId)
 {
-  CharacterPtr ally = nullptr;
-  CharacterPtr tmp_ch = nullptr;
+  CharacterPtr ally = {};
+  CharacterPtr tmp_ch = {};
   int retval;
 
   if (!ch)
@@ -164,7 +164,7 @@ int protect(CharacterPtr ch, int iFriendId)
 // Pagoda place uses this
 CharacterPtr find_random_player_in_room(CharacterPtr ch)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int count = 0;
 
   // Count the number of players in room
@@ -173,7 +173,7 @@ CharacterPtr find_random_player_in_room(CharacterPtr ch)
       count++;
 
   if (!count) // no players
-    return nullptr;
+    return {};
 
   // Pick a random one
   count = number(1, count);
@@ -188,7 +188,7 @@ CharacterPtr find_random_player_in_room(CharacterPtr ch)
         return vict;
     }
   // we should never get here
-  return nullptr;
+  return {};
 }
 
 // Call this for any "area effect" damage you want to do to all the
@@ -197,8 +197,8 @@ CharacterPtr find_random_player_in_room(CharacterPtr ch)
 // and the call this function to deal the damage you want to do
 void damage_all_players_in_room(CharacterPtr ch, int damage)
 {
-  CharacterPtr vict = nullptr;
-  CharacterPtr next_vict = nullptr;
+  CharacterPtr vict = {};
+  CharacterPtr next_vict = {};
   void inform_victim(CharacterPtr ch, CharacterPtr vict, int dam);
 
   for (vict = DC::getInstance()->world[ch->in_room].people; vict; vict = next_vict)
@@ -247,13 +247,13 @@ void summon_all_of_mob_to_room(CharacterPtr ch, int iFriendId)
 // Call this function with the finder, and the vnum of the mob you
 // want to find, and it will return his pointer if he's in the room.
 // If we find him, return his pointer
-// If it doesn't, return nullptr
+// If it doesn't, return {}
 CharacterPtr find_mob_in_room(CharacterPtr ch, int iFriendId)
 {
-  CharacterPtr ally = nullptr;
+  CharacterPtr ally = {};
 
   if (!ch)
-    return nullptr;
+    return {};
 
   // Is my friend in the room?
   for (ally = DC::getInstance()->world[ch->in_room].people; ally; ally = ally->next_in_room)
@@ -263,7 +263,7 @@ CharacterPtr find_mob_in_room(CharacterPtr ch, int iFriendId)
     if (iFriendId == ally->mobdata->vnum_)
       return ally;
   }
-  return nullptr;
+  return {};
 }
 
 // Spellcraft golem stuff.
@@ -464,7 +464,7 @@ int active_grandmaster(CharacterPtr ch, ObjectPtr obj, cmd_t command, const char
       ch->getLevel(), ch, "", SPELL_TYPE_SPELL, vict, 0, ch->getLevel());
 }
 
-static char *frostyYellText[] = {
+static const char *frostyYellText[] = {
     "I >WAS< female but my breasts slid down in the heat.",
     "WOW, it sure is hot, who wants a frosty? *winkwink*",
     "Hey, who made me out of yellow snow?",
@@ -503,13 +503,13 @@ int frosty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < FROSTY_YELL_TEXT_SIZE)
   {
-    do_shout(ch, frostyYellText[x], cmd_t::DEFAULT);
+    ch->do_shout(QString(frostyYellText[x]).split(' '));
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
 }
 
-static char *poetSayText[] = {
+static const char *poetSayText[] = {
     "I saw the best minds of my generation destroyed by mistletoe,",
     "Dragging themselves through the snowy streets looking for a fix,",
     "Angelheaded hipsters burning for the ancient heavenly connection,",
@@ -531,7 +531,7 @@ static char *poetSayText[] = {
     "Who disappeared in the volcanoes of EC, leaving the lava of poetry,",
     "Who wandered on the snowbank docks waiting for a door to open,"};
 
-static char *poetEmoteText[] = {
+static const char *poetEmoteText[] = {
     "bursts into tears at the beauty of his own writing.",
     "sips his cup of coffee and licks his lips.",
     "clears his throat and coughs significantly.",
@@ -571,13 +571,13 @@ int poet(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < POET_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, poetEmoteText[x]);
+    ch->do_emote(poetEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
 }
 
-static char *stcrewEmoteText[] = {
+static const char *stcrewEmoteText[] = {
     "dives to the ground, firing several disruptor shots into the ceiling.",
     "cackles madly, spraying disruptor fire into the corridor."};
 
@@ -598,13 +598,13 @@ int stcrew(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < STCREW_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, stcrewEmoteText[x]);
+    ch->do_emote(stcrewEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
 }
 
-static char *stofficerEmoteText[] = {
+static const char *stofficerEmoteText[] = {
     "flinches as sparks shower the hallway behind him.",
     "fiddles with his phaser setting and fires into the archway."};
 
@@ -625,7 +625,7 @@ int stofficer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < OFFICER_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, stofficerEmoteText[x]);
+    ch->do_emote(stofficerEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -1768,7 +1768,7 @@ std::vector<std::string> ChainSayText =
         "Ahh yes, the good old days of the Internet...when men were men, women were men, and children were FBI agents.",
         "I think Bush's foreign policy is quite reasonable.",
         "Remember, arguing on the internet is like entering the Special Olympics...even if you win, you're still a retard.",
-        "Sorry guys, I have to step down as Implementer so I can pass my PhD.",
+        "Sorry guys, I have to step down as Implementor so I can pass my PhD.",
         "Chuck Norris doesn't teabag the ladies, he potato sacks them!",
         "Chuck Norris' tears could cure cancer except he's never cried.",
         "Sheep are great and all, but goats have handlebars and rabbits are handheld.",
@@ -1931,7 +1931,7 @@ int chain_gossips(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
     return ReturnValue::eFAILURE;
   }
 
-  do_gossip(ch, message.data());
+  ch->do_gossip(QString(message.c_str()).split(' '));
 
   return ReturnValue::eFAILURE;
 }
@@ -2180,7 +2180,7 @@ int bee(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *apiary_workerEmoteText[] = {
+static const char *apiary_workerEmoteText[] = {
     "screams in sheer terror as he looks out the window.",
     "screams, SCREAMS, SCREEEEEEEEAAAAAAAMS!!!!",
     "shrieks in utter terror!",
@@ -2212,7 +2212,7 @@ int apiary_worker(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if ((unsigned)x < APIARY_WORKER_EMOTE_TEXT_SIZE)
   {
-    do_emote(ch, apiary_workerEmoteText[x]);
+    ch->do_emote(apiary_workerEmoteText[x]);
     return ReturnValue::eSUCCESS;
   }
   return ReturnValue::eFAILURE;
@@ -2386,7 +2386,7 @@ int hellstreamer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int firestormer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr owner)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   // int percent;
 
   act("$n utters the words 'Fry bitch!'.", ch, 0, 0,
@@ -2437,7 +2437,7 @@ int humaneater(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *pir_slutSayText[] = {
+static const char *pir_slutSayText[] = {
     "Oh baby yes, do it to me!",
     "It's so BIG!",
     "Yes HARDER!",
@@ -2652,7 +2652,7 @@ int panicprisoner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr owner)
 {
   // int x;
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -2819,7 +2819,7 @@ int foggy_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 {
   if (!ch)
     return ReturnValue::eFAILURE;
-  CharacterPtr mob = nullptr;
+  CharacterPtr mob = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -2875,7 +2875,7 @@ int foggy_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int iasenko_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr owner)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int dam = 0;
   int retval;
   // char buf[200];
@@ -2939,8 +2939,8 @@ int iasenko_non_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *ar
 int koban_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                  CharacterPtr owner)
 {
-  CharacterPtr iasenko = nullptr;
-  CharacterPtr temp_chr = nullptr;
+  CharacterPtr iasenko = {};
+  CharacterPtr temp_chr = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -2975,7 +2975,7 @@ int koban_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int koban_non_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                      CharacterPtr owner)
 {
-  CharacterPtr iasenko = nullptr;
+  CharacterPtr iasenko = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -3023,7 +3023,7 @@ int koban_non_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int kogiro_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr owner)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int dam = 0;
   int retval;
 
@@ -3168,7 +3168,7 @@ int surimoto_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int hiryushi_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr owner)
 {
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -3279,7 +3279,7 @@ int arena_only(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
   if (!ch->room().isArena())
   {
-    do_gossip(ch, "My life has no meaning outside of glorious arena combat!");
+    ch->do_gossip(u"My life has no meaning outside of glorious arena combat!"_s.split(' '));
     act("$n goes out in a blaze of glory!", ch, 0, 0, TO_ROOM, NOTVICT);
     // remove my eq
     for (int i = 0; i < MAX_WEAR; i++)
@@ -3314,7 +3314,7 @@ int druid_elemental(CharacterPtr ch, ObjectPtr obj,
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "creates an elemental gateway and steps through.\n", cmd_t::DEFAULT);
+      ch->do_emote("creates an elemental gateway and steps through.\n");
       move_char(ch, ch->master->in_room);
       act("An elemental gateway shimmers into existance and $n emerges.", ch, 0, 0, TO_ROOM, 0);
       return ReturnValue::eSUCCESS;
@@ -3348,7 +3348,7 @@ int gremlinthing(CharacterPtr ch)
     CharacterPtr gol = ch->master->player->golem;
     if (gol->hit < gol->max_hit)
     {
-      do_emote(ch, "climbs up its master's golem, hammering, tweaking and repairing.\n", cmd_t::DEFAULT);
+      ch->do_emote("climbs up its master's golem, hammering, tweaking and repairing.\n");
       gol->hit += number(40, 60);
       if (gol->hit > gol->max_hit)
         gol->hit = gol->max_hit;
@@ -3381,9 +3381,9 @@ int mage_familiar_gremlin_non(CharacterPtr ch, ObjectPtr obj,
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around, glances at its watch then skitters out of the room.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around, glances at its watch then skitters out of the room.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "skitters into the room, anxiously looking for its master.\n", cmd_t::DEFAULT);
+      ch->do_emote("skitters into the room, anxiously looking for its master.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3439,9 +3439,9 @@ int mage_familiar_imp_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char 
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around for its master, then *eep*'s quietly and dissolves into shadow.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around for its master, then *eep*'s quietly and dissolves into shadow.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "steps out of a nearby shadow relieved to be back in its master's presence.\n", cmd_t::DEFAULT);
+      ch->do_emote("steps out of a nearby shadow relieved to be back in its master's presence.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3453,7 +3453,7 @@ int mage_familiar_imp_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char 
 
     if (number(1, 500) == 1)
     {
-      do_emote(ch, "chitters about for a bit then settles down.", cmd_t::DEFAULT);
+      ch->do_emote("chitters about for a bit then settles down.");
       return ReturnValue::eFAILURE;
     }
   }
@@ -3481,7 +3481,7 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
     for (dir = 0; dir < DC::dirs.size(); dir++)
       if (DC::dirs[dir] == arg2)
         break;
-    if (!DC::getInstance()->world[ch->in_room].dir_option[dir])
+    if (dir >= MAX_DIRS || !DC::getInstance()->world[ch->in_room].dir_option[dir])
     {
       ch->sendln("In what direction did you say?");
       return ReturnValue::eSUCCESS;
@@ -3527,9 +3527,9 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
     {
       if (ch->in_room != ch->master->in_room)
       {
-        do_emote(ch, "lifts from its perch and flies out of the room.\n", cmd_t::DEFAULT);
+        ch->do_emote("lifts from its perch and flies out of the room.\n");
         move_char(ch, ch->master->in_room);
-        do_emote(ch, "swoops into the room perching itself high up, watching its master.\n", cmd_t::DEFAULT);
+        ch->do_emote("swoops into the room perching itself high up, watching its master.\n");
         return ReturnValue::eFAILURE;
       }
 
@@ -3541,7 +3541,7 @@ int druid_familiar_owl_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
 
       if (number(1, 500) == 1)
       {
-        do_emote(ch, "circles above, looking for mice.", cmd_t::DEFAULT);
+        ch->do_emote("circles above, looking for mice.");
         return ReturnValue::eFAILURE;
       }
     }
@@ -3573,9 +3573,9 @@ int druid_familiar_chipmunk_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const
   {
     if (ch->in_room != ch->master->in_room)
     {
-      do_emote(ch, "looks around for its master than runs off.\n", cmd_t::DEFAULT);
+      ch->do_emote("looks around for its master than runs off.\n");
       move_char(ch, ch->master->in_room);
-      do_emote(ch, "runs in and drops by its masters feet, obviously tired.\n", cmd_t::DEFAULT);
+      ch->do_emote("runs in and drops by its masters feet, obviously tired.\n");
       return ReturnValue::eFAILURE;
     }
 
@@ -3587,7 +3587,7 @@ int druid_familiar_chipmunk_non(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const
 
     if (number(1, 500) == 1)
     {
-      do_emote(ch, "sqeaks with delight at a found nut.", cmd_t::DEFAULT);
+      ch->do_emote("sqeaks with delight at a found nut.");
       return ReturnValue::eFAILURE;
     }
 

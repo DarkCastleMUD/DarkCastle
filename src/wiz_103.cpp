@@ -33,7 +33,7 @@
 #include "DC/common.h"
 #include "DC/structs.h"
 
-int do_boot(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_boot(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[MAX_INPUT_LENGTH], type[MAX_INPUT_LENGTH], buf[500];
@@ -51,7 +51,7 @@ int do_boot(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (victim)
   {
-    if (victim->isPlayer() && (ch->getLevel() <= victim->getLevel() && !DC::getInstance()->cf.isPrimaryImplementer(ch)))
+    if (victim->isPlayer() && (ch->getLevel() <= victim->getLevel() && !DC::getInstance()->cf.isPrimaryImplementor(ch)))
     {
       act("You cast a stream of fire at $N.", ch, 0, victim, TO_CHAR, 0);
       act("$n casts a stream of fire at you.", ch, 0, victim, TO_VICT, 0);
@@ -171,7 +171,7 @@ int do_boot(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_disconnect(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_disconnect(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   char buf[MAX_STRING_LENGTH];
@@ -251,7 +251,7 @@ int do_fsave(CharacterPtr ch, std::string argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_fighting(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_fighting(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   const int CLANTAG_LEN = MAX_CLAN_LEN + 3; // "[Foobar]"
   CharacterPtr i;
@@ -308,7 +308,7 @@ int do_fighting(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_peace(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_peace(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr rch;
 
@@ -324,7 +324,7 @@ int do_peace(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_matrixinfo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_matrixinfo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int i = 0;
@@ -398,7 +398,7 @@ int lookupRoom(CharacterPtr ch, char *str)
   return room;
 }
 
-int do_guild(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_guild(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int c_class = 0, room = 0, old_room = 0;
   char arg1[MAX_STRING_LENGTH] = {0};

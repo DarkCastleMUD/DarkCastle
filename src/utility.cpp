@@ -57,11 +57,9 @@
 #include <map>
 #include <algorithm>
 #include <QString>
-#include <compare>
 #include <queue>
 #include <string>
 #include <tuple>
-#include <utility>
 #include <vector>
 
 #include "DC/dcstdio.h"
@@ -107,7 +105,7 @@ extern std::map<int, std::map<uint8_t, std::string>> professions;
 // extern funcs
 clan_data *get_clan(CharacterPtr);
 void release_message(CharacterPtr ch);
-timer_data *timer_list = nullptr;
+timer_data *timer_list = {};
 
 // tested in TestUtility::test_nocolor_strlen_qstring
 std::size_t nocolor_strlen(const QStringView str)
@@ -298,11 +296,21 @@ int str_cmp(const char *arg1, const char *arg2)
   return 0;
 }
 
+int str_cmp(QString arg1, QString arg2)
+{
+  return arg1.compare(arg2, Qt::CaseInsensitive);
+}
+
+QString str_nospace(QString stri)
+{
+  return stri.replace(' ', '_');
+}
+
 // Tested in TestUtility::test_str_nospace
 char *str_nospace(const char *stri)
 {
   if (!stri)
-    return "";
+    return strdup("");
 
   char *stri_new = str_dup(stri);
   int i = 0;
@@ -333,6 +341,15 @@ int str_nosp_cmp(const char *arg1, const char *arg2)
 int str_nosp_cmp(QString arg1, QString arg2)
 {
   return str_nosp_cmp(arg1.toStdString().c_str(), arg2.toStdString().c_str());
+}
+
+int str_n_nosp_cmp(QString arg1, QString arg2, int size)
+{
+  auto tmp_arg1 = str_nospace(arg1);
+  tmp_arg1.truncate(size);
+  auto tmp_arg2 = str_nospace(arg2);
+  tmp_arg2.truncate(size);
+  return tmp_arg1.compare(tmp_arg2);
 }
 
 // Tested in TestUtility::test_str_n_nosp_cmp_c_string
@@ -1333,7 +1350,7 @@ bool check_blind(CharacterPtr ch)
   return false;
 }
 
-int do_order(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_order(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH], message[MAX_INPUT_LENGTH];
   char buf[256];
@@ -1411,7 +1428,7 @@ int do_order(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_idea(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_idea(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1445,7 +1462,7 @@ int do_idea(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_typo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_typo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1480,7 +1497,7 @@ int do_typo(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_bug(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bug(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   FILEPtr fl;
   char str[MAX_STRING_LENGTH];
@@ -1728,13 +1745,13 @@ command_return_t Character::do_recall(QStringList arguments, cmd_t cmd)
   return retval;
 }
 
-int do_qui(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_qui(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("You have to write quit - no less, to quit!");
   return ReturnValue::eSUCCESS;
 }
 
-int do_quit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_quit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int iWear;
   follow_type *k;
@@ -1941,7 +1958,7 @@ command_return_t Character::save(cmd_t cmd)
   // 9 = save with a round of lag
   // -pir 3/15/1999
 
-  if (this->isNonPlayer() || level_ > IMPLEMENTER)
+  if (this->isNonPlayer() || level_ > IMPLEMENTOR)
     return ReturnValue::eFAILURE;
 
   if (cmd != cmd_t::SAVE_SILENTLY)
@@ -1992,7 +2009,7 @@ command_return_t Character::do_save(QStringList arguments, cmd_t cmd)
   return save(cmd);
 }
 
-int do_home(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_home(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   clan_data *clan;
   clan_room_data *room;
@@ -2065,7 +2082,7 @@ command_return_t Character::generic_command(QStringList argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_beep(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_beep(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("Beep!\a");
   return ReturnValue::eSUCCESS;
@@ -2088,7 +2105,7 @@ QString get_skill_name(int skillnum)
   else if (skillnum >= SKILL_INNATE_BASE && skillnum <= SKILL_INNATE_MAX)
     return innate_skills[skillnum - SKILL_INNATE_BASE];
   else if (skillnum >= BASE_SETS && skillnum <= SET_MAX)
-    return set_list[skillnum - BASE_SETS].SetName;
+    return DC::set_list[skillnum - BASE_SETS].SetName;
   else if (skillnum >= RESERVED_BASE && skillnum <= RESERVED_MAX)
     return reserved[skillnum - RESERVED_BASE];
   return {};
@@ -2314,7 +2331,7 @@ void parse_bitstrings_into_int(const char *bits[], const char *remainder_args, C
 void check_timer()
 { // Called once/sec
   timer_data *curr, *nex, *las;
-  las = nullptr;
+  las = {};
   for (curr = timer_list; curr; curr = nex)
   {
     nex = curr->next;
@@ -2395,7 +2412,7 @@ int random_percent_change(int from, int to, int value)
   return round((number(from, to) / 100.0) * value) + value;
 }
 
-bool is_in_game(CharacterPtr ch)
+bool DC::is_in_game(CharacterPtr ch)
 {
   // Bug in code if this happens
   if (ch == 0)
@@ -2755,8 +2772,8 @@ void unique_scan(CharacterPtr victim)
   if (!victim)
     return;
 
-  ObjectPtr i = nullptr;
-  ObjectPtr j = nullptr;
+  ObjectPtr i = {};
+  ObjectPtr j = {};
   int k;
   std::map<int, int> virtnums;
   std::queue<ObjectPtr> found_items;
@@ -2862,7 +2879,7 @@ QString replaceString(QString message, QString find, QString replace)
   return message;
 }
 
-char *numToStringTH(int number)
+const char *numToStringTH(int number)
 {
   switch (number)
   {
@@ -3248,7 +3265,7 @@ void special_log(QString message)
 
   if (!special_logfile.open(QIODevice::Append | QIODevice::Text))
   {
-    logentry(QStringLiteral("Unable to open SPECIAL LOG FILE in special_log."), IMPLEMENTER, DC::LogChannel::LOG_GOD);
+    logentry(QStringLiteral("Unable to open SPECIAL LOG FILE in special_log."), IMPLEMENTOR, DC::LogChannel::LOG_GOD);
     return;
   }
 

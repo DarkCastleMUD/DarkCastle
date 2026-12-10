@@ -51,7 +51,7 @@
 
 extern bool MOBtrigger;
 
-int do_report(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_report(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char report[200];
@@ -148,7 +148,7 @@ int send_to_gods(QString message, quint64 god_level, DC::LogChannel type)
   QString buf1;
   QString buf;
   QString typestr;
-  Connection *i = nullptr;
+  Connection *i = {};
 
   if (message.isEmpty())
   {
@@ -156,7 +156,7 @@ int send_to_gods(QString message, quint64 god_level, DC::LogChannel type)
     return (0);
   }
 
-  if ((god_level > IMPLEMENTER) || (god_level < 0))
+  if ((god_level > IMPLEMENTOR) || (god_level < 0))
   { // Outside valid god levels
     return (0);
   }
@@ -241,7 +241,7 @@ int send_to_gods(QString message, quint64 god_level, DC::LogChannel type)
   return (1);
 }
 
-int do_channel(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_channel(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x;
   int y = 0;
@@ -463,7 +463,7 @@ int is_ignoring(const CharacterPtr ch, const CharacterPtr i)
 
 #define MAX_NOTE_LENGTH 1000 /* arbitrary */
 
-int do_write(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_write(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ObjectPtr paper = 0, pen = 0;
   char papername[MAX_INPUT_LENGTH], penname[MAX_INPUT_LENGTH],
@@ -563,7 +563,7 @@ int do_write(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 // TODO - Add a bunch of insults to this for the hell of it.
-int do_insult(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_insult(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[100];
   char arg[MAX_STRING_LENGTH];
@@ -619,29 +619,28 @@ int do_insult(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_emote(CharacterPtr ch, char *argument, cmd_t cmd)
+command_return_t Character::do_emote(QString arguments, cmd_t cmd)
 {
-  int i;
-  char buf[MAX_STRING_LENGTH];
+  return do_emote(arguments.split(' ', Qt::SkipEmptyParts), cmd);
+}
 
-  if (!ch->isNonPlayer() && isSet(ch->player->punish, PUNISH_NOEMOTE))
+command_return_t Character::do_emote(QStringList arguments, cmd_t cmd)
+{
+  if (!isNonPlayer() && isSet(player->punish, PUNISH_NOEMOTE))
   {
-    ch->sendln("You can't show your emotions!!");
+    sendln("You can't show your emotions!!");
     return ReturnValue::eSUCCESS;
   }
 
-  for (i = 0; *(argument + i) == ' '; i++)
-    ;
-
-  if (!*(argument + i))
-    ch->sendln("Yes.. But what?");
+  if (arguments.isEmpty())
+    sendln("Yes.. But what?");
   else
   {
-    sprintf(buf, "$n %s", argument + i);
+    auto message = arguments.join(' ');
     // don't want players triggering mobs with emotes
     MOBtrigger = false;
-    act(buf, ch, 0, 0, TO_ROOM, 0);
-    csendf(ch, "%s %s\n", GET_SHORT(ch), argument + i);
+    act(u"$n %1"_s.arg(message), this, 0, 0, TO_ROOM, 0);
+    send(u"%1 %2\n"_s.arg(QString(GET_SHORT(this)), message));
     MOBtrigger = true;
   }
   return ReturnValue::eSUCCESS;

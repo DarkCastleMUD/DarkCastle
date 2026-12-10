@@ -2,6 +2,7 @@
 #include <DC/common.h>
 #include <qtypes.h>
 #include <QString>
+#include <QMap>
 
 template <class Key, class T>
 class QMap;
@@ -31,9 +32,9 @@ public:
   [[nodiscard]] Direction getReverse(void) const;
 
 private:
-  static const QMap<Type, QString> TypeToString_;
-  static const QMap<Type, QString> TypeToStringAlt_;
-  static const QMap<QString, Type> StringToType_;
+  const static QMap<Type, QString> TypeToString_;
+  const static QMap<Type, QString> TypeToStringAlt_;
+  const static QMap<QString, Type> StringToType_;
 
   Type value_;
   bool valid_;

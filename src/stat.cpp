@@ -198,7 +198,7 @@ void AreaData::GetAreaData(zone_t zone, int mob, int64_t xps, int64_t gold)
 
 AreaData areaData;
 
-int do_areastats(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_areastats(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
 

@@ -70,7 +70,7 @@ int count_rooms(int start, int end)
   return count;
 }
 
-int do_thunder(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_thunder(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf1[MAX_STRING_LENGTH];
   char buf2[MAX_STRING_LENGTH];
@@ -118,7 +118,7 @@ int do_thunder(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_incognito(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_incognito(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -138,7 +138,7 @@ int do_incognito(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_load(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char type[MAX_INPUT_LENGTH] = {0};
   char name[MAX_INPUT_LENGTH] = {0};
@@ -151,7 +151,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
   char *c;
   int number = 0, num = 0, cnt = 1;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
   };
@@ -333,7 +333,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
       ch->sendln("No such object.");
       return ReturnValue::eFAILURE;
     }
-    if ((ch->getLevel() < IMPLEMENTER) &&
+    if ((ch->getLevel() < IMPLEMENTOR) &&
         isSet(((ObjectPtr)(DC::getInstance()->obj_index[num].item))->obj_flags.extra_flags,
               ITEM_SPECIAL))
     {
@@ -352,7 +352,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_purge(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_purge(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr vict;
   CharacterPtr next_v;
@@ -385,7 +385,7 @@ int do_purge(CharacterPtr ch, char *argument, cmd_t cmd)
       if (vict->desc)
       {
         close_socket(vict->desc);
-        vict->desc = nullptr;
+        vict->desc = {};
       }
 
       extract_char(vict, true);
@@ -434,7 +434,7 @@ int do_purge(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *dirNumToChar(int dir)
+const char *dirNumToChar(int dir)
 {
   switch (dir)
   {
@@ -469,13 +469,14 @@ int Zone::show_info(CharacterPtr ch)
   if (continent && (unsigned)continent < continent_names.size())
     continent_name = continent_names.at(continent);
 
-  ch->send(QString("$3Name:$R %1\n"
-                   "$3Filename:$R %2\n"
-                   "$3Starts:$R    %3 $3Ends:$R  %4     $3Continent:$R %5\n"
-                   "$3Starts:$R    %6 $3Ends:$R  %7\n"
-                   "$3Lifetime:$R  %8 $3Age:$R   %9     $3Left:$R   %10\n"
-                   "$3PC'sInZone:$R  %11 $3Mode:$R %12 $3Last full reset:$R %13 %14\n"
+  ch->send(QString("$3ID:$R %1\n$3Name:$R %2\n"
+                   "$3Filename:$R %3\n"
+                   "$3Starts:$R    %4 $3Ends:$R  %5     $3Continent:$R %6\n"
+                   "$3Starts:$R    %7 $3Ends:$R  %8\n"
+                   "$3Lifetime:$R  %9 $3Age:$R   %10     $3Left:$R   %11\n"
+                   "$3PC'sInZone:$R  %12 $3Mode:$R %13 $3Last full reset:$R %14 %15\n"
                    "$3Flags:$R ")
+               .arg(id_)
                .arg(Name())
                .arg(filename)
                .arg(bottom, 6)
@@ -483,9 +484,9 @@ int Zone::show_info(CharacterPtr ch)
                .arg(continent_name.c_str())
                .arg(bottom_rnum, 6)
                .arg(top_rnum, 13)
-               .arg(lifespan, 6)
+               .arg(lifetime, 6)
                .arg(age, 13)
-               .arg(lifespan - age, 6)
+               .arg(lifetime - age, 6)
                .arg(players, 4)
                .arg(zone_modes[reset_mode], -18)
                .arg(last_full_reset.toLocalTime().toString().toStdString().c_str())
@@ -810,7 +811,7 @@ void show_legacy_files(CharacterPtr ch, const world_file_list_t &list)
   }
 }
 
-int do_show(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_show(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH], buf[200];
   char beginrange[MAX_INPUT_LENGTH];
@@ -1812,9 +1813,9 @@ command_return_t do_transfer(CharacterPtr ch, std::string arguments, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
   room_t source_room = {};
-  Connection *i = nullptr;
+  Connection *i = {};
   if (arg1 == "all")
   {
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
@@ -1861,7 +1862,7 @@ command_return_t do_transfer(CharacterPtr ch, std::string arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_teleport(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   CharacterPtr target_mob;
@@ -1933,7 +1934,7 @@ int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
     } /* if */
   } /* if */
 
-  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;
@@ -1958,7 +1959,7 @@ int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 } /* do_teleport */
 
-int do_gtrans(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_gtrans(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   // class Connection *i;
   CharacterPtr victim;
@@ -2017,7 +2018,7 @@ int do_gtrans(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *oprog_type_to_name(int type)
+const char *oprog_type_to_name(int type)
 {
   switch (type)
   {
@@ -2086,7 +2087,7 @@ void opstat(CharacterPtr ch, vnum_t vnum)
   }
 }
 
-int do_opstat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_opstat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   vnum_t vnum = {};
@@ -2129,7 +2130,7 @@ void update_objprog_bits(int num)
   }
 }
 
-int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_opedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i = -1, a = -1;
   vnum_t num{}, vnum{};
@@ -2179,7 +2180,7 @@ int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
     prog->type = ALL_GREET_PROG;
     prog->arglist = strdup("80");
     prog->comlist = strdup("say This is my new obj prog!\n");
-    prog->next = nullptr;
+    prog->next = {};
 
     if ((currprog = DC::getInstance()->obj_index[num].mobprogs))
     {
@@ -2205,7 +2206,7 @@ int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
     a = atoi(arg);
-    prog = nullptr;
+    prog = {};
     for (i = 1, currprog = DC::getInstance()->obj_index[num].mobprogs;
          currprog && i != a;
          i++, prog = currprog, currprog = currprog->next)
@@ -2345,7 +2346,7 @@ int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    ch->desc->backstr = nullptr;
+    ch->desc->backstr = {};
     ch->desc->strnew = &(currprog->comlist);
 
     if (isSet(ch->player->toggles, Player::PLR_EDITOR_WEB))
@@ -2385,7 +2386,7 @@ int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_oclone(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_oclone(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -2448,7 +2449,7 @@ int do_oclone(CharacterPtr ch, char *argument, cmd_t cmd)
   DC::getInstance()->obj_index[r2].non_combat_func = 0;
   DC::getInstance()->obj_index[r2].qty = 0;
   DC::getInstance()->obj_index[r2].vnum(v2);
-  DC::getInstance()->obj_index[r2].mobprogs = nullptr;
+  DC::getInstance()->obj_index[r2].mobprogs = {};
   DC::getInstance()->obj_index[r2].combat_func = 0;
   DC::getInstance()->obj_index[r2].mobspec = 0;
   // extract_obj(otmp);
@@ -2459,7 +2460,7 @@ int do_oclone(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mclone(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mclone(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -2506,10 +2507,6 @@ int do_mclone(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  // clone_mobile assigns the start of character_list to be mob
-  // This undos the change
-  DC::getInstance()->mob_index[src].qty--;
-
   auto &character_list = DC::getInstance()->character_list;
   character_list.erase(mob);
   mob->mobdata->vnum_ = dst;
@@ -2537,7 +2534,7 @@ int do_mclone(CharacterPtr ch, char *argument, cmd_t cmd)
   DC::getInstance()->mob_index[dst].qty = 0;
   DC::getInstance()->mob_index[dst].non_combat_func = 0;
   DC::getInstance()->mob_index[dst].combat_func = 0;
-  DC::getInstance()->mob_index[dst].mobprogs = nullptr;
+  DC::getInstance()->mob_index[dst].mobprogs = {};
   DC::getInstance()->mob_index[dst].mobspec = 0;
   DC::getInstance()->mob_index[dst].progtypes = 0;
   DC::getInstance()->mob_index[dst].vnum(vdst);

@@ -34,7 +34,7 @@
 
 extern std::vector<profession> professions;
 
-int do_practice(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_practice(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   /* Call "guild" with a null std::string for an argument.
      This displays the character's skills. */
@@ -50,7 +50,7 @@ int do_practice(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_profession(CharacterPtr ch, char *args, cmd_t cmd)
+int do_profession(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   // Command is enabled by giving someone the profession skill
   if (!ch->has_skill(SKILL_PROFESSION))
@@ -120,7 +120,7 @@ int do_profession(CharacterPtr ch, char *args, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *per_col(int percent)
+const char *per_col(int percent)
 {
   if (percent == 0)
     return ("$B$0");
@@ -153,7 +153,7 @@ char *per_col(int percent)
   return ("$B$1");
 }
 
-char *how_good(int percent)
+const char *how_good(int percent)
 {
   if (percent == 0)
     return (" not learned$R");
@@ -241,9 +241,14 @@ int search_skills(const char *arg, class_skill_defines *list_skills)
 
 class_skill_defines *Character::get_skill_list(void)
 {
-  class_skill_defines *skilllist = nullptr;
+  return ::get_skill_list(GET_CLASS(this));
+}
 
-  switch (GET_CLASS(this))
+class_skill_defines *get_skill_list(int c_class)
+{
+  class_skill_defines *skilllist = {};
+
+  switch (c_class)
   {
   case CLASS_THIEF:
     skilllist = t_skills;
@@ -284,7 +289,7 @@ class_skill_defines *Character::get_skill_list(void)
   return skilllist;
 }
 
-char *attrstring(int attr)
+const char *attrstring(int attr)
 {
   switch (attr)
   {
@@ -313,7 +318,7 @@ char *attrstring(int attr)
   }
 }
 
-char *attrname(int clss, int attr)
+const char *attrname(int clss, int attr)
 {
   switch (attr)
   {
@@ -751,7 +756,7 @@ int Character::skills_guild(const char *arg, CharacterPtr owner)
 
   if (known >= get_max(x))
   {
-    do_emote(owner, "eyes you up and down.");
+    owner->do_emote("eyes you up and down.");
     owner->do_say("Taking into account your current attributes, your");
     owner->do_say("maximum proficiency in this ability has been reached.");
     return ReturnValue::eSUCCESS;

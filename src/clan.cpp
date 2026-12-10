@@ -12,7 +12,6 @@
 #include <map>
 #include <queue>
 #include <string>
-#include <utility>
 
 quint64 i = -1ULL;
 
@@ -93,9 +92,9 @@ void boot_clans(void)
 {
   FILEPtr fl;
   char buf[1024];
-  clan_data *new_new_clan = nullptr;
-  clan_room_data *new_new_room = nullptr;
-  ClanMember *new_new_member = nullptr;
+  clan_data *new_new_clan = {};
+  clan_room_data *new_new_room = {};
+  ClanMember *new_new_member = {};
   int tempint;
   bool skip_clan = false, changes_made = false;
 
@@ -120,13 +119,13 @@ void boot_clans(void)
     new_new_clan = new clan_data;
     new_new_clan->next = 0;
     new_new_clan->tax = 0;
-    new_new_clan->email = nullptr;
-    new_new_clan->description = nullptr;
-    new_new_clan->login_message = nullptr;
-    new_new_clan->death_message = nullptr;
-    new_new_clan->logout_message = nullptr;
-    new_new_clan->rooms = nullptr;
-    new_new_clan->members = nullptr;
+    new_new_clan->email = {};
+    new_new_clan->description = {};
+    new_new_clan->login_message = {};
+    new_new_clan->death_message = {};
+    new_new_clan->logout_message = {};
+    new_new_clan->rooms = {};
+    new_new_clan->members = {};
     new_new_clan->acc = 0;
     new_new_clan->amt = 0;
     new_new_clan->leader = fread_word(fl, 1);
@@ -274,9 +273,9 @@ void boot_clans(void)
 void save_clans(void)
 {
   FILEPtr fl;
-  clan_data *pclan = nullptr;
-  clan_room_data *proom = nullptr;
-  ClanMember *pmember = nullptr;
+  clan_data *pclan = {};
+  clan_room_data *proom = {};
+  ClanMember *pmember = {};
   char buf[MAX_STRING_LENGTH];
   char *x;
   char *targ;
@@ -368,10 +367,10 @@ void save_clans(void)
 
 void delete_clan(const clan_data *currclan)
 {
-  clan_room_data *curr_room = nullptr;
-  clan_room_data *next_room = nullptr;
-  ClanMember *curr_member = nullptr;
-  ClanMember *next_member = nullptr;
+  clan_room_data *curr_room = {};
+  clan_room_data *next_room = {};
+  ClanMember *curr_member = {};
+  ClanMember *next_member = {};
 
   for (curr_room = currclan->rooms; curr_room; curr_room = next_room)
   {
@@ -389,8 +388,8 @@ void delete_clan(const clan_data *currclan)
 
 void DC::free_clans_from_memory(void)
 {
-  clan_data *currclan = nullptr;
-  clan_data *nextclan = nullptr;
+  clan_data *currclan = {};
+  clan_data *nextclan = {};
 
   for (currclan = clan_list; currclan; currclan = nextclan)
   {
@@ -413,10 +412,10 @@ void assign_clan_rooms()
 
 ClanMember *get_member(QString strName, int nClanId)
 {
-  clan_data *theClan = nullptr;
+  clan_data *theClan = {};
 
   if (!(theClan = get_clan(nClanId)) || strName.isEmpty())
-    return nullptr;
+    return {};
 
   ClanMember *pcurr = theClan->members;
 
@@ -444,7 +443,7 @@ bool is_in_clan(clan_data *theClan, CharacterPtr ch)
 
 void remove_clan_member(int clannumber, CharacterPtr ch)
 {
-  clan_data *pclan = nullptr;
+  clan_data *pclan = {};
 
   if (!(pclan = get_clan(clannumber)))
     return;
@@ -454,8 +453,8 @@ void remove_clan_member(int clannumber, CharacterPtr ch)
 
 void remove_clan_member(clan_data *theClan, CharacterPtr ch)
 {
-  ClanMember *pcurr = nullptr;
-  ClanMember *plast = nullptr;
+  ClanMember *pcurr = {};
+  ClanMember *plast = {};
 
   pcurr = theClan->members;
 
@@ -479,7 +478,7 @@ void remove_clan_member(clan_data *theClan, CharacterPtr ch)
 // Add someone.  Just makes the class, fills it, then calls the other add_clan_member
 void add_clan_member(clan_data *theClan, CharacterPtr ch)
 {
-  ClanMember *pmember = nullptr;
+  ClanMember *pmember = {};
 
   if (!ch || !theClan)
   {
@@ -495,8 +494,8 @@ void add_clan_member(clan_data *theClan, CharacterPtr ch)
 // very often, so it's just a linked list sorted by member name
 void add_clan_member(clan_data *theClan, ClanMember *new_new_member)
 {
-  ClanMember *pcurr = nullptr;
-  ClanMember *plast = nullptr;
+  ClanMember *pcurr = {};
+  ClanMember *plast = {};
   int result = 0;
 
   if (!new_new_member || !theClan)
@@ -514,7 +513,7 @@ void add_clan_member(clan_data *theClan, ClanMember *new_new_member)
   if (!theClan->members)
   {
     theClan->members = new_new_member;
-    new_new_member->next = nullptr;
+    new_new_member->next = {};
     return;
   }
 
@@ -548,7 +547,7 @@ void add_clan_member(clan_data *theClan, ClanMember *new_new_member)
   if (!pcurr)
   { // we hit the end of the list
     plast->next = new_new_member;
-    new_new_member->next = nullptr;
+    new_new_member->next = {};
     return;
   }
 
@@ -559,8 +558,8 @@ void add_clan_member(clan_data *theClan, ClanMember *new_new_member)
 
 void add_clan(clan_data *new_new_clan)
 {
-  clan_data *pcurr = nullptr;
-  clan_data *plast = nullptr;
+  clan_data *pcurr = {};
+  clan_data *plast = {};
 
   if (!DC::getInstance()->clan_list)
   {
@@ -655,7 +654,7 @@ void delete_clan(clan_data *dead_clan)
 
 int plr_rights(CharacterPtr ch)
 {
-  ClanMember *pmember = nullptr;
+  ClanMember *pmember = {};
 
   if (!ch || !(pmember = get_member(GET_NAME(ch), ch->clan)))
     return false;
@@ -666,7 +665,7 @@ int plr_rights(CharacterPtr ch)
 // see if ch has rights to 'bit' in his clan
 int has_right(CharacterPtr ch, uint32_t bit)
 {
-  ClanMember *pmember = nullptr;
+  ClanMember *pmember = {};
 
   if (!ch || !(pmember = get_member(GET_NAME(ch), ch->clan)))
     return false;
@@ -687,10 +686,10 @@ int num_clan_members(clan_data *clan)
 
 clan_data *get_clan(int nClan)
 {
-  clan_data *clan = nullptr;
+  clan_data *clan = {};
 
   if (nClan == 0)
-    return nullptr;
+    return {};
 
   for (clan = DC::getInstance()->clan_list; clan; clan = clan->next)
     if (nClan == clan->number)
@@ -703,7 +702,7 @@ clan_data *get_clan(CharacterPtr ch)
 {
   if (ch == 0)
   {
-    return nullptr;
+    return {};
   }
 
   clan_data *clan;
@@ -713,7 +712,7 @@ clan_data *get_clan(CharacterPtr ch)
       return clan;
 
   ch->clan = 0;
-  return nullptr;
+  return {};
 }
 
 QString get_clan_name(int nClan)
@@ -813,7 +812,7 @@ void clan_login(CharacterPtr ch)
     return;
 
   clan_data *clan;
-  char *curr = nullptr;
+  char *curr = {};
 
   if (!(clan = get_clan(ch->clan)))
   {
@@ -856,7 +855,7 @@ void clan_logout(CharacterPtr ch)
     return;
 
   clan_data *clan;
-  char *curr = nullptr;
+  char *curr = {};
 
   if (!(clan = get_clan(ch->clan)))
   {
@@ -882,7 +881,7 @@ void clan_logout(CharacterPtr ch)
   message_to_clan(ch, QString(clan->logout_message).replace("%", GET_NAME(ch)));
 }
 
-int do_accept(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_accept(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   clan_data *clan;
@@ -937,7 +936,7 @@ int do_accept(CharacterPtr ch, char *arg, cmd_t cmd)
   victim->send(buf);
 
   sprintf(buf, "%s just joined clan [%s].", victim->getNameC(), qPrintable(clan->name));
-  logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
 
   add_totem_stats(victim);
 
@@ -1012,7 +1011,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
 
   if (victim == this)
   {
-    logentry(QStringLiteral("%1 just quit clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+    logentry(QStringLiteral("%1 just quit clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
     this->sendln("You quit your clan.");
     remove_totem_stats(victim);
     victim->clan = 0;
@@ -1034,7 +1033,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
   sendln(QStringLiteral("You cast %1 out of your clan.").arg(victim->getName()));
   victim->sendln(QStringLiteral("You are cast out of %1.").arg(clanPtr->name));
 
-  logentry(QStringLiteral("%1 was outcasted from clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(QStringLiteral("%1 was outcasted from clan [%2].").arg(victim->getName()).arg(clanPtr->name), IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
 
   victim->save(cmd_t::SAVE_SILENTLY);
   if (!victim_connected)
@@ -1043,7 +1042,7 @@ command_return_t Character::do_outcast(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cpromote(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cpromote(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   clan_data *clan;
@@ -1100,11 +1099,11 @@ int do_cpromote(CharacterPtr ch, char *arg, cmd_t cmd)
   victim->send(buf);
 
   sprintf(buf, "%s just cpromoted by %s as leader of clan [%s].", victim->getNameC(), GET_NAME(ch), qPrintable(clan->name));
-  logentry(buf, IMPLEMENTER, DC::LogChannel::LOG_CLAN);
+  logentry(buf, IMPLEMENTOR, DC::LogChannel::LOG_CLAN);
   return ReturnValue::eSUCCESS;
 }
 
-int clan_desc(CharacterPtr ch, char *arg)
+int clan_desc(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1127,13 +1126,13 @@ int clan_desc(CharacterPtr ch, char *arg)
 
   /*  if(clan->description)
       dc_free(clan->description);
-    clan->description = nullptr;
+    clan->description = {};
   */
   // ch->sendln("Write new description.  ~ to end.");
 
   //  ch->desc->connected = Connection::states::EDITING;
   //  ch->desc->str = &clan->description;
-  ch->desc->backstr = nullptr;
+  ch->desc->backstr = {};
   send_to_char("        Write your description and stay within the line.  (/s saves /h for help)\n"
                "   |--------------------------------------------------------------------------------|\n",
                ch);
@@ -1148,7 +1147,7 @@ int clan_desc(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_motd(CharacterPtr ch, char *arg)
+int clan_motd(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1171,14 +1170,14 @@ int clan_motd(CharacterPtr ch, char *arg)
 
   /*  if(clan->clanmotd)
       dc_free(clan->clanmotd);
-    clan->clanmotd = nullptr;
+    clan->clanmotd = {};
   */
   // ch->sendln("Write new motd.  ~ to end.");
 
   // ch->desc->connected = Connection::states::EDITING;
   // ch->desc->str = &clan->clanmotd;
 
-  ch->desc->backstr = nullptr;
+  ch->desc->backstr = {};
   send_to_char("        Write your motd and stay within the line.  (/s saves /h for help)\n"
                "   |--------------------------------------------------------------------------------|\n",
                ch);
@@ -1193,34 +1192,33 @@ int clan_motd(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_death_message(CharacterPtr ch, char *arg)
+int clan_death_message(CharacterPtr ch, const char *args)
 {
-  auto argumentsStr = QString(arg);
+  auto argumentsStr = QString(args);
   auto arguments = argumentsStr.split(' ');
   auto arg1 = arguments.value(0);
+  if (!arguments.isEmpty())
+    arguments.removeFirst();
+  auto remaining = arguments.join(' ');
   auto clan = get_clan(ch);
 
-  char buf[MAX_STRING_LENGTH];
-
   clan = get_clan(ch);
-  if (!*arg)
+  if (argumentsStr.isEmpty())
   {
-    sprintf(buf, "$3Syntax$R:  clans death <new message>\n\nCurrent message: %s\n",
-            qPrintable(clan->death_message));
-    ch->send(buf);
+
+    ch->send(u"$3Syntax$R:  clans death <new message>\n\nCurrent message: %1\n"_s.arg(clan->death_message));
     ch->sendln("To not have any message use:  clans death delete");
     return 0;
   }
 
-  one_argument(arg, buf);
-  if (!strncmp(buf, "delete", 6))
+  if (arg1 == "delete")
   {
     ch->sendln("Clan death message removed.");
     clan->death_message = {};
     return 1;
   }
 
-  if (strstr(arg, "~"))
+  if (remaining.contains("~"))
   {
     ch->sendln("No ~s fatt butt!");
     return 0;
@@ -1228,37 +1226,37 @@ int clan_death_message(CharacterPtr ch, char *arg)
 
   char *curr;
 
-  if (!(curr = strstr(arg, "%")))
+  if (!remaining.contains("%"))
   {
     ch->sendln("You must include a '%' to represent the victim's name.");
     return 0;
   }
 
-  if (strstr(curr + 1, "%"))
+  if (remaining.count("%") > 1)
   {
     ch->sendln("You may only have one '%' in the message.");
     return 0;
   }
 
-  if (!(curr = strstr(arg, "#")))
+  if (!remaining.contains("#"))
   {
     ch->sendln("You must include a '#' to represent the killer's name.");
     return 0;
   }
 
-  if (strstr(curr + 1, "#"))
+  if (remaining.count("#") > 1)
   {
     ch->sendln("You may only have one '#' in the message.");
     return 0;
   }
 
-  clan->death_message = arg;
+  clan->death_message = remaining;
 
   ch->sendln(u"Clan death message changed to: %1"_s.arg(clan->death_message));
   return 1;
 }
 
-int clan_logout_message(CharacterPtr ch, char *arg)
+int clan_logout_message(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1302,7 +1300,7 @@ int clan_logout_message(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_login_message(CharacterPtr ch, char *arg)
+int clan_login_message(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1319,7 +1317,7 @@ int clan_login_message(CharacterPtr ch, char *arg)
   if (arg1 == "delete")
   {
     ch->sendln("Clan login message removed.");
-    clan->login_message = nullptr;
+    clan->login_message = {};
     return 1;
   }
 
@@ -1347,7 +1345,7 @@ int clan_login_message(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int clan_email(CharacterPtr ch, char *arg)
+int clan_email(CharacterPtr ch, const char *arg)
 {
   auto argumentsStr = QString(arg);
   auto arguments = argumentsStr.split(' ');
@@ -1384,72 +1382,69 @@ int clan_email(CharacterPtr ch, char *arg)
   return 1;
 }
 
-int do_ctell(CharacterPtr ch, char *arg, cmd_t cmd)
+command_return_t Character::do_ctell(QStringList arguments, cmd_t cmd)
 {
   CharacterPtr pch;
   class Connection *desc;
-  char buf[MAX_STRING_LENGTH];
 
-  if (!ch->clan)
+  if (!clan)
   {
-    ch->sendln("But you don't belong to a clan!");
+    sendln("But you don't belong to a clan!");
     return ReturnValue::eFAILURE;
   }
 
   ObjectPtr tmp_obj;
-  for (tmp_obj = DC::getInstance()->world[ch->in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
+  for (tmp_obj = DC::getInstance()->world[in_room].contents; tmp_obj; tmp_obj = tmp_obj->next_content)
     if (DC::getInstance()->obj_index[tmp_obj->vnum_].vnum() == SILENCE_OBJ_NUMBER)
     {
-      ch->sendln("The magical silence prevents you from speaking!");
+      sendln("The magical silence prevents you from speaking!");
       return ReturnValue::eFAILURE;
     }
 
-  while (isspace(*arg))
-    arg++;
-  if (!has_right(ch, CLAN_RIGHTS_CHANNEL) && ch->getLevel() < 51)
+  if (!has_right(this, CLAN_RIGHTS_CHANNEL) && getLevel() < 51)
   {
-    ch->sendln("You don't have the right to talk to your clan.");
+    sendln("You don't have the right to talk to your clan.");
     return ReturnValue::eFAILURE;
   }
 
-  if (!(isSet(ch->misc, DC::LogChannel::CHANNEL_CLAN)))
+  if (!(isSet(misc, DC::LogChannel::CHANNEL_CLAN)))
   {
-    ch->sendln("You have that channel off!!");
+    sendln("You have that channel off!!");
     return ReturnValue::eFAILURE;
   }
 
-  if (!*arg)
+  if (arguments.isEmpty())
   {
-    std::queue<std::string> tmp = get_clan(ch)->ctell_history;
+    std::queue<std::string> tmp = get_clan(this)->ctell_history;
     if (tmp.empty())
     {
-      ch->sendln("No one has said anything lately.");
+      sendln("No one has said anything lately.");
       return ReturnValue::eFAILURE;
     }
 
-    ch->sendln("Here are the last 10 ctells:");
+    sendln("Here are the last 10 ctells:");
     while (!tmp.empty())
     {
-      send_to_char((tmp.front()).c_str(), ch);
+      send_to_char((tmp.front()).c_str(), this);
       tmp.pop();
     }
 
     return ReturnValue::eFAILURE;
   }
 
-  sprintf(buf, "You tell the clan, '%s'\n", arg);
-  ansi_color(GREEN, ch);
-  ch->send(buf);
-  ansi_color(NTEXT, ch);
+  auto message = arguments.join(' ');
+  ansi_color(GREEN, this);
+  send(u"You tell the clan, '%1'\n"_s.arg(message));
+  ansi_color(NTEXT, this);
 
-  sprintf(buf, "%s tells the clan, '%s'\n", GET_SHORT(ch), arg);
+  auto buf = u"%1 tells the clan, '%2'\n"_s.arg(QString(GET_SHORT(this)), message);
   bool yes;
   for (desc = DC::getInstance()->descriptor_list; desc; desc = desc->next)
   {
     yes = false;
     if (desc->connected || !(pch = desc->character))
       continue;
-    if (pch == ch || pch->clan != ch->clan ||
+    if (pch == this || pch->clan != clan ||
         !isSet(pch->misc, DC::LogChannel::CHANNEL_CLAN))
       continue;
     if (!has_right(pch, CLAN_RIGHTS_CHANNEL) && pch->getLevel() <= DC::MAX_MORTAL_LEVEL)
@@ -1470,11 +1465,10 @@ int do_ctell(CharacterPtr ch, char *arg, cmd_t cmd)
     ansi_color(NTEXT, pch);
   }
 
-  sprintf(buf, "$2%s tells the clan, '%s'$R\n", GET_SHORT(ch), arg);
-  get_clan(ch)->ctell_history.push(buf);
-  if (get_clan(ch)->ctell_history.size() > 10)
+  get_clan(this)->ctell_history.push(u"$2%1 tells the clan, '%2'$R\n"_s.arg(QString(GET_SHORT(this)), message).toStdString());
+  if (get_clan(this)->ctell_history.size() > 10)
   {
-    get_clan(ch)->ctell_history.pop();
+    get_clan(this)->ctell_history.pop();
   }
 
   return ReturnValue::eSUCCESS;
@@ -1556,7 +1550,7 @@ void do_clan_member_list(CharacterPtr ch)
 
 int is_clan_leader(CharacterPtr ch)
 {
-  clan_data *pclan = nullptr;
+  clan_data *pclan = {};
 
   if (!ch || !(pclan = get_clan(ch->clan)))
     return 0;
@@ -1564,10 +1558,10 @@ int is_clan_leader(CharacterPtr ch)
   return (!(strcmp(GET_NAME(ch), qPrintable(pclan->leader))));
 }
 
-void do_clan_rights(CharacterPtr ch, char *arg)
+void do_clan_rights(CharacterPtr ch, const char *arg)
 {
-  ClanMember *pmember = nullptr;
-  CharacterPtr victim = nullptr;
+  ClanMember *pmember = {};
+  CharacterPtr victim = {};
   // extern char * clan_rights[]~;
 
   char buf[MAX_STRING_LENGTH];
@@ -1644,7 +1638,7 @@ void do_clan_rights(CharacterPtr ch, char *arg)
   save_clans();
 }
 
-void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+void do_god_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   clan_data *clan = 0;
   clan_data *tarclan = 0;
@@ -1667,6 +1661,8 @@ void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
       "description", "login", "logout", "death", "members",
       "rights", "motd", "\n"};
 
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   arg = one_argumentnolow(arg, select);
 
   if (!*select)
@@ -1738,7 +1734,7 @@ void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
     clan->acc = 0;
     clan->rooms = 0;
     clan->next = 0;
-    clan->email = nullptr;
+    clan->email = {};
     clan->description = {};
     add_clan(clan);
     ch->sendln("New clan created.");
@@ -2209,8 +2205,11 @@ void do_god_clans(CharacterPtr ch, char *arg, cmd_t cmd)
   }
 }
 
-void do_leader_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+void do_leader_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
+
   ClanMember *pmember = 0;
   //  clan_data * tarclan = 0;
   //  clan_room_data * newroom = 0;
@@ -2463,8 +2462,10 @@ int needs_clan_command(CharacterPtr ch)
   return 0;
 }
 
-int do_clans(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_clans(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   clan_data *clan = 0;
   char *tmparg;
 
@@ -2478,7 +2479,7 @@ int do_clans(CharacterPtr ch, char *arg, cmd_t cmd)
     if (!*buf) // only do this if they want clan rights on themselves
     {
       int bit = -1;
-      ClanMember *pmember = nullptr;
+      ClanMember *pmember = {};
 
       if (!(pmember = get_member(ch->getNameC(), ch->clan)))
       {
@@ -2515,7 +2516,7 @@ int do_clans(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cinfo(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cinfo(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
   int nClan;
@@ -2575,7 +2576,7 @@ int do_cinfo(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whoclan(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_whoclan(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
   class Connection *desc;
@@ -2622,7 +2623,7 @@ int do_whoclan(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cmotd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cmotd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   clan_data *clan;
 
@@ -2642,7 +2643,7 @@ int do_cmotd(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_ctax(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_ctax(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (!ch->clan)
@@ -2741,7 +2742,7 @@ command_return_t Character::do_cdeposit(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cwithdraw(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cwithdraw(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (!ch->clan)
@@ -2803,7 +2804,7 @@ int do_cwithdraw(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cbalance(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_cbalance(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (!ch->clan)
   {
@@ -2950,7 +2951,7 @@ public:
   int zone;
   int pulse;
 };
-takeover_pulse_data *pulse_list = nullptr;
+takeover_pulse_data *pulse_list = {};
 
 bool can_collect(int zone)
 {
@@ -3055,7 +3056,7 @@ int count_controlled_areas(int clan)
 
 void recycle_pulse_data(takeover_pulse_data *pl)
 {
-  takeover_pulse_data *plc, *plp = nullptr;
+  takeover_pulse_data *plc, *plp = {};
   for (plc = pulse_list; plc; plc = plc->next)
   {
     if (plc == pl)
@@ -3535,19 +3536,19 @@ bool others_clan_room(CharacterPtr ch, RoomPtr room)
 clan_data::clan_data(void)
 {
   balance = 0;
-  leader = nullptr;
-  founder = nullptr;
-  name = nullptr;
-  email = nullptr;
-  description = nullptr;
-  login_message = nullptr;
-  death_message = nullptr;
-  logout_message = nullptr;
-  clanmotd = nullptr;
-  rooms = nullptr;
-  members = nullptr;
-  next = nullptr;
-  acc = nullptr;
+  leader = {};
+  founder = {};
+  name = {};
+  email = {};
+  description = {};
+  login_message = {};
+  death_message = {};
+  logout_message = {};
+  clanmotd = {};
+  rooms = {};
+  members = {};
+  next = {};
+  acc = {};
   amt = 0;
   number = 0;
   tax = 0;

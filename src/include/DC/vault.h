@@ -58,29 +58,29 @@ public:
 extern vault_data *vault_table;
 vault_data *has_vault(QString name);
 
-void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner);
-void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner);
+void vault_withdraw(CharacterPtr ch, gold_t amount, QString owner);
+void vault_deposit(CharacterPtr ch, gold_t amount, QString owner);
 void save_vault(QString name);
 void my_vault_access(CharacterPtr ch);
 void vault_get(CharacterPtr ch, QString object, QString owner);
 void vault_put(CharacterPtr ch, QString object, QString owner);
 void add_new_vault(const char *name, int indexonly);
-void vault_cost(CharacterPtr ch, char *object, char *arg);
+void vault_cost(CharacterPtr ch, const char *object, const char *arg);
 void remove_vault(QString name, BACKUP_TYPE backup = NONE);
 void rename_vault_owner(QString oldname, QString newname);
 void access_remove(QString name, vault_data *vault);
 void remove_vault_accesses(QString name);
-void vault_sell(CharacterPtr ch, char *object, char *arg);
+void vault_sell(CharacterPtr ch, const char *object, const char *arg);
 int vault_log_to_string(const char *name, char *buf);
 void logvault(QString message, QString name);
 void item_remove(ObjectPtr obj, vault_data *vault);
 void item_add(int vnum, vault_data *vault);
 
 ObjectPtr get_obj_in_vault(vault_data *vault, QString object, int num);
-vault_items_data *get_item_in_vault(vault_data *vault, char *object, int num);
+vault_items_data *get_item_in_vault(vault_data *vault, const char *object, int num);
 
-ObjectPtr get_unique_obj_in_vault(vault_data *vault, char *object, int num);
-vault_items_data *get_unique_item_in_vault(vault_data *vault, char *object, int num);
+ObjectPtr get_unique_obj_in_vault(vault_data *vault, const char *object, int num);
+vault_items_data *get_unique_item_in_vault(vault_data *vault, const char *object, int num);
 
 ObjectPtr get_obj_in_all_vaults(char *object, int num);
 vault_items_data *get_items_in_all_vaults(char *object, int num);

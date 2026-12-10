@@ -27,7 +27,7 @@
 #include "DC/common.h"
 #include "DC/levels.h"
 
-int do_suicide(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_suicide(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE; // just in case
@@ -143,7 +143,7 @@ command_return_t Character::do_hit(QStringList arguments, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_murder(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_murder(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   CharacterPtr victim;
@@ -193,7 +193,7 @@ int do_murder(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_slay(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char arg[MAX_STRING_LENGTH];
@@ -228,7 +228,7 @@ int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
     ch->sendln("Your mother would be so sad.. :(");
   else
   {
-    if (victim->getLevel() >= IMPLEMENTER)
+    if (victim->getLevel() >= IMPLEMENTOR)
     {
       ch->sendln("You no make ME into chop suey!");
       sprintf(buf, "%s just tried to kill you.\n", GET_NAME(ch));
@@ -252,7 +252,7 @@ int do_slay(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS; // shouldn't get here
 }
 
-int do_kill(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_kill(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[256];
   char arg[MAX_STRING_LENGTH];
@@ -295,7 +295,7 @@ int do_kill(CharacterPtr ch, char *argument, cmd_t cmd)
       ch->sendln("Your mother would be so sad.. :(");
     else
     {
-      if (victim->getLevel() >= IMPLEMENTER)
+      if (victim->getLevel() >= IMPLEMENTOR)
       {
         ch->sendln("You no make ME into chop suey!");
         sprintf(buf, "%s just tried to kill you.\n", GET_NAME(ch));
@@ -363,7 +363,7 @@ command_return_t Character::do_join(QStringList arguments, cmd_t cmd)
       CharacterPtr possible_victim = DC::getInstance()->world[in_room].people;
       for (; possible_victim; possible_victim = possible_victim->next_in_room)
       {
-        if (possible_victim->isNonPlayer() && victim->mobdata->vnum_ == victim_vnum)
+        if (possible_victim->isNonPlayer() && possible_victim->mobdata->vnum_ == victim_vnum)
         {
           victim = possible_victim;
           break;

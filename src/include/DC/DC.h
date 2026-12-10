@@ -107,7 +107,6 @@
 #include <QtHttpServer/QHttpServer>
 #include <QtConcurrent/QtConcurrent>
 #include <sstream>
-#include <utility>
 #include <vector>
 
 #include "DC/DC_global.h"
@@ -420,9 +419,9 @@ public:
     bool testing = false;
     QString library_directory = DEFAULT_LIBRARY_PATH;
     QString leaderboard_check;
-    QString primary_implementer_;
-    bool isPrimaryImplementer(QString name);
-    bool isPrimaryImplementer(CharacterPtr ch);
+    QString primary_implementor_;
+    bool isPrimaryImplementor(QString name);
+    bool isPrimaryImplementor(CharacterPtr ch);
   } cf;
 
   enum LogChannel
@@ -499,7 +498,7 @@ public:
   };
   Q_ENUM(mprog_ifs)
 
-  enum IfReturnType
+  enum class IfReturnType
   {
     TRUE = 1,
     FALSE = 0,
@@ -531,8 +530,10 @@ public:
   static const QStringList dirs;
   static const QList<bestowable_god_commands_type> bestowable_god_commands;
   static const QMap<QString, mprog_ifs> ifcheck;
+  static const QList<class set_data> set_list;
+  static const QList<class spell_info_type> spell_info;
 
-  Connection *descriptor_list = nullptr; /* master desc list */
+  Connection *descriptor_list = {}; /* master desc list */
   server_descriptor_list_t server_descriptor_list;
   client_descriptor_list_t client_descriptor_list;
   character_list_t character_list;
@@ -746,8 +747,8 @@ public:
             index[vnum].qty = 0;
             index[vnum].non_combat_func = 0;
             index[vnum].combat_func = 0;
-            index[vnum].mobprogs = nullptr;
-            index[vnum].mobspec = nullptr;
+            index[vnum].mobprogs = {};
+            index[vnum].mobspec = {};
             index[vnum].progtypes = 0;
             index[vnum].source = pItem;
             pItem->enableVNUM(vnum);
@@ -967,7 +968,7 @@ auto get_bestow_command(QString command_name) -> std::expected<bestowable_god_co
 auto &operator>>(auto &in, Room &room)
 {
   room_t room_nr = {};
-  char *temp = nullptr;
+  char *temp = {};
   char ch = 0;
   int dir = 0;
   zone_t zone_nr = {};

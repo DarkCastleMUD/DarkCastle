@@ -354,7 +354,7 @@ ObjectPtr Character::clan_altar(void)
           }
         }
       }
-  return nullptr;
+  return {};
 }
 
 void update_max_who(void)
@@ -386,7 +386,7 @@ void Character::do_on_login_stuff(void)
   do_inate_race_abilities();
   check_hw();
   /* Add a character's skill item's to the list. */
-  this->player->skillchange = nullptr;
+  this->player->skillchange = {};
   this->spellcraftglyph = 0;
   for (int i = 0; i < MAX_WEAR; i++)
   {
@@ -398,7 +398,7 @@ void Character::do_on_login_stuff(void)
       {
         this->equipment[i]->next_skill = this->player->skillchange;
         this->player->skillchange = this->equipment[i];
-        this->equipment[i]->next_skill = nullptr;
+        this->equipment[i]->next_skill = {};
       }
     }
   }
@@ -407,11 +407,6 @@ void Character::do_on_login_stuff(void)
   {
     this->saves[i] += this->getLevel() / 4;
     this->saves[i] += this->player->saves_mods[i];
-  }
-
-  if (GET_TITLE(this) == nullptr)
-  {
-    GET_TITLE(this) = str_dup("is a virgin.");
   }
 
   if (GET_CLASS(this) == CLASS_MONK)
@@ -790,23 +785,23 @@ void Character::check_hw(void)
   heightweight(false);
   if (this->height > races[this->race].max_height)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d > max %d. height set to max.", GET_NAME(this), GET_HEIGHT(this), races[this->race].max_height);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d > max %d. height set to max.", GET_NAME(this), GET_HEIGHT(this), races[this->race].max_height);
     this->height = races[this->race].max_height;
   }
   if (this->height < races[this->race].min_height)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d < min %d. height set to min.", GET_NAME(this), GET_HEIGHT(this), races[this->race].min_height);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's height %d < min %d. height set to min.", GET_NAME(this), GET_HEIGHT(this), races[this->race].min_height);
     this->height = races[this->race].min_height;
   }
 
   if (this->weight > races[this->race].max_weight)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d > max %d. weight set to max.", GET_NAME(this), GET_WEIGHT(this), races[this->race].max_weight);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d > max %d. weight set to max.", GET_NAME(this), GET_WEIGHT(this), races[this->race].max_weight);
     this->weight = races[this->race].max_weight;
   }
   if (this->weight < races[this->race].min_weight)
   {
-    logf(IMPLEMENTER, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d < min %d. weight set to min.", GET_NAME(this), GET_WEIGHT(this), races[this->race].min_weight);
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_BUG, "check_hw: %s's weight %d < min %d. weight set to min.", GET_NAME(this), GET_WEIGHT(this), races[this->race].min_weight);
     this->weight = races[this->race].min_weight;
   }
   heightweight(true);
@@ -1025,7 +1020,7 @@ void DC::nanny(class Connection *d, QString arg)
       {
         if (ad != d && d->getPeerOriginalAddress() == ad->getPeerOriginalAddress())
         {
-          if (ad->character && ad->character->getLevel() == IMPLEMENTER && ad->character->isPlayer())
+          if (ad->character && ad->character->getLevel() == IMPLEMENTOR && ad->character->isPlayer())
           {
             password = ad->character->player->pwd;
             logf(OVERSEER, DC::LogChannel::LOG_SOCKET, "Using %s's password for authentication.", GET_NAME(ad->character));
@@ -1143,7 +1138,7 @@ void DC::nanny(class Connection *d, QString arg)
       // TODO - double check this to make sure we're free'ing properly
       ch->setName("");
       delete d->character;
-      d->character = nullptr;
+      d->character = {};
       STATE(d) = Connection::states::GET_NAME;
       break;
 
@@ -1392,7 +1387,7 @@ void DC::nanny(class Connection *d, QString arg)
       GET_RAW_DEX(ch) = ch->desc->stats->dex[selection - 1];
       GET_RAW_CON(ch) = ch->desc->stats->con[selection - 1];
       delete ch->desc->stats;
-      ch->desc->stats = nullptr;
+      ch->desc->stats = {};
       SEND_TO_Q("\nChoose a race(races you can select are marked with a *).\n", d);
       buf = u"  %11: Human\n  %22: Elf\n  %33: Dwarf\n"
             "  %44: Hobbit\n  %55: Pixie\n  %66: Ogre\n"
@@ -1723,7 +1718,7 @@ void DC::nanny(class Connection *d, QString arg)
     {
     case '0':
       close_socket(d);
-      d = nullptr;
+      d = {};
       break;
 
     case '1':
@@ -1743,11 +1738,11 @@ void DC::nanny(class Connection *d, QString arg)
       {
         write_to_descriptor(d->descriptor, "It seems your character has been deleted during logon, or you just experienced some obscure bug.");
         close_socket(d);
-        d = nullptr;
+        d = {};
         break;
       }
 
-      if (cf.isPrimaryImplementer(GET_NAME(ch)))
+      if (cf.isPrimaryImplementor(GET_NAME(ch)))
       {
         ch->setLevel(110);
       }
@@ -1882,7 +1877,7 @@ void DC::nanny(class Connection *d, QString arg)
       d->character->setLevel(1);
       DC::getInstance()->update_wizlist(d->character);
       close_socket(d);
-      d = nullptr;
+      d = {};
     }
     else
     {
@@ -1995,7 +1990,7 @@ bool is_valid_name(QString name)
 // Check for denial of service.
 bool check_deny(class Connection *d, const char *name)
 {
-  FILEPtr fpdeny = nullptr;
+  FILEPtr fpdeny = {};
   char strdeny[MAX_INPUT_LENGTH];
   char bufdeny[MAX_STRING_LENGTH];
 
@@ -3155,7 +3150,7 @@ bool stat_data::increase(quint64 number)
     return false;
   }
 
-  int *attribute_to_change = nullptr;
+  int *attribute_to_change = {};
   switch (selection)
   {
   case attribute_t::STRENGTH:
@@ -3219,7 +3214,7 @@ bool stat_data::increase(quint64 number)
 
 bool stat_data::decrease(quint64 number)
 {
-  int *attribute_to_change = nullptr;
+  int *attribute_to_change = {};
   switch (selection)
   {
   case attribute_t::STRENGTH:

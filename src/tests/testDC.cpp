@@ -62,6 +62,7 @@
 #include "DC/room.h"
 #include "DC/shop.h"
 #include "DC/weather.h"
+#include "DC/sustain.h"
 
 using namespace std::literals;
 
@@ -189,6 +190,58 @@ private slots:
     QCOMPARE(restore_color_after_reset(u"trailing $"_s, u"$2$B"_s), u"trailing $"_s);
   }
 
+  void test_next_page_data()
+  {
+    QTest::addColumn<QByteArray>("suffix");
+    QTest::newRow("plain") << QByteArray();
+    QTest::newRow("colour heavy") << QByteArray("$B$4").repeated(100);
+  }
+
+  void test_next_page()
+  {
+    QFETCH(QByteArray, suffix);
+    QByteArray text;
+    for (int i = 1; i <= 30; i++)
+    {
+      text += "Short line of text number " + QByteArray::number(i) + suffix + "\n";
+    }
+    const char *page2 = next_page(text.constData());
+    QVERIFY(page2 != nullptr);
+    QCOMPARE(page2 - text.constData(), text.indexOf("Short line of text number 23"));
+  }
+
+  // Copied From https://github.com/DarkCastleMUD/DarkCastle/pull/296 by joelstiller
+  void test_create_money_piles_data()
+  {
+    QTest::addColumn<quint64>("amount");
+    QTest::addColumn<qsizetype>("expected_piles");
+    QTest::newRow("small") << Q_UINT64_C(1000) << qsizetype(1);
+    QTest::newRow("int32 max") << Q_UINT64_C(2147483647) << qsizetype(1);
+    QTest::newRow("3 billion") << Q_UINT64_C(3000000000) << qsizetype(2);
+    QTest::newRow("5 billion") << Q_UINT64_C(5000000000) << qsizetype(3);
+  }
+
+  // Modified From https://github.com/DarkCastleMUD/DarkCastle/pull/296 by joelstiller
+  void test_create_money_piles()
+  {
+    QFETCH(quint64, amount);
+    QFETCH(qsizetype, expected_piles);
+    DC::config cf;
+    cf.sql = false;
+    DC dc(cf);
+
+    auto piles = create_money(amount);
+    QCOMPARE(piles.size(), expected_piles);
+    quint64 total = 0;
+    for (const auto &pile : piles)
+    {
+      QVERIFY(pile != nullptr);
+      QVERIFY(pile->obj_flags.value[0] > 0);
+      total += pile->obj_flags.value[0];
+    }
+    QCOMPARE(total, amount);
+  }
+
   void test_str_dup0()
   {
     std::unique_ptr<char, decltype(std::free) *> new_string = {str_dup0(STRING_LITERAL1), std::free};
@@ -229,6 +282,30 @@ private slots:
   {
     QCOMPARE(space_to_underscore(QStringLiteral("  this is a test  ")), "__this_is_a_test__");
     QCOMPARE(space_to_underscore(std::string("  this is a test  ")), "__this_is_a_test__");
+  }
+
+  void test_last_argument_data()
+  {
+    QTest::addColumn<QString>("input");
+    QTest::addColumn<QString>("last");
+    QTest::addColumn<QString>("rest");
+
+    QTest::newRow("skill and amount") << u"second_attack 100"_s << u"100"_s << u"second_attack"_s;
+    QTest::newRow("multi-word skill") << u"free animal 100"_s << u"100"_s << u"free animal"_s;
+    QTest::newRow("single word") << u"tame"_s << u"tame"_s << QString();
+    QTest::newRow("padded") << u"  dual_wield   100  "_s << u"100"_s << u"dual_wield"_s;
+    QTest::newRow("empty") << QString() << QString() << QString();
+  }
+
+  void test_last_argument()
+  {
+    QFETCH(QString, input);
+    QFETCH(QString, last);
+    QFETCH(QString, rest);
+
+    auto [result_last, result_rest] = last_argument(input);
+    QCOMPARE(result_last, last);
+    QCOMPARE(result_rest, rest);
   }
 
   void test_str_nospace()
@@ -392,8 +469,8 @@ private slots:
     conn->output = {};
 
     QCOMPARE(dc.character_list.erase(ch), 1);
-    ch->desc = nullptr;
-    ch->player = nullptr;
+    ch->desc = {};
+    ch->player = {};
   }
 
   void test_do_vault_get()
@@ -664,8 +741,8 @@ private slots:
     remove_vault(ch->getNameC());
 
     QCOMPARE(dc.character_list.erase(ch), 1);
-    ch->desc = nullptr;
-    ch->player = nullptr;
+    ch->desc = {};
+    ch->player = {};
   }
 
   void test_fread()
@@ -1018,10 +1095,10 @@ private slots:
     QCOMPARE(dc.character_list.count(ch), 0);
     QCOMPARE(dc.character_list.erase(ch2), 1);
     QCOMPARE(dc.character_list.count(ch2), 0);
-    ch->desc = nullptr;
-    ch->player = nullptr;
-    ch2->desc = nullptr;
-    ch2->player = nullptr;
+    ch->desc = {};
+    ch->player = {};
+    ch2->desc = {};
+    ch2->player = {};
   }
 
   void test_do_medit()
@@ -1069,7 +1146,7 @@ private slots:
     QCOMPARE(rc, ReturnValue::eFAILURE);
 
     rc = do_medit(ch, str_hsh("1"));
-    QCOMPARE(conn->output, "Changing last mob vnum from 0 to 1.\nMOB - Name: [chain]  VNum: 1  In room: -1 Mobile type: NORMAL\nShort description: Chain\nTitle: None\nLong description: Chain is here, looking for ideas to steal.\nDetailed description:\nKevin looks like he's between the ages of 22-24.  He is picking his nose.\nEvery few seconds he types \"score\" then he jots down some notes.  He\nappears to be reading as many help files as he can find.  He also seems\ninterested in finding a copy of the DC code, and is keeping an eye out for\nany Imps that might be nearby.\n\nClass: Mage   Level:[105] Alignment:[0] Spelldamage:[30] Race: Rodent\nMobspec: exists  Progtypes: 25611\nHeight:[198]  Weight:[200]  Sex:[FEMALE]  Hometown:[3001]\nStr:[15]+[ 0]=15 Int:[15]+[ 0]=15 Wis:[10]+[ 0]=10\nDex:[20]+[ 0]=20 Con:[20]+[ 0]=20\nMana:[ 1150/ 1150+27  ]  Hit:[ 4000/ 4000+166]  Move:[ 1150/ 1150+105]  Ki:[175/175]\nAC:[-40]  Exp:[0]  Hitroll:[21]  Damroll:[33]  Gold: [0]\nPosition: Standing  Fighting: Nobody  Default position: Standing  Timer:[0] \nNPC flags: [134217731 0]SPEC SENTINEL NOMATRIX \nNon-Combat Special Proc: exists  Combat Special Proc: none  Mob Progs: exists\nNPC Bare Hand Damage: 0d0.\nCarried weight: 0   Carried items: 0\nItems in inventory: 0  Items in equipment: 0\nSave Vs: FIRE[35] COLD[35] ENERGY[35] ACID[35] MAGIC[35] POISON[-15]\nThirst: -1  Hunger: -1  Drunk: -1\nMelee: [0] Spell: [0] Song: [0] Reflect: [0]\nTracking: 'NOBODY'\nHates: 'NOBODY'\nFears: 'NOBODY'\nMaster: 'NOBODY'\nFollowers:\nCombat flags: NoBits \nAffected by: [35914280 0] DETECT-INVISIBLE SENSE-LIFE EAS true-SIGHT INFARED \nImmune: [3669751] PIERCE SLASH MAGIC FIRE ENERGY ACID POISON COLD PARA BLUDGEON WHIP CRUSH HIT BITE STING CLAW PHYSICAL KI SONG \nSusceptible: [128] POISON \nResistant: [0] NoBits \nLag Left:  0\n");
+    QCOMPARE(conn->output, "Changing last mob vnum from 0 to 1.\nMOB - Name: [chain]  VNum: 1  QTY: 1  In room: -1 Mobile type: NORMAL\nShort description: Chain\nTitle: None\nLong description: Chain is here, looking for ideas to steal.\nDetailed description:\nKevin looks like he's between the ages of 22-24.  He is picking his nose.\nEvery few seconds he types \"score\" then he jots down some notes.  He\nappears to be reading as many help files as he can find.  He also seems\ninterested in finding a copy of the DC code, and is keeping an eye out for\nany Imps that might be nearby.\n\nClass: Mage   Level:[105] Alignment:[0] Spelldamage:[30] Race: Rodent\nMobspec: exists  Progtypes: 25611\nHeight:[198]  Weight:[200]  Sex:[FEMALE]  Hometown:[3001]\nStr:[15]+[ 0]=15 Int:[15]+[ 0]=15 Wis:[10]+[ 0]=10\nDex:[20]+[ 0]=20 Con:[20]+[ 0]=20\nMana:[ 1150/ 1150+27  ]  Hit:[ 4000/ 4000+166]  Move:[ 1150/ 1150+105]  Ki:[175/175]\nAC:[-40]  Exp:[0]  Hitroll:[21]  Damroll:[33]  Gold: [0]\nPosition: Standing  Fighting: Nobody  Default position: Standing  Timer:[0] \nNPC flags: [134217731 0]SPEC SENTINEL NOMATRIX \nNon-Combat Special Proc: exists  Combat Special Proc: none  Mob Progs: exists\nNPC Bare Hand Damage: 0d0.\nCarried weight: 0   Carried items: 0\nItems in inventory: 0  Items in equipment: 0\nSave Vs: FIRE[35] COLD[35] ENERGY[35] ACID[35] MAGIC[35] POISON[-15]\nThirst: -1  Hunger: -1  Drunk: -1\nMelee: [0] Spell: [0] Song: [0] Reflect: [0]\nTracking: 'NOBODY'\nHates: 'NOBODY'\nFears: 'NOBODY'\nMaster: 'NOBODY'\nFollowers:\nCombat flags: NoBits \nAffected by: [35914280 0] DETECT-INVISIBLE SENSE-LIFE EAS true-SIGHT INFARED \nImmune: [3669751] PIERCE SLASH MAGIC FIRE ENERGY ACID POISON COLD PARA BLUDGEON WHIP CRUSH HIT BITE STING CLAW PHYSICAL KI SONG \nSusceptible: [128] POISON \nResistant: [0] NoBits \nLag Left:  0\n");
     conn->output = {};
     ch->player->last_mob_edit = {};
     QCOMPARE(rc, ReturnValue::eSUCCESS);
@@ -1445,6 +1522,33 @@ private slots:
     check_timer();
     QCOMPARE(conn->output, "");
     conn->output = {};
+  }
+
+  void test_sustain()
+  {
+    QCOMPARE(sustain_interval(1), 30);
+    QCOMPARE(sustain_interval(50), 18);
+    QCOMPARE(sustain_interval(100), 5);
+
+    DC::config cf;
+    cf.sql = false;
+    DC dc(cf);
+    auto ch = new Character(&dc);
+    ch->player = new Player;
+    ch->setType(Character::Type::Player);
+    ch->max_mana = 1000;
+    QCOMPARE(mana_limit(ch), 1000);
+
+    ch->player->config = new PlayerConfig;
+    ch->player->config->insert("sustain", u"%1,%2"_s.arg(SPELL_ARMOR).arg(SPELL_FLY));
+    QCOMPARE(sustained_spells(ch), (QList<int>{SPELL_ARMOR, SPELL_FLY}));
+
+    auto reserve = SUSTAIN_RESERVE_MULTIPLIER * (use_mana(ch, SPELL_ARMOR) + use_mana(ch, SPELL_FLY));
+    QCOMPARE(sustain_reserve(ch), reserve);
+    QCOMPARE(mana_limit(ch), 1000 - reserve);
+
+    ch->max_mana = 1;
+    QCOMPARE(mana_limit(ch), 0);
   }
 
   void test_legacy_prompts()

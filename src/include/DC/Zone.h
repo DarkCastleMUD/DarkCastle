@@ -1,6 +1,7 @@
 #ifndef ZONE_H
 #define ZONE_H
 
+#include <qflags.h>
 #include <qsharedpointer.h>
 #include <qcontainerfwd.h>
 #include <qtypes.h>
@@ -9,6 +10,7 @@
 #include <QDateTime>
 #include <QList>
 #include <string>
+#include <QFlags>
 
 #include "DC/weather.h"
 #include "DC/types.h"
@@ -65,7 +67,7 @@ public:
   };
 
   // Remember to update const.C  Zone::zone_bits if you change this
-  enum Flag
+  enum class Flag
   {
     NO_TELEPORT = 1,
     IS_TOWN = 1 << 1, // Keep out the really bad baddies that are STAY_NO_TOWN
@@ -73,14 +75,15 @@ public:
     UNUSED = 1 << 3,
     BPORT = 1 << 4,
     NOCLAIM = 1 << 5, // cannot claim this area
-    NOHUNT = 1 << 6,
+    NOHUNT = 1 << 6
   };
+  Q_DECLARE_FLAGS(Flags, Flag)
 
   static QStringList zone_bits;
 
   Zone(zone_t zone_key = {}, DCPtr dc = {});
 
-  quint64 lifespan = {}; /* how long between resets (minutes)  */
+  quint64 lifetime = {}; /* how long between resets (minutes)  */
   QDateTime last_full_reset = {};
   quint64 age = {}; /* current age of ths zone (minutes) */
 
@@ -136,8 +139,8 @@ public:
   QString getFilename(void);
   void setFilename(QString);
 
-  void setZoneFlags(quint64);
-  quint64 getZoneFlags(void) { return zone_flags; }
+  void setZoneFlags(Flags);
+  Flags getZoneFlags(void) { return zone_flags; }
 
   void setGold(quint64 value);
   void addGold(quint64 value);
@@ -186,7 +189,7 @@ public:
 private:
   zone_t id_ = {};
   quint64 died_this_tick = {}; // number of mobs that have died in this zone this pop
-  quint64 zone_flags = {};     /* flags for the entire zone eg: !teleport */
+  Flags zone_flags = {};       /* flags for the entire zone eg: !teleport */
   QString filename = {};       /* name of the file this zone is kept in */
   room_t bottom = {};          /* bottom limit for room vnums in this zone */
   room_t top = {};             /* upper limit for room vnums in this zone */
@@ -195,6 +198,7 @@ private:
   QString name_ = {}; /* name of this zone                  */
   DCPtr dc_ = {};
 };
+Q_DECLARE_OPERATORS_FOR_FLAGS(Zone::Flags)
 
 bool isValidZoneKey(CharacterPtr ch, const zone_t zone_key);
 bool isValidZoneCommandKey(CharacterPtr ch, const Zone &zone, const qsizetype zone_command_key);

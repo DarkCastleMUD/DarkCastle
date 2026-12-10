@@ -36,30 +36,30 @@
 TokenList::TokenList(const char *str) : head(0), current(0)
 {
 
-  int i, stri = 0;
-  const char *strp = str;  // Keeps track of current position
-  Token *cur_token;        // Current token
-  char temp_str[_MAX_STR]; // Temporary std::string
+  int stri = 0;
+  const char *strp = str; // Keeps track of current position
+  Token *cur_token;       // Current token
 
-  while (strp[stri] != 0 && stri < _MAX_STR)
+  while (strp[stri] != 0)
   {
+    QByteArray temp_str;
     if (strp[stri] == '$') /* It's a std::string code */
     {
-      temp_str[0] = strp[stri + 0];
-      temp_str[1] = strp[stri + 1];
-      temp_str[2] = 0;
-      stri += 2;
+      temp_str.append(strp[stri++]);
+      if (strp[stri] != 0)
+      {
+        temp_str.append(strp[stri++]);
+      }
     }
     else /* Go until we find a std::string code or end */
     {
-      for (i = 0; (strp[stri] != 0) && (strp[stri] != '$') && (stri < _MAX_STR); i++, stri++)
+      while (strp[stri] != 0 && strp[stri] != '$')
       {
-        temp_str[i] = strp[stri];
+        temp_str.append(strp[stri++]);
       }
-      temp_str[i] = 0;
     }
 
-    cur_token = new Token(temp_str);
+    cur_token = new Token(temp_str.data());
     AddToken(cur_token);
   }
 

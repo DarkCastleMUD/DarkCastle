@@ -60,6 +60,7 @@
 #include "DC/vault.h"
 #include "DC/structs.h"
 #include "DC/const.h"
+#include "DC/guild.h"
 #include "DC/memory.h"
 #include "DC/punish.h"
 #include "DC/Index.h"
@@ -76,7 +77,7 @@
 
 command_return_t zedit_list(CharacterPtr ch, QStringList arguments, const Zone &zone, bool stats = false);
 
-int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_check(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection d;
   CharacterPtr vict;
@@ -126,8 +127,7 @@ int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
+
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
@@ -195,14 +195,14 @@ int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_find(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_find(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char type[MAX_INPUT_LENGTH];
   char name[MAX_INPUT_LENGTH];
   CharacterPtr vict;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mob",
       "pc",
       "char",
@@ -265,7 +265,7 @@ int do_find(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_stat(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection d;
   CharacterPtr vict;
@@ -275,7 +275,7 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
   char *c;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
       "character"};
@@ -358,8 +358,6 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
@@ -376,7 +374,7 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpstat(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_mpstat(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr vict;
   char name[MAX_INPUT_LENGTH];
@@ -533,14 +531,15 @@ command_return_t zedit_lifetime(CharacterPtr ch, QStringList arguments, Zone &zo
   bool ok = false;
   quint64 ticks = text.toULongLong(&ok);
 
-  if (!ok || ticks > 32000)
+  if (!ok || !ticks || ticks > 32000)
   {
     ch->sendln("You much choose between 1 and 32000.");
     return ReturnValue::eFAILURE;
   }
 
-  ch->send(QStringLiteral("Zone %1's lifetime changed from %2 to %3.\n").arg(zone.getID()).arg(zone.lifespan).arg(ticks));
-  zone.lifespan = ticks;
+  ch->send(QStringLiteral("Zone %1's lifetime changed from %2 to %3.\n").arg(zone.getID()).arg(zone.lifetime).arg(ticks));
+  zone.lifetime = ticks;
+  zone.age = 0;
 
   return ReturnValue::eSUCCESS;
 }
@@ -955,7 +954,7 @@ command_return_t zedit_help(CharacterPtr ch)
   return ReturnValue::eSUCCESS;
 }
 
-int do_zedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_zedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   QString buf, text, arg;
   quint64 i = 0, j = 0, num_to_show = 0, last_cmd = 0, ticks = 0, cont = 0;
@@ -1331,16 +1330,16 @@ int do_zedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   QString buf;
   QString select;
   QString target;
   QString text;
   QString value;
-  CharacterPtr vict = nullptr;
-  char_skill_data *skill = nullptr;
-  char_skill_data *lastskill = nullptr;
+  CharacterPtr vict = {};
+  char_skill_data *skill = {};
+  char_skill_data *lastskill = {};
   int16_t field = 0;
   int16_t skillnum = 0;
   int16_t learned = 0;
@@ -1350,7 +1349,8 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
       u"add"_s,
       u"remove"_s,
       u"set"_s,
-      u"list"_s};
+      u"list"_s,
+      u"addall"_s};
 
   if (!ch->has_skill(COMMAND_SEDIT))
   {
@@ -1391,9 +1391,18 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
     ch->sendln("That field not recognized.");
     return ReturnValue::eFAILURE;
   }
-  field--;
-
-  if (field == 2)
+  if (field == 0)
+  {
+    auto [last, rest] = last_argument(text);
+    bool numeric = false;
+    last.toInt(&numeric);
+    if (numeric)
+    {
+      value = last;
+      text = rest;
+    }
+  }
+  else if (field == 2)
   {
     std::tie(value, text) = last_argument(text);
   }
@@ -1410,7 +1419,7 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
 
     if (results.size() > 1)
     {
-      ch->send(u"Skill '{}' is too ambiguous. Please specify one of the following:\n"_s.arg(text));
+      ch->send(u"Skill '%1' is too ambiguous. Please specify one of the following:\n"_s.arg(text));
       for (const auto &[key, result] : results.asKeyValueRange())
       {
         ch->sendln(u"%1"_s.arg(key));
@@ -1430,8 +1439,8 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
   {
     if (text.isEmpty())
     {
-      ch->send("$3Usage$R: sedit <character> add <skillname>\n"
-               "This will give the skill to the character at learning 1.\n");
+      ch->send("$3Usage$R: sedit <character> add <skillname> [amount]\n"
+               "This will give the skill to the character at learning amount (default 1).\n");
 
       return ReturnValue::eFAILURE;
     }
@@ -1442,11 +1451,18 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    vict->learn_skill(skillnum, 1, 1);
+    i = 1;
+    if (!value.isEmpty() && !check_range_valid_and_convert(i, value, 1, 100))
+    {
+      ch->sendln("Invalid skill amount.  Must be 1 - 100.");
+      return ReturnValue::eFAILURE;
+    }
 
-    buf = u"'%1' has been given skill '%2' (%3) by %4."_s.arg(GET_NAME(vict)).arg(text).arg(skillnum).arg(GET_NAME(ch));
+    vict->learn_skill(skillnum, i, i);
+
+    buf = u"'%1' has been given skill '%2' (%3) at %4 by %5."_s.arg(GET_NAME(vict)).arg(text).arg(skillnum).arg(i).arg(GET_NAME(ch));
     logentry(buf, ch->getLevel(), DC::LogChannel::LOG_GOD);
-    ch->sendln(u"'%1' has been given skill '%2' (%3) by %4."_s.arg(GET_NAME(vict)).arg(text).arg(skillnum).arg(GET_NAME(ch)));
+    ch->sendln(buf);
     break;
   }
   case 1: /* remove */
@@ -1458,9 +1474,9 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    if (ch->skills.contains(skillnum))
+    if (vict->skills.contains(skillnum))
     {
-      ch->skills.erase(skillnum);
+      vict->skills.erase(skillnum);
 
       buf = u"Skill '%1' (%2) removed from %3 by %4."_s.arg(text).arg(skillnum).arg(GET_NAME(vict)).arg(GET_NAME(ch));
       logentry(buf, ch->getLevel(), DC::LogChannel::LOG_GOD);
@@ -1528,6 +1544,54 @@ int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eSUCCESS;
     break;
   }
+  case 4: /* addall */
+  {
+    int c_class = GET_CLASS(vict);
+    QString classname;
+    std::tie(classname, value) = half_chop(text);
+    bool numeric = false;
+    classname.toInt(&numeric);
+    if (numeric)
+    {
+      value = classname;
+    }
+    else if (!classname.isEmpty())
+    {
+      for (c_class = 0; *pc_clss_types2[c_class] != '\n'; c_class++)
+        if (!classname.compare(pc_clss_types2[c_class], Qt::CaseInsensitive))
+          break;
+    }
+
+    class_skill_defines *skilllist = get_skill_list(c_class);
+    int amount = 0;
+    if (!skilllist || (!value.isEmpty() && !check_range_valid_and_convert(amount, value, 1, 100)))
+    {
+      ch->send("$3Usage$R: sedit <character> addall [class] [amount]\n"
+               "This will give the character every skill of the class (default their own) up to their level,\n"
+               "at amount (default their maximum for their own class, or the class maximum for another class).\n");
+      return ReturnValue::eFAILURE;
+    }
+
+    bool own_class = c_class == GET_CLASS(vict);
+    int added = 0;
+    for (i = 0; *skilllist[i].skillname != '\n'; i++)
+    {
+      const auto &classskill = skilllist[i];
+      if (vict->getLevel() < classskill.levelavailable || vict->has_skill(classskill.skillnum))
+        continue;
+      if (own_class && classskill.group && vict->isPlayer() && classskill.group != vict->player->profession)
+        continue;
+
+      int skill_level = amount ? amount : (own_class ? std::max(1, vict->get_max(classskill.skillnum)) : classskill.maximum);
+      vict->learn_skill(classskill.skillnum, skill_level, skill_level);
+      added++;
+    }
+
+    buf = u"'%1' has been given %2 %3 skills by %4."_s.arg(GET_NAME(vict)).arg(added).arg(pc_clss_types2[c_class]).arg(GET_NAME(ch));
+    logentry(buf, ch->getLevel(), DC::LogChannel::LOG_GOD);
+    ch->sendln(buf);
+    break;
+  }
 
   default:
     ch->send("Error:  Couldn't find item in switch (sedit).\n");
@@ -1547,7 +1611,7 @@ int oedit_exdesc(CharacterPtr ch, int item_num, char *buf)
   char select[MAX_INPUT_LENGTH];
   char value[MAX_INPUT_LENGTH];
   int x;
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   int num;
 
   const char *fields[] =
@@ -1708,7 +1772,7 @@ int oedit_affects(CharacterPtr ch, int item_num, char *buf)
   char select[MAX_INPUT_LENGTH];
   char value[MAX_INPUT_LENGTH];
   int x;
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   int num;
   int modifier;
 
@@ -2583,7 +2647,7 @@ void update_mobprog_bits(int mob_num)
   }
 }
 
-int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_procedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH]{};
   char buf2[MAX_INPUT_LENGTH]{};
@@ -2702,7 +2766,7 @@ int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
     prog->type = GREET_PROG;
     prog->arglist = strdup("80");
     prog->comlist = strdup("say This is my new mob prog!\n");
-    prog->next = nullptr;
+    prog->next = {};
 
     int prog_num = 1;
     if ((currprog = DC::getInstance()->mob_index[mob_num].mobprogs))
@@ -2740,7 +2804,7 @@ int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
     // find program number "intval"
-    prog = nullptr;
+    prog = {};
     for (i = 1, currprog = DC::getInstance()->mob_index[mob_num].mobprogs; currprog && i != intval; i++, prog = currprog, currprog = currprog->next)
       ;
 
@@ -2933,7 +2997,7 @@ int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    ch->desc->backstr = nullptr;
+    ch->desc->backstr = {};
     ch->desc->strnew = &(currprog->comlist);
 
     if (isSet(ch->player->toggles, Player::PLR_EDITOR_WEB))
@@ -2969,7 +3033,7 @@ int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mscore(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mscore(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH];
   vnum_t mob_num = {};
@@ -2999,7 +3063,7 @@ int do_mscore(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_medit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_medit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (!ch || !argument)
   {
@@ -3170,7 +3234,7 @@ int do_medit(CharacterPtr ch, char *argument, cmd_t cmd)
                  " Terminate with '/s' on a new line.\n\n",
                  ch);
     // TODO - this causes a memory leak if you edit the desc twice (first one is hsh'd)
-    //        (DC::getInstance()->mob_index[mob_num].mob)->description = nullptr;
+    //        (DC::getInstance()->mob_index[mob_num].mob)->description = {};
     ch->desc->connected = Connection::states::EDITING;
     (DC::getInstance()->mob_index[mob_num].mob)->description = str_dup("");
     ch->desc->strnew = &((DC::getInstance()->mob_index[mob_num].mob)->description);
@@ -4056,7 +4120,7 @@ int do_medit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_redit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   std::string buf, remainder_args;
   int x, a, b, c, d = 0;
@@ -4074,7 +4138,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
   int reverse_number[] =
       {
           2, 3, 0, 1, 5, 4};
-  char *fields[] =
+  const char *fields[] =
       {
           "name",
           "description",
@@ -4200,7 +4264,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
           int16_t destination_room = DC::getInstance()->world[ch->in_room].dir_option[x]->to_room;
           csendf(ch, "Deleting %s exit from room %d to %d.\n", qPrintable(DC::dirs[x]), ch->in_room, destination_room);
           free(DC::getInstance()->world[ch->in_room].dir_option[x]);
-          DC::getInstance()->world[ch->in_room].dir_option[x] = nullptr;
+          DC::getInstance()->world[ch->in_room].dir_option[x] = {};
 
           if (ch->isPlayer() && !isSet(ch->player->toggles, Player::PLR_ONEWAY))
           {
@@ -4212,7 +4276,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
               {
                 csendf(ch, "Deleting %s exit from room %d to %d.\n", qPrintable(DC::dirs[reverse_number[x]]), destination_room, ch->in_room);
                 free(DC::getInstance()->world[destination_room].dir_option[reverse_number[x]]);
-                DC::getInstance()->world[destination_room].dir_option[reverse_number[x]] = nullptr;
+                DC::getInstance()->world[destination_room].dir_option[reverse_number[x]] = {};
                 return ReturnValue::eSUCCESS;
               }
               else
@@ -4557,7 +4621,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
     {
       mob = 0;
     }
-    deny_data *nd, *pd = nullptr;
+    deny_data *nd, *pd = {};
     for (nd = DC::getInstance()->world[ch->in_room].denied; nd; nd = nd->next)
     {
       if (nd->vnum == mob)
@@ -4598,7 +4662,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rdelete(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_rdelete(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x;
   char buf[50], buf2[50];
@@ -4702,7 +4766,7 @@ int do_rdelete(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_oneway(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_oneway(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -4781,7 +4845,7 @@ command_return_t Character::do_zsave(QStringList arguments, cmd_t cmd)
     return eFAILURE;
   }
 
-  FILEPtr f = nullptr;
+  FILEPtr f = {};
   if ((f = dc_fopen(filename.toStdString().c_str(), "w")) == nullptr)
   {
     logbug(QStringLiteral("do_zsave: couldn't open zone save file '%1' for '%2'.").arg(filename).arg(getName()));
@@ -4795,7 +4859,7 @@ command_return_t Character::do_zsave(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rsave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_rsave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (!can_modify_room(ch, ch->in_room))
   {
@@ -4826,7 +4890,7 @@ int do_rsave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_msave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_msave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[180];
   char buf2[180];
@@ -4875,7 +4939,7 @@ int do_msave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_osave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_osave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[180];
   char buf2[180];
@@ -4917,7 +4981,7 @@ int do_osave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_instazone(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_instazone(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   FILEPtr fl;
   char buf[200], bufl[200] /*,buf2[200],buf3[200]*/;
@@ -5199,7 +5263,7 @@ int do_instazone(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rstat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_rstat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char buf[MAX_STRING_LENGTH * 2];
@@ -5330,7 +5394,7 @@ int do_rstat(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_possess(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   CharacterPtr victim;
@@ -5357,7 +5421,7 @@ int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
         return ReturnValue::eFAILURE;
       }
       else if ((victim->getLevel() > ch->getLevel()) &&
-               (ch->getLevel() < IMPLEMENTER))
+               (ch->getLevel() < IMPLEMENTOR))
       {
         ch->sendln("That mob is a bit too tough for you to handle.");
         return ReturnValue::eFAILURE;
@@ -5400,7 +5464,7 @@ int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_return(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_return(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   //    if(ch->isNonPlayer())
@@ -5471,7 +5535,7 @@ command_return_t Character::do_sockets(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_setvote(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_setvote(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   char buf2[MAX_STRING_LENGTH];
@@ -5529,7 +5593,7 @@ int do_setvote(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_punish(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_punish(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char name[100], buf[150];
   CharacterPtr vict;
@@ -5813,7 +5877,7 @@ void display_punishes(CharacterPtr ch, CharacterPtr vict)
   ch->sendln("");
 }
 
-int do_colors(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_colors(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[200];
 

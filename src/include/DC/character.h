@@ -237,7 +237,7 @@ public:
   QString arglist{};
   QString comlist{};
 };
-char *mprog_type_to_name(int type);
+const char *mprog_type_to_name(int type);
 void string_to_file(FILEPtr fl, QString str);
 void string_to_file(QTextStream &fl, QString str);
 
@@ -319,7 +319,7 @@ typedef std::map<skill_t, char_skill_data> skill_list_t;
 class class_skill_defines
 {
 public:
-  char *skillname;        // name of skill
+  const char *skillname;  // name of skill
   int16_t skillnum;       // ID # of skill
   level_t levelavailable; // what level class can get it
   int16_t maximum;        // maximum value PC can train it to (1-100)
@@ -528,6 +528,8 @@ public:
   history_t gtell_history = {};
   joining_t joining = {};
   uint32_t quest_points = {};
+  uint8_t sustain_countdown = {};
+  bool sustain_forsaken = {};
   int16_t quest_current[QUEST_MAX] = {};
   uint32_t quest_current_ticksleft[QUEST_MAX] = {};
   int16_t quest_cancel[QUEST_MAX_CANCEL] = {};
@@ -661,10 +663,10 @@ public:
   static bool validateName(QString name);
 
   MobilePtr mobdata = {};
-  class Player *player = nullptr;
-  ObjectPtr objdata = nullptr;
+  class Player *player = {};
+  ObjectPtr objdata = {};
 
-  class Connection *desc = nullptr; // nullptr normally for mobs
+  class Connection *desc = {}; // nullptr normally for mobs
 
   const char *getNameC(void) const;
 
@@ -939,7 +941,7 @@ public:
 
   int16_t glow_factor = {}; // Amount that the character glows
 
-  ObjectPtr beacon = nullptr; /* pointer to my beacon */
+  ObjectPtr beacon = {}; /* pointer to my beacon */
 
   std::vector<songInfo> songs = {}; // Song list
                                     //     int16_t song_timer = {};       /* status for songs being sung */
@@ -948,9 +950,9 @@ public:
 
   ObjectPtr equipment[MAX_WEAR] = {}; // Equipment List
 
-  skill_list_t skills = {};           // Skills List
-  affected_type *affected = nullptr;  // Affected by list
-  ObjectPtr carrying = nullptr; // Inventory List
+  skill_list_t skills = {};     // Skills List
+  affected_type *affected = {}; // Affected by list
+  ObjectPtr carrying = {};      // Inventory List
 
   int16_t poison_amount = {}; // How much poison damage I'm taking every few seconds
 
@@ -1042,6 +1044,7 @@ public:
 
   command_return_t do_clanarea(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_config(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_sustain(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_experience(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_split(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_force(QStringList arguments = {}, cmd_t cmd = cmd_t::FORCE);
@@ -1208,6 +1211,18 @@ public:
   command_return_t do_new_help(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
   command_return_t do_say(QStringList arguments, cmd_t cmd = cmd_t::SAY);
   command_return_t do_say(QString arguments, cmd_t cmd = cmd_t::SAY);
+  command_return_t do_gossip(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_shout(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_trivia(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_dream(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_newbie(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_ctell(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_pray(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_whisper(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_ask(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_grouptell(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_emote(QStringList arguments, cmd_t cmd = cmd_t::DEFAULT);
+  command_return_t do_emote(QString arguments, cmd_t cmd = cmd_t::DEFAULT);
   auto do_arena(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_notitle(QStringList arguments = {}, cmd_t cmd = cmd_t::DEFAULT) -> command_return_t;
   auto do_arena_info(QStringList arguments) -> command_return_t;
@@ -1266,7 +1281,7 @@ public:
 
   bool isMortalPlayer(void) const;
   bool isImmortalPlayer(void) const;
-  bool isImplementerPlayer(void) const;
+  bool isImplementorPlayer(void) const;
   bool isPlayer(void) const;
   bool isNonPlayer(void) const;
   bool isObjectProgram(void) const;
@@ -1344,7 +1359,7 @@ public:
   bool is_race_applicable(int race);
   bool would_die(void);
   void set_heightweight(void);
-  char *race_message(int race);
+  const char *race_message(int race);
 
   int hands_are_free(int number);
   int recheck_height_wears(void);

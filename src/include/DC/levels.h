@@ -15,7 +15,7 @@
 // #define POWER 107
 // #define G_POWER 108
 // #define OVERSEER 109
-// #define IMPLEMENTER 110
+// #define IMPLEMENTOR 110
 // #define DC::MAX_MORTAL_LEVEL 50
 // #define MIN_GOD IMMORTAL
 
@@ -26,7 +26,7 @@ const quint64 IMMORTAL = 102;
 #define OVERSEER 105
 #define DIVINITY 106
 #define COORDINATOR 108
-const quint64 IMPLEMENTER = 110;
+const quint64 IMPLEMENTOR = 110;
 
 #define ARCHITECT ANGEL
 #define ARCHANGEL ANGEL

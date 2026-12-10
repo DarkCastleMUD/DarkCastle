@@ -4,7 +4,6 @@
 */
 #include <qlist.h>
 #include <stdio.h>
-#include <string>
 
 #include "DC/spells.h"
 #include "DC/obj.h"
@@ -91,7 +90,7 @@ int spellcraft(CharacterPtr ch, int spell)
   return false;
 }
 
-int do_focused_repelance(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_focused_repelance(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   // uint8_t percent;
   affected_type af;
@@ -138,7 +137,7 @@ int do_focused_repelance(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_imbue(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_imbue(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int lvl = ch->has_skill(SKILL_IMBUE);
@@ -200,7 +199,7 @@ int do_imbue(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  manacost = 4 + (11 - lvl / 10) * spell_info[wand->obj_flags.value[3]].min_usesmana();
+  manacost = 4 + (11 - lvl / 10) * DC::spell_info[wand->obj_flags.value[3]].min_usesmana();
 
   if (GET_MANA(ch) < manacost)
   {

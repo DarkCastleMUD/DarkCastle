@@ -24,7 +24,6 @@
 #include <QFile>
 #include <QMetaEnum>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "DC/character.h"
@@ -225,9 +224,9 @@ bool Character::isImmortalPlayer(void) const
   return isPlayer() && level_ >= IMMORTAL;
 }
 
-bool Character::isImplementerPlayer(void) const
+bool Character::isImplementorPlayer(void) const
 {
-  return isPlayer() && level_ == IMPLEMENTER;
+  return isPlayer() && level_ == IMPLEMENTOR;
 }
 
 quint64 Character::getGold(void)
@@ -287,7 +286,7 @@ bool Character::load_charmie_equipment(QString player_name, bool previous)
     return false;
   }
 
-  FILEPtr fpfile = nullptr;
+  FILEPtr fpfile = {};
 
   if (this->isNonPlayer() || level_ < IMMORTAL)
   {
@@ -319,7 +318,7 @@ bool Character::load_charmie_equipment(QString player_name, bool previous)
     return false;
   }
   charmie->setLevel(1);
-  ObjectPtr last_cont = nullptr; // Last container.
+  ObjectPtr last_cont = {}; // Last container.
   while (!dc_feof(fpfile))
   {
     last_cont = obj_store_to_char(charmie, fpfile, last_cont);
@@ -1223,7 +1222,7 @@ Mobile::Mobile(MobilePtr old)
     default_pos = old->default_pos;
     last_direction = old->last_direction;
     attack_type = old->attack_type;
-    memcpy(actflags, old->actflags, ACT_MAX / ASIZE + 1);
+    memcpy(actflags, old->actflags, sizeof(actflags));
     damnodice = old->damnodice;
     damsizedice = old->damsizedice;
     hated = old->hated;

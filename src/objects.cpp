@@ -18,7 +18,6 @@
 #include <cctype>
 #include <cstring>
 #include <string>
-#include <utility>
 
 #include "DC/obj.h"
 #include "DC/DC.h"
@@ -80,7 +79,7 @@ void remove_obj_affect_by_index(ObjectPtr obj, int index)
   else
   {
     dc_free(obj->affected);
-    obj->affected = nullptr;
+    obj->affected = {};
   }
 }
 
@@ -208,7 +207,7 @@ void DC::object_activity(quint64 pulse_type)
   return;
 }
 
-int do_switch(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_switch(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   ObjectPtr between;
 
@@ -251,7 +250,7 @@ int do_switch(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_quaff(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_quaff(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH + 1];
   ObjectPtr temp;
@@ -329,15 +328,15 @@ int do_quaff(CharacterPtr ch, char *argument, cmd_t cmd)
   {
     if (temp->obj_flags.value[i] >= 1)
     {
-      if (spell_info[temp->obj_flags.value[i]].spell_pointer())
+      if (DC::spell_info[temp->obj_flags.value[i]].spell_pointer())
       {
         lvl = (int)(1.5 * temp->obj_flags.value[0]);
-        retval = ((*spell_info[temp->obj_flags.value[i]].spell_pointer())((uint8_t)temp->obj_flags.value[0], ch, "", SPELL_TYPE_POTION, ch, 0, lvl));
+        retval = ((*DC::spell_info[temp->obj_flags.value[i]].spell_pointer())((uint8_t)temp->obj_flags.value[0], ch, "", SPELL_TYPE_POTION, ch, 0, lvl));
       }
-      else if (spell_info[temp->obj_flags.value[i]].spell_pointer2())
+      else if (DC::spell_info[temp->obj_flags.value[i]].spell_pointer2())
       {
         lvl = (int)(1.5 * temp->obj_flags.value[0]);
-        retval = ((*spell_info[temp->obj_flags.value[i]].spell_pointer2())((uint8_t)temp->obj_flags.value[0], ch, "", SPELL_TYPE_POTION, ch, 0, lvl, 0));
+        retval = ((*DC::spell_info[temp->obj_flags.value[i]].spell_pointer2())((uint8_t)temp->obj_flags.value[0], ch, "", SPELL_TYPE_POTION, ch, 0, lvl, 0));
       }
     }
     if (isSet(retval, ReturnValue::eCH_DIED))
@@ -352,7 +351,7 @@ int do_quaff(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_recite(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_recite(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH + 1];
   ObjectPtr scroll, obj;
@@ -446,9 +445,9 @@ int do_recite(CharacterPtr ch, char *argument, cmd_t cmd)
       {
         lvl = (int)(1.5 * scroll->obj_flags.value[0]);
 
-        if (spell_info[scroll->obj_flags.value[i]].spell_pointer())
+        if (DC::spell_info[scroll->obj_flags.value[i]].spell_pointer())
         {
-          retval = ((*spell_info[scroll->obj_flags.value[i]].spell_pointer())((uint8_t)scroll->obj_flags.value[0], ch, "", SPELL_TYPE_SCROLL, victim, obj, lvl));
+          retval = ((*DC::spell_info[scroll->obj_flags.value[i]].spell_pointer())((uint8_t)scroll->obj_flags.value[0], ch, "", SPELL_TYPE_SCROLL, victim, obj, lvl));
           if (SOMEONE_DIED(retval))
           {
             break;
@@ -458,9 +457,9 @@ int do_recite(CharacterPtr ch, char *argument, cmd_t cmd)
             break;
           }
         }
-        else if (spell_info[scroll->obj_flags.value[i]].spell_pointer2())
+        else if (DC::spell_info[scroll->obj_flags.value[i]].spell_pointer2())
         {
-          retval = ((*spell_info[scroll->obj_flags.value[i]].spell_pointer2())((uint8_t)scroll->obj_flags.value[0], ch, "", SPELL_TYPE_SCROLL, victim, obj, lvl, 0));
+          retval = ((*DC::spell_info[scroll->obj_flags.value[i]].spell_pointer2())((uint8_t)scroll->obj_flags.value[0], ch, "", SPELL_TYPE_SCROLL, victim, obj, lvl, 0));
           if (SOMEONE_DIED(retval))
           {
             break;
@@ -472,7 +471,7 @@ int do_recite(CharacterPtr ch, char *argument, cmd_t cmd)
         }
         else
         {
-          logf(100, DC::LogChannel::LOG_BUG, "do_recite ran for scroll %d with spell %d but spell_info[%d].spell_pointer1&2() == nullptr", scroll->vnum_, i, i);
+          logf(100, DC::LogChannel::LOG_BUG, "do_recite ran for scroll %d with spell %d but DC::spell_info[%d].spell_pointer1&2() == nullptr", scroll->vnum_, i, i);
           continue;
         }
       }
@@ -492,7 +491,7 @@ int do_recite(CharacterPtr ch, char *argument, cmd_t cmd)
 void set_movement_trap(CharacterPtr ch, ObjectPtr obj)
 {
   char buf[200];
-  ObjectPtr trap_obj = nullptr;
+  ObjectPtr trap_obj = {};
 
   sprintf(buf, "You set up the %s to catch people moving around in the area.\n", qPrintable(obj->short_description));
   ch->send(buf);
@@ -510,13 +509,12 @@ void set_movement_trap(CharacterPtr ch, ObjectPtr obj)
   obj_to_room(trap_obj, ch->in_room);
 }
 
-void set_exit_trap(CharacterPtr ch, ObjectPtr obj, char *arg)
+void set_exit_trap(CharacterPtr ch, ObjectPtr obj, const char *arg)
 {
   char buf[200];
-  ObjectPtr trap_obj = nullptr;
+  ObjectPtr trap_obj = {};
 
-  sprintf(buf, "You set up the %s to catch people trying to leave the area.\n", qPrintable(obj->short_description));
-  ch->send(buf);
+  ch->sendln(u"You set up the %1 to catch people trying to leave the area."_s.arg(obj->short_description));
   act("$n sets something on the ground all around $m.", ch, 0, 0, TO_ROOM, 0);
 
   // make a new item
@@ -535,31 +533,28 @@ void set_exit_trap(CharacterPtr ch, ObjectPtr obj, char *arg)
 
 // Return false if there was a command problem
 // Return true if it went off
-bool set_utility_mortar(CharacterPtr ch, ObjectPtr obj, char *arg)
+bool set_utility_mortar(CharacterPtr ch, ObjectPtr obj, const char *args)
 {
-  char direct[MAX_INPUT_LENGTH];
-  char buf[MAX_STRING_LENGTH];
-  ObjectPtr trap_obj = nullptr;
+  ObjectPtr trap_obj = {};
   int dir;
 
-  one_argument(arg, direct);
-  if (!arg)
+  if (!args)
   {
     ch->sendln("Set it off in which direction?");
     return false;
   }
 
-  if (direct[0] == 'n')
+  if (args[0] == 'n')
     dir = 0;
-  else if (direct[0] == 'e')
+  else if (args[0] == 'e')
     dir = 1;
-  else if (direct[0] == 's')
+  else if (args[0] == 's')
     dir = 2;
-  else if (direct[0] == 'w')
+  else if (args[0] == 'w')
     dir = 3;
-  else if (direct[0] == 'u')
+  else if (args[0] == 'u')
     dir = 4;
-  else if (direct[0] == 'd')
+  else if (args[0] == 'd')
     dir = 5;
   else
   {
@@ -597,10 +592,8 @@ bool set_utility_mortar(CharacterPtr ch, ObjectPtr obj, char *arg)
   }
   else
   {
-    sprintf(buf, "It flies with great speed %sward.\n", qPrintable(DC::dirs[dir]));
-    send_to_room(buf, ch->in_room);
-    sprintf(buf, "Something flies into the area with great speed landing at your feet.\n");
-    send_to_room(buf, DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room);
+    send_to_room(u"It flies with great speed %1ward.\n"_s.arg(DC::dirs[dir]), ch->in_room);
+    send_to_room(u"Something flies into the area with great speed landing at your feet.\n"_s, DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room);
     // set it up in the target room
     obj_to_room(trap_obj, DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room);
   }
@@ -641,7 +634,7 @@ void set_catstink(CharacterPtr ch, ObjectPtr obj)
   DC::getInstance()->world[ch->in_room].FreeTracks();
 }
 
-void set_utility_item(CharacterPtr ch, ObjectPtr obj, char *argument)
+void set_utility_item(CharacterPtr ch, ObjectPtr obj, const char *argument)
 {
   int class_restricted(CharacterPtr ch, ObjectPtr obj);
 
@@ -676,9 +669,9 @@ void set_utility_item(CharacterPtr ch, ObjectPtr obj, char *argument)
   extract_obj(obj);
 }
 
-int do_mortal_set(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mortal_set(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   char arg[MAX_INPUT_LENGTH];
   char buf[MAX_STRING_LENGTH];
 
@@ -712,7 +705,7 @@ int do_mortal_set(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_use(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_use(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH + 1];
   char targ[MAX_INPUT_LENGTH + 1];
@@ -759,10 +752,10 @@ int do_use(CharacterPtr ch, char *argument, cmd_t cmd)
       lvl = (int)(1.5 * stick->obj_flags.value[0]);
       WAIT_STATE(ch, DC::PULSE_VIOLENCE);
       int retval = 0;
-      if (spell_info[stick->obj_flags.value[3]].spell_pointer())
-        retval = ((*spell_info[stick->obj_flags.value[3]].spell_pointer())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_STAFF, 0, 0, lvl));
-      else if (spell_info[stick->obj_flags.value[3]].spell_pointer2())
-        retval = ((*spell_info[stick->obj_flags.value[3]].spell_pointer2())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_STAFF, 0, 0, lvl, 0));
+      if (DC::spell_info[stick->obj_flags.value[3]].spell_pointer())
+        retval = ((*DC::spell_info[stick->obj_flags.value[3]].spell_pointer())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_STAFF, 0, 0, lvl));
+      else if (DC::spell_info[stick->obj_flags.value[3]].spell_pointer2())
+        retval = ((*DC::spell_info[stick->obj_flags.value[3]].spell_pointer2())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_STAFF, 0, 0, lvl, 0));
       else
         retval = ReturnValue::eFAILURE;
       return retval;
@@ -796,10 +789,10 @@ int do_use(CharacterPtr ch, char *argument, cmd_t cmd)
         lvl = (int)(1.5 * stick->obj_flags.value[0]);
         WAIT_STATE(ch, DC::PULSE_VIOLENCE);
         int retval;
-        if (spell_info[stick->obj_flags.value[3]].spell_pointer())
-          retval = ((*spell_info[stick->obj_flags.value[3]].spell_pointer())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_WAND, tmp_char, tmp_object, lvl));
-        else if (spell_info[stick->obj_flags.value[3]].spell_pointer2())
-          retval = ((*spell_info[stick->obj_flags.value[3]].spell_pointer2())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_WAND, tmp_char, tmp_object, lvl, 0));
+        if (DC::spell_info[stick->obj_flags.value[3]].spell_pointer())
+          retval = ((*DC::spell_info[stick->obj_flags.value[3]].spell_pointer())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_WAND, tmp_char, tmp_object, lvl));
+        else if (DC::spell_info[stick->obj_flags.value[3]].spell_pointer2())
+          retval = ((*DC::spell_info[stick->obj_flags.value[3]].spell_pointer2())((uint8_t)stick->obj_flags.value[0], ch, xtra_arg, SPELL_TYPE_WAND, tmp_char, tmp_object, lvl, 0));
         else
           retval = ReturnValue::eFAILURE;
         return retval;
@@ -822,8 +815,10 @@ int do_use(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 // Allows a player to change his "name" (short_desc) (Sadus)
-int do_name(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_name(CharacterPtr ch, const char *args, cmd_t cmd)
 {
+  std::unique_ptr<char, decltype(&free)> argPtr(strdup(args), &std::free);
+  auto arg = argPtr.get();
   char buf[200];
   char _convert[2];
   int ctr;
@@ -1121,7 +1116,7 @@ command_return_t Character::do_eat(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_pour(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_pour(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -1239,7 +1234,7 @@ int do_pour(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_sip(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sip(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   char buf[MAX_STRING_LENGTH];
@@ -1302,7 +1297,7 @@ int do_sip(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_taste(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_taste(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   ObjectPtr temp;
@@ -1674,7 +1669,7 @@ void wear(CharacterPtr ch, ObjectPtr obj_object, int keyword)
     }*/
 
   if (isSet(obj->obj_flags.extra_flags, ITEM_SPECIAL) &&
-      !isexact(GET_NAME(ch), obj->Name()) && ch->getLevel() < IMPLEMENTER)
+      !isexact(GET_NAME(ch), obj->Name()) && ch->getLevel() < IMPLEMENTOR)
   {
     act("$p can only be worn by its rightful owner.", ch, obj_object, 0, TO_CHAR, 0);
     return;
@@ -2249,7 +2244,7 @@ bool Object::TypeString(QString type)
     return false;
 }
 
-int do_wear(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wear(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -2346,7 +2341,7 @@ int do_wear(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_wield(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wield(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -2396,7 +2391,7 @@ int do_wield(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_grab(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_grab(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -2490,7 +2485,7 @@ int Character::hands_are_free(int number)
     return (0);
 }
 
-int do_remove(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_remove(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   ObjectPtr obj_object;
@@ -2621,7 +2616,7 @@ int do_remove(CharacterPtr ch, char *argument, cmd_t cmd)
 int Character::recheck_height_wears(void)
 {
   int j;
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   if (isNonPlayer())
     return ReturnValue::eFAILURE; // NPCs get to wear the stuff.
 

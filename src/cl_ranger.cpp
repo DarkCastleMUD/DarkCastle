@@ -17,7 +17,6 @@
 #include <stdio.h>
 #include <cstring>
 #include <expected>
-#include <string>
 #include <unordered_set>
 
 #include "DC/obj.h"
@@ -85,9 +84,9 @@ int charm_levels(CharacterPtr ch)
   return i;
 }
 
-int do_free_animal(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_free_animal(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
   char buf[MAX_INPUT_LENGTH];
 
   if (!ch->has_skill(SKILL_FREE_ANIMAL))
@@ -133,7 +132,7 @@ int do_free_animal(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_tame(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_tame(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   affected_type af;
   CharacterPtr victim;
@@ -190,7 +189,7 @@ int do_tame(CharacterPtr ch, char *arg, cmd_t cmd)
   {
     ch->sendln("How you plan on controlling so many followers?");
     return ReturnValue::eFAILURE;
-    /*   CharacterPtr  vict = nullptr;
+    /*   CharacterPtr  vict = {};
        for(follow_type *k = ch->followers; k; k = k->next)
          if(k->follower->isNonPlayer() &&k->follower->affected_by_spell( SPELL_CHARM_PERSON))
          {
@@ -266,7 +265,7 @@ command_return_t Character::do_track(QStringList arguments, cmd_t cmd)
   char weight[40];
 
   CharacterPtr quarry;
-  CharacterPtr tmp_ch = nullptr; // For checking room stuff
+  CharacterPtr tmp_ch = {}; // For checking room stuff
   room_track_data *pScent = 0;
 
   QString victim = arguments.value(0);
@@ -719,7 +718,7 @@ forage_lookup forage_lookup_table[SECT_MAX_SECT + 1][6] = {
      {28301, {36, 34, 32, 30}}},
 };
 
-int do_forage(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_forage(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int learned;
   ObjectPtr new_obj = 0;
@@ -826,7 +825,7 @@ int do_forage(CharacterPtr ch, char *arg, cmd_t cmd)
    also, checks level to make sure char is high enough
    return 0 for failure */
 
-int parse_arrow(CharacterPtr ch, char *arrow)
+int parse_arrow(CharacterPtr ch, const char *arrow)
 {
 
   if (GET_CLASS(ch) != CLASS_RANGER && ch->getLevel() < 100)
@@ -848,21 +847,19 @@ int parse_arrow(CharacterPtr ch, char *arrow)
 }
 
 /* go through and find an arrow */
-/* return nullptr if failure
+/* return {} if failure
  *  return pointer if success */
 ObjectPtr find_arrow(ObjectPtr quiver)
 {
   ObjectPtr target;
 
-  ObjectPtr get_obj_in_list(char *, ObjectPtr);
-
   target = get_obj_in_list("arrow", quiver->contains);
 
   if (!target)
-    return nullptr;
+    return {};
 
   if (!(target->obj_flags.type_flag == ITEM_MISSILE))
-    target = nullptr;
+    target = {};
 
   return target;
 }
@@ -955,7 +952,7 @@ int mob_arrow_response(CharacterPtr ch, CharacterPtr victim,
   if (ISSET(victim->mobdata->actflags, ACT_STUPID))
   {
     if (!number(0, 20))
-      do_shout(victim, "Duh George, someone keeps shooting me!");
+      victim->do_shout(u"Duh George, someone keeps shooting me!"_s.split(' '));
     return ReturnValue::eSUCCESS;
   }
 
@@ -1030,11 +1027,11 @@ int mob_arrow_response(CharacterPtr ch, CharacterPtr victim,
     {
       if (number(0, 1))
       {
-        do_shout(victim, "Where the fuck are these arrows coming from?!");
+        victim->do_shout(u"Where the fuck are these arrows coming from?!"_s.split(' '));
       }
       else
       {
-        do_shout(victim, "Quit shooting me dammit!");
+        victim->do_shout(u"Quit shooting me dammit!"_s.split(' '));
       }
     }
   }
@@ -1130,7 +1127,7 @@ int do_arrow_damage(CharacterPtr ch, CharacterPtr victim,
 }
 */
 
-int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_fire(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   int dam, dir = -1, artype, cost, retval, victroom;
@@ -1142,7 +1139,7 @@ int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
       victhshr[MAX_STRING_LENGTH];
   bool enchantmentused = false;
 
-  victim = nullptr;
+  victim = {};
   *direct = '\0';
   *arrow = '\0';
 
@@ -1412,7 +1409,7 @@ int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
 
   /* check for arrows here */
 
-  found = nullptr;
+  found = {};
   int where = 0;
   for (; where < MAX_WEAR; where++)
   {
@@ -1744,19 +1741,18 @@ int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
   return retval;
 }
 
-int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_mind_delve(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  char buf[1000];
-  CharacterPtr target = nullptr;
+  CharacterPtr target = {};
   //  int learned, specialization;
+  auto arguments = QString(args).split(' ');
+  auto arg1 = arguments.value(0);
 
-  if (!*arg)
+  if (arguments.isEmpty())
   {
     ch->sendln("Delve into whom?");
     return ReturnValue::eFAILURE;
   }
-
-  one_argument(arg, arg);
 
   /*
     TODO - make this into a skill and put it in
@@ -1772,7 +1768,7 @@ int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
 
   */
 
-  target = ch->get_char_room_vis(arg);
+  target = ch->get_char_room_vis(arg1);
 
   if (ch->getLevel() < target->getLevel())
   {
@@ -1782,20 +1778,19 @@ int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (!target->isNonPlayer())
   {
-    sprintf(buf, "Ewwwww gross!!!  %s is imagining you naked on all fours!\n", GET_SHORT(target));
-    ch->send(buf);
+
+    ch->send(u"Ewwwww gross!!!  %1 is imagining you naked on all fours!\n"_s.arg(GET_SHORT(target)));
     return ReturnValue::eFAILURE;
   }
 
   act("You enter $S mind...", ch, 0, target, TO_CHAR, INVIS_NULL);
   ch->sendln(QStringLiteral("%1 seems to hate... %2.").arg(GET_SHORT(target)).arg(ch->mobdata->hated.isEmpty() ? "Noone!" : ch->mobdata->hated));
 
+  QString buf;
   if (ch->master)
-    sprintf(buf, "%s seems to really like... %s.\n", GET_SHORT(target),
-            GET_SHORT(ch->master));
+    buf = u"%1 seems to really like... %2.\n"_s.arg(GET_SHORT(target)).arg(GET_SHORT(ch->master));
   else
-    sprintf(buf, "%s seems to really like... %s.\n", GET_SHORT(target),
-            "Noone!");
+    buf = u"%1 seems to really like... %2.\n"_s.arg(GET_SHORT(target)).arg("Noone!");
   ch->send(buf);
   return ReturnValue::eSUCCESS;
 }
@@ -1811,7 +1806,7 @@ void check_eq(CharacterPtr ch)
   }
 }
 
-int do_natural_selection(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_natural_selection(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];

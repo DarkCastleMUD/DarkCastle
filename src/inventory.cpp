@@ -12,6 +12,7 @@
 #include <qminmax.h>
 #include <qstring.h>
 #include <qswap.h>
+#include <qtypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -276,7 +277,7 @@ void get(CharacterPtr ch, ObjectPtr obj_object, ObjectPtr sub_object, bool has_c
 // code at the end that would affect any attempted 'get' it looks really nasty and
 // is never utilized.  Restructure it so it is clear.  Pay proper attention to 'saving'
 // however so as not to introduce a potential dupe-bug.
-int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -437,7 +438,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
       }
 
       if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
       {
         ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
         continue;
@@ -547,7 +548,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
       }
 
       if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+          !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
       {
         ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
       }
@@ -690,7 +691,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
           }
 
           if (isSet(obj_object->obj_flags.extra_flags, ITEM_SPECIAL) &&
-              !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTER)
+              !isexact(GET_NAME(ch), obj_object->Name()) && ch->getLevel() < IMPLEMENTOR)
           {
             ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
             continue;
@@ -968,7 +969,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_consent(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_consent(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   ObjectPtr obj{};
   CharacterPtr vict{};
@@ -1068,10 +1069,9 @@ int contains_no_trade_item(ObjectPtr obj)
   return false;
 }
 
-int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_drop(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
-  int amount;
   char buffer[MAX_STRING_LENGTH];
   ObjectPtr tmp_object;
   ObjectPtr next_obj;
@@ -1096,7 +1096,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eFAILURE;
     }
 
-    amount = atoi(arg);
+    auto amount = QString(arg).toULong();
     argument = one_argument(argument, arg);
     if (str_cmp("coins", arg) && str_cmp("coin", arg) && str_cmp("gold", arg))
     {
@@ -1118,7 +1118,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
       return ReturnValue::eSUCCESS;
 
     act("$n drops some gold.", ch, 0, 0, TO_ROOM, 0);
-    tmp_object = create_money(amount);
+    auto tmp_object = create_money(amount);
     obj_to_room(tmp_object, ch->in_room);
     ch->removeGold(amount);
     if (ch->isImmortalPlayer())
@@ -1174,9 +1174,9 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
           {
             char log_buf[MAX_STRING_LENGTH] = {};
             sprintf(log_buf, "%s drops %s[%llu] in room %llu", GET_NAME(ch), qPrintable(tmp_object->short_description), DC::getInstance()->obj_index[tmp_object->vnum_].vnum(), ch->in_room);
-            logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+            logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
             for (ObjectPtr loop_obj = tmp_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-              logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
+              logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
                    qPrintable(tmp_object->short_description),
                    qPrintable(loop_obj->short_description),
                    DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
@@ -1242,9 +1242,9 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
           {
             char log_buf[MAX_STRING_LENGTH] = {};
             sprintf(log_buf, "%s drops %s[%llu] in room %llu", GET_NAME(ch), qPrintable(tmp_object->short_description), DC::getInstance()->obj_index[tmp_object->vnum_].vnum(), ch->in_room);
-            logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+            logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
             for (ObjectPtr loop_obj = tmp_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-              logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
+              logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]",
                    qPrintable(tmp_object->short_description),
                    qPrintable(loop_obj->short_description),
                    DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
@@ -1266,7 +1266,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-void do_putalldot(CharacterPtr ch, char *name, char *target, cmd_t cmd)
+void do_putalldot(CharacterPtr ch, const char *name, const char *target, cmd_t cmd)
 {
   ObjectPtr tmp_object;
   ObjectPtr next_object;
@@ -1309,7 +1309,7 @@ int weight_in(ObjectPtr obj)
   return w;
 }
 
-int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_put(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buffer[MAX_STRING_LENGTH];
   char arg1[MAX_STRING_LENGTH];
@@ -1469,7 +1469,7 @@ int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
                 {
                   act("$n attaches $p to $P.", ch, obj_object, sub_object, TO_ROOM, INVIS_NULL);
                   act("You attach $p to $P.", ch, obj_object, sub_object, TO_CHAR, 0);
-                  logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s attaches %s[%d] to %s[%d]",
+                  logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s attaches %s[%d] to %s[%d]",
                        ch->getNameC(),
                        qPrintable(obj_object->short_description),
                        DC::getInstance()->obj_index[obj_object->vnum_].vnum(),
@@ -1480,7 +1480,7 @@ int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
                 {
                   act("$n puts $p in $P.", ch, obj_object, sub_object, TO_ROOM, INVIS_NULL);
                   act("You put $p in $P.", ch, obj_object, sub_object, TO_CHAR, 0);
-                  logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "%s puts %s[%d] in %s[%d]",
+                  logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "%s puts %s[%d] in %s[%d]",
                        ch->getNameC(),
                        qPrintable(obj_object->short_description),
                        DC::getInstance()->obj_index[obj_object->vnum_].vnum(),
@@ -1647,7 +1647,7 @@ command_return_t Character::do_give(QStringList arguments, cmd_t cmd)
     {
       setGold(0);
       sendln("Warning:  You are giving out more $B$5gold$R than you had.");
-      if (getLevel() < IMPLEMENTER)
+      if (getLevel() < IMPLEMENTOR)
       {
         special_log(QString(QStringLiteral("%1 gives %2 coins to %3 (negative!) in room %4.")).arg(getName()).arg(amount).arg(vict->getName()).arg(in_room));
       }
@@ -1874,7 +1874,7 @@ command_return_t Character::do_give(QStringList arguments, cmd_t cmd)
 
   logobjects(QStringLiteral("%1 gives %2 to %3").arg(GET_NAME(this)).arg(obj->Name()).arg(GET_NAME(vict)));
   for (ObjectPtr loop_obj = obj->contains; loop_obj; loop_obj = loop_obj->next_content)
-    logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s[%d] contained %s[%d]",
+    logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s[%d] contained %s[%d]",
          qPrintable(obj->short_description),
          obj->vnum_,
          qPrintable(loop_obj->short_description),
@@ -1912,8 +1912,8 @@ command_return_t Character::do_give(QStringList arguments, cmd_t cmd)
 // and try to put it in his inv.  If sucessful, return pointer to the item.
 ObjectPtr bring_type_to_front(CharacterPtr ch, int item_type)
 {
-  ObjectPtr item_carried = nullptr;
-  ObjectPtr container_item = nullptr;
+  ObjectPtr item_carried = {};
+  ObjectPtr container_item = {};
 
   std::queue<ObjectPtr> container_queue;
 
@@ -1941,14 +1941,14 @@ ObjectPtr bring_type_to_front(CharacterPtr ch, int item_type)
       }
     }
   }
-  return nullptr;
+  return {};
 }
 
 // Find an item on a character
 ObjectPtr search_char_for_item(CharacterPtr ch, vnum_t vnum, bool wearonly)
 {
-  ObjectPtr i = nullptr;
-  ObjectPtr j = nullptr;
+  ObjectPtr i = {};
+  ObjectPtr j = {};
   int k;
 
   for (k = 0; k < MAX_WEAR; k++)
@@ -1983,14 +1983,14 @@ ObjectPtr search_char_for_item(CharacterPtr ch, vnum_t vnum, bool wearonly)
         }
       }
     }
-  return nullptr;
+  return {};
 }
 
 // Find out how many of an item exists on character
 int search_char_for_item_count(CharacterPtr ch, vnum_t vnum, bool wearonly)
 {
-  ObjectPtr i = nullptr;
-  ObjectPtr j = nullptr;
+  ObjectPtr i = {};
+  ObjectPtr j = {};
   int k;
   int count = 0;
 
@@ -2077,18 +2077,9 @@ bool search_container_for_vnum(ObjectPtr obj, int vnum)
   return false;
 }
 
-int find_door(CharacterPtr ch, char *type, char *dir)
+int find_door(CharacterPtr ch, const char *type, const char *dir)
 {
   int door;
-  const char *dirs[] =
-      {
-          "north",
-          "east",
-          "south",
-          "west",
-          "up",
-          "down",
-          "\n"};
 
   if (*dir) /* a direction was specified */
   {
@@ -2160,7 +2151,7 @@ bool is_bracing(CharacterPtr bracee, room_direction_data *exit)
   return false;
 }
 
-int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_open(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool found = false;
   int door, other_room, retval;
@@ -2210,6 +2201,7 @@ int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
       else
       {
         do_brace(EXIT(ch, door)->bracee, "");
+        EXIT(ch, door)->bracee = {};
         return do_open(ch, argument, cmd);
       }
     }
@@ -2318,7 +2310,7 @@ int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_close(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_close(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool found = false;
   int door, other_room;
@@ -2426,7 +2418,7 @@ bool has_key(CharacterPtr ch, int key)
   return false;
 }
 
-int do_lock(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_lock(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room;
   char type[MAX_INPUT_LENGTH], dir[MAX_INPUT_LENGTH];
@@ -2499,7 +2491,7 @@ int do_lock(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_unlock(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_unlock(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room;
   char type[MAX_INPUT_LENGTH], dir[MAX_INPUT_LENGTH];
@@ -2684,17 +2676,17 @@ int palm(CharacterPtr ch, ObjectPtr obj_object, ObjectPtr sub_object, bool has_c
   { // Logging gold gets from corpses would just be too much.
     //"%s palms %s[%d] from %s", GET_NAME(ch), obj_object->Name(), DC::getInstance()->obj_index[obj_object->vnum_].vnum(), qPrintable(sub_object->Name()));
 
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     for (ObjectPtr loop_obj = obj_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-      logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
            DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
   }
   else if (!sub_object && obj_object->obj_flags.type_flag != ITEM_MONEY)
   {
     sprintf(log_buf, "%s palms %s[%llu] from room %llu", GET_NAME(ch), qPrintable(obj_object->Name()), DC::getInstance()->obj_index[obj_object->vnum_].vnum(), ch->in_room);
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     for (ObjectPtr loop_obj = obj_object->contains; loop_obj; loop_obj = loop_obj->next_content)
-      logf(IMPLEMENTER, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
+      logf(IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS, "The %s contained %s[%d]", qPrintable(obj_object->short_description), qPrintable(loop_obj->short_description),
            DC::getInstance()->obj_index[loop_obj->vnum_].vnum());
   }
 

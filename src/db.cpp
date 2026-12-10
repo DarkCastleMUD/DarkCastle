@@ -57,19 +57,13 @@ int load_debug = 0;
 #include <ctime>
 #include <cstdlib>
 #include <sstream>
-#include <typeinfo>
 #include <QDebug>
 #include <QRegularExpression>
 #include <algorithm>
-#include <compare>
 #include <expected>
 #include <fstream>
-#include <iterator>
-#include <map>
 #include <string>
-#include <type_traits>
 #include <unordered_set>
-#include <utility>
 #include <vector>
 #include <cmath>
 
@@ -189,8 +183,8 @@ void Room::FreeTracks()
     // trackee is a str_hsh, don't free it
     dc_free(curr);
   }
-  tracks = nullptr;
-  last_track = nullptr;
+  tracks = {};
+  last_track = {};
   nTracks = 0;
 }
 
@@ -319,7 +313,7 @@ room_track_data *Room::TrackItem(int nIndex)
 
 void Character::add_to_bard_list(void)
 {
-  pulse_data *curr = nullptr;
+  pulse_data *curr = {};
 
   if (GET_CLASS(this) != CLASS_BARD)
     return;
@@ -339,8 +333,8 @@ void Character::add_to_bard_list(void)
 
 void Character::remove_from_bard_list(void)
 {
-  pulse_data *curr = nullptr;
-  pulse_data *last = nullptr;
+  pulse_data *curr = {};
+  pulse_data *last = {};
 
   if (!DC::getInstance()->bard_list)
     return;
@@ -367,7 +361,7 @@ void Character::remove_from_bard_list(void)
   }
 }
 
-char *funnybootmessages[] =
+const char *funnybootmessages[] =
     {
         "Booting mobs...\n",
         "Booting objs...\n",
@@ -473,7 +467,7 @@ void funny_boot_message()
  It checks if ch exists everywhere it is used,
  so this can be called from other places without
  a character attached. */
-int do_write_skillquest(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_write_skillquest(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   skill_quest *curr;
   FILEPtr fl;
@@ -498,7 +492,7 @@ int do_write_skillquest(CharacterPtr ch, char *argument, cmd_t cmd)
 void load_skillquests()
 {
   skill_quest *newsq, *last = 0;
-  skill_list = nullptr;
+  skill_list = {};
   int i;
   FILEPtr fl;
 
@@ -704,7 +698,7 @@ void DC::boot_db(void)
 }
 
 /*
- int do_motdload(CharacterPtr ch, char *argument, cmd_t cmd)
+ int do_motdload(CharacterPtr ch, const char *argument, cmd_t cmd)
  {
  file_to_string(MOTD_FILE, motd);
  file_to_string(IMOTD_FILE, imotd);
@@ -824,7 +818,7 @@ void DC::update_wizlist(CharacterPtr ch)
   write_wizlist(ssbuffer.str().c_str());
 }
 
-int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wizlist(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH], lines[500], space[80];
   int x{}, z{1};
@@ -832,7 +826,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
   int gods_each_level[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   int line_length, sp;
 
-  char *names[] =
+  const char *names[] =
       {
           "(:) == Immortals == (:)",
           "(:) == Architects == (:)",
@@ -842,7 +836,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
           "(:) == Honorary Immortals == (:)",
           "(:) == Coordinators == (:)",
           "(:) == Senior Coordinators == (:)",
-          "(:) == Implementers == (:)"};
+          "(:) == Implementors == (:)"};
 
   for (sp = 0; sp < 80; sp++)
     space[sp] = ' ';
@@ -856,7 +850,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   buf[0] = '\0';
-  for (current_level = IMPLEMENTER; current_level >= IMMORTAL; current_level--)
+  for (current_level = IMPLEMENTOR; current_level >= IMMORTAL; current_level--)
   {
     if (gods_each_level[current_level - IMMORTAL] == 0)
       continue;
@@ -1178,7 +1172,7 @@ void DC::remove_all_mobs_from_world(void)
 
 void DC::remove_all_objs_from_world()
 {
-  ObjectPtr curr = nullptr;
+  ObjectPtr curr = {};
 
   while ((curr = DC::getInstance()->object_list))
     extract_obj(curr);
@@ -1738,7 +1732,7 @@ void Room::setup_dir(QTextStream &fl, int dir)
   tmp = fread_int<int>(fl);
 
   dir_option[dir]->exit_info = tmp;
-  dir_option[dir]->bracee = nullptr;
+  dir_option[dir]->bracee = {};
   int16_t key = fread_int<int16_t>(fl);
   dir_option[dir]->key = key;
 
@@ -1916,7 +1910,7 @@ void Zone::write(FILEPtr fl)
   dc_fprintf(fl, "V2\n");
   dc_fprintf(fl, "#%llu\n", (id_ ? (bottom / 100) : 0));
   dc_fprintf(fl, "%s~\n", NameC());
-  dc_fprintf(fl, "%llu %llu %d %llu %d\n", top, lifespan, reset_mode, zone_flags, continent);
+  dc_fprintf(fl, "%llu %llu %d %llu %d\n", top, lifetime, reset_mode, zone_flags, continent);
 
   for (int i = 0; i < cmd.size(); i++)
   {
@@ -2003,7 +1997,7 @@ zone_t DC::read_one_zone(FILEPtr fl, QString zone_filename)
   zone_commands_t reset_tab;
   char *check, buf[161], ch;
   int reset_top, i, tmp;
-  char *skipper = nullptr;
+  char *skipper = {};
   int version = 1;
   bool modified = false;
 
@@ -2050,9 +2044,9 @@ zone_t DC::read_one_zone(FILEPtr fl, QString zone_filename)
   zone.repops_without_deaths = -1;
   zone.repops_with_bonus = 0;
 
-  zone.lifespan = fread_int(fl, 0, 64000);
+  zone.lifetime = fread_int(fl, 0, 64000);
   zone.reset_mode = fread_int(fl, 0, 64000);
-  zone.setZoneFlags(fread_bitvector(fl, 0, 2147483467));
+  zone.setZoneFlags(Zone::Flags::fromInt(fread_bitvector(fl, 0, 2147483467)));
 
   // if its old version set the altered flag so that
   // this zone will be saved with new format soon
@@ -2267,7 +2261,7 @@ CharacterPtr DC::read_mobile(int nr, FILEPtr fl)
   mob->raw_intel = mob->intel = BASE_STAT + mob_race_mod[GET_RACE(mob)][3];
   mob->raw_wis = mob->wis = BASE_STAT + mob_race_mod[GET_RACE(mob)][4];
 
-  mob->setLevel(fread_int(fl, 0, IMPLEMENTER));
+  mob->setLevel(fread_int(fl, 0, IMPLEMENTOR));
 
   mob->hitroll = 20 - fread_int(fl, -64000, 64000);
   mob->armor = 10 * fread_int(fl, -64000, 64000);
@@ -2881,11 +2875,11 @@ CharacterPtr DC::clone_mobile(vnum_t vnum)
   if (!vnum)
     return {};
 
-  if (mob_index[vnum].qty >= MAX_MOBS_SAME_VNUM)
-  {
-    logbug(u"Stopped attempt to clone mob %1 more than %2 times"_s.arg(vnum).arg(MAX_MOBS_SAME_VNUM));
-    return {};
-  }
+  // if (mob_index[vnum].qty >= MAX_MOBS_SAME_VNUM)
+  //{
+  //   logbug(u"Stopped attempt to clone mob %1 more than %2 times"_s.arg(vnum).arg(MAX_MOBS_SAME_VNUM));
+  //   return {};
+  // }
 
   auto mob = new Character(this);
   auto old = mob_index[vnum].mob;
@@ -3023,7 +3017,7 @@ auto DC::create_blank_mobile(vnum_t vnum) -> std::expected<vnum_t, create_error>
   }
   else
   {
-    mob_index[vnum].non_combat_func = nullptr;
+    mob_index[vnum].non_combat_func = {};
   }
 
   if (mob_combat_functions.contains(vnum))
@@ -3032,7 +3026,7 @@ auto DC::create_blank_mobile(vnum_t vnum) -> std::expected<vnum_t, create_error>
   }
   else
   {
-    mob_index[vnum].combat_func = nullptr;
+    mob_index[vnum].combat_func = {};
   }
 
   mob_index[vnum].mob = mob;
@@ -3172,7 +3166,7 @@ ObjectPtr DC::read_object(int nr, QTextStream &fl, bool ignore)
   obj->obj_flags.timer = 0;
 
   obj->ex_descriptions = {};
-  obj->affected = nullptr;
+  obj->affected = {};
   obj->num_affects = 0;
   /* *** other flags *** */
 
@@ -3230,7 +3224,7 @@ ObjectPtr DC::read_object(int nr, QTextStream &fl, bool ignore)
       break;
 
     default:
-      logentry(QStringLiteral("Illegal obj addon flag [%1] in obj [%2].").arg(chk).arg(obj->Name()), IMPLEMENTER, DC::LogChannel::LOG_BUG);
+      logentry(QStringLiteral("Illegal obj addon flag [%1] in obj [%2].").arg(chk).arg(obj->Name()), IMPLEMENTOR, DC::LogChannel::LOG_BUG);
       break;
     } // switch
       // read in next flag
@@ -3321,7 +3315,7 @@ ObjectPtr DC::read_object(int nr, FILEPtr fl, bool ignore)
   obj->obj_flags.value[1] = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.value[2] = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.value[3] = fread_int(fl, -1000, 2147483467);
-  obj->obj_flags.eq_level = fread_int(fl, -1000, IMPLEMENTER);
+  obj->obj_flags.eq_level = fread_int(fl, -1000, IMPLEMENTOR);
   obj->obj_flags.weight = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.cost = fread_int(fl, -1000, 2147483467);
   obj->obj_flags.more_flags = fread_bitvector(fl, -1000, 2147483467);
@@ -3330,7 +3324,7 @@ ObjectPtr DC::read_object(int nr, FILEPtr fl, bool ignore)
   obj->obj_flags.timer = 0;
 
   obj->ex_descriptions = {};
-  obj->affected = nullptr;
+  obj->affected = {};
   obj->num_affects = 0;
   /* *** other flags *** */
 
@@ -3457,7 +3451,7 @@ std::ifstream &operator>>(std::ifstream &in, ObjectPtr obj)
   obj->obj_flags.value[1] = fread_int(in, -1000, 2147483467);
   obj->obj_flags.value[2] = fread_int(in, -1000, 2147483467);
   obj->obj_flags.value[3] = fread_int(in, -1000, 2147483467);
-  obj->obj_flags.eq_level = fread_int(in, -1000, IMPLEMENTER);
+  obj->obj_flags.eq_level = fread_int(in, -1000, IMPLEMENTOR);
   obj->obj_flags.weight = fread_int(in, -1000, 2147483467);
   obj->obj_flags.cost = fread_int(in, -1000, 2147483467);
   obj->obj_flags.more_flags = fread_bitvector(in, -1000, 2147483467);
@@ -3466,7 +3460,7 @@ std::ifstream &operator>>(std::ifstream &in, ObjectPtr obj)
   obj->obj_flags.timer = 0;
 
   obj->ex_descriptions = {};
-  obj->affected = nullptr;
+  obj->affected = {};
   obj->num_affects = 0;
   // other flags
 
@@ -3762,7 +3756,7 @@ ObjectPtr clone_object(int nr)
   {
     qWarning("%s", qUtf8Printable(QStringLiteral("clone_object(%1): Obj not found in DC::getInstance()->obj_index.\n").arg(nr)));
     dc_free(obj);
-    return nullptr;
+    return {};
   }
 
   /* *** extra descriptions *** */
@@ -3956,14 +3950,23 @@ void zone_update(void)
       continue;
     }
 
-    if (zone.age < zone.lifespan && !(zone.reset_mode == 1 && !zone.isEmpty()))
+    if (zone.age < zone.lifetime)
     {
-      zone.age++;
-      continue;
-    }
+      switch (zone.reset_mode)
+      {
+      case 0: // Dont update
+        zone.age++;
+        continue;
+        break;
+      case 1: // Repopifempty
+        if (zone.isEmpty())
+          zone.age++;
+        break;
+      case 2: // always repop
+        zone.age++;
+        break;
+      }
 
-    if (zone.reset_mode == 1 && !zone.isEmpty())
-    {
       continue;
     }
 
@@ -3981,6 +3984,7 @@ void zone_update(void)
     {
       zone.num_mob_first_repop = zone.num_mob_on_repop;
     }
+    zone.age = 0;
   }
 
   DC::getInstance()->removeDead();
@@ -4025,7 +4029,7 @@ void Zone::reset(ResetType reset_type)
 
   int reset_cmd_index, last_cmd, last_percent;
   vnum_t last_mob{}, last_obj{};
-  CharacterPtr mob = nullptr;
+  CharacterPtr mob = {};
   ObjectPtr obj, obj_to;
   last_cmd = last_percent = -1;
 
@@ -4077,30 +4081,36 @@ void Zone::reset(ResetType reset_type)
       {
 
       case 'M': /* read a mobile */
-        if ((cmd[reset_cmd_index]->arg2 == -1 || cmd[reset_cmd_index]->lastPop == 0) && countMobsInWorld(cmd[reset_cmd_index]->arg1) < cmd[reset_cmd_index]->arg2 && (mob = DC::getInstance()->clone_mobile(cmd[reset_cmd_index]->arg1)))
+      {
+        last_cmd = 0;
+        last_mob = 0;
+        vnum_t mob_vnum = cmd[reset_cmd_index]->arg1;
+        qsizetype mob_qty = cmd[reset_cmd_index]->arg2;
+        room_t mob_room = cmd[reset_cmd_index]->arg3;
+        if (mob_qty > 0 && countMobsInWorld(mob_vnum) < mob_qty)
         {
-          char_to_room(mob, cmd[reset_cmd_index]->arg3);
-          cmd[reset_cmd_index]->lastPop = mob;
-          mob->mobdata->reset = cmd[reset_cmd_index];
-          GET_HOME(mob) = DC::getInstance()->world[cmd[reset_cmd_index]->arg3].number;
-          num_mob_on_repop++;
-          last_cmd = 1;
-          last_mob = 1;
-          selfpurge = false;
-          dc_->mprog_load_trigger(mob);
-          if (selfpurge)
+          mob = DC::getInstance()->clone_mobile(mob_vnum);
+          if (mob)
           {
-            mob = nullptr;
-            last_mob = 0;
-            last_cmd = 0;
+            char_to_room(mob, mob_room);
+            cmd[reset_cmd_index]->lastPop = mob;
+            mob->mobdata->reset = cmd[reset_cmd_index];
+            GET_HOME(mob) = mob_room;
+            num_mob_on_repop++;
+            last_cmd = 1;
+            last_mob = 1;
+            selfpurge = false;
+            dc_->mprog_load_trigger(mob);
+            if (selfpurge)
+            {
+              mob = {};
+              last_mob = 0;
+              last_cmd = 0;
+            }
           }
         }
-        else
-        {
-          last_cmd = 0;
-          last_mob = 0;
-        }
-        break;
+      }
+      break;
 
       case 'O': /* Load object on the ground */
         if (cmd[reset_cmd_index]->arg2 == -1 || DC::getInstance()->obj_index[cmd[reset_cmd_index]->arg1].qty < cmd[reset_cmd_index]->arg2)
@@ -4555,7 +4565,7 @@ char *fread_string(std::ifstream &in, int hasher)
 
 QString fread_qstring(FILEPtr stream, bool *ok)
 {
-  char *lineptr = nullptr;
+  char *lineptr = {};
   size_t n = 0;
 
   ssize_t bytes_read = dc_getdelim(&lineptr, &n, '~', stream);
@@ -5170,7 +5180,7 @@ void free_char(CharacterPtr ch, Trace trace)
   {
     if (ch->mobdata->vnum_ &&
         DC::getInstance()->mob_index.contains(ch->mobdata->vnum_) &&
-        DC::getInstance()->mob_index[ch->mobdata->vnum_].qty)
+        DC::getInstance()->mob_index[ch->mobdata->vnum_].qty > 0)
     {
       DC::getInstance()->mob_index[ch->mobdata->vnum_].qty--;
     }
@@ -5353,26 +5363,26 @@ void clear_object(ObjectPtr obj)
   obj->vroom = 0;
   obj->obj_flags = obj_flag_data();
   obj->num_affects = 0;
-  obj->affected = nullptr;
+  obj->affected = {};
 
   obj->Name(QStringLiteral(""));
-  obj->long_description = nullptr;
-  obj->short_description = nullptr;
+  obj->long_description = {};
+  obj->short_description = {};
   obj->ActionDescription(QString());
   obj->ex_descriptions = {};
-  obj->carried_by = nullptr;
-  obj->equipped_by = nullptr;
+  obj->carried_by = {};
+  obj->equipped_by = {};
 
-  obj->in_obj = nullptr;
-  obj->contains = nullptr;
+  obj->in_obj = {};
+  obj->contains = {};
 
-  obj->next_content = nullptr;
-  obj->next = nullptr;
-  obj->next_skill = nullptr;
+  obj->next_content = {};
+  obj->next = {};
+  obj->next_skill = {};
   ;
-  obj->table = nullptr;
-  obj->slot = nullptr;
-  obj->wheel = nullptr;
+  obj->table = {};
+  obj->slot = {};
+  obj->wheel = {};
   obj->save_expiration = 0;
   obj->no_sell_expiration = 0;
 }
@@ -5452,7 +5462,7 @@ void init_char(CharacterPtr ch)
     break;
   }
 
-  ch->altar = nullptr;
+  ch->altar = {};
   ch->spec = 0;
   ch->setPrompt({});
   ch->setLastPrompt({});
@@ -6061,7 +6071,7 @@ FILEPtr LegacyFile::openFile(void)
   if ((file_handle_ = dc_fopen(qPrintable(filepath_), "w")) == nullptr)
   {
     qCritical() << error_message_.arg(filepath_);
-    return nullptr;
+    return {};
   }
 
   return file_handle_;

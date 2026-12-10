@@ -291,7 +291,7 @@ command_return_t Character::do_goto(QStringList arguments, cmd_t cmd)
   if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) &&
       level_ < OVERSEER)
   {
-    send("That room is for implementers only.\n");
+    send("That room is for implementors only.\n");
     return ReturnValue::eFAILURE;
   }
 
@@ -377,7 +377,7 @@ command_return_t Character::do_goto(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_poof(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_poof(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char inout[100], buf[100];
   int ctr, nope;
@@ -479,7 +479,7 @@ int do_poof(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_at(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_at(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char command[MAX_INPUT_LENGTH], loc_str[MAX_INPUT_LENGTH];
   int loc_nr, location, original_loc;
@@ -523,7 +523,7 @@ int do_at(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 
   /* a location has been found. */
-  if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[location].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;
@@ -551,7 +551,7 @@ int do_at(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_highfive(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_highfive(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char buf[200];
@@ -585,7 +585,7 @@ int do_highfive(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_holylite(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_holylite(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -608,7 +608,7 @@ int do_holylite(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_wizinvis(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wizinvis(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[200];
 
@@ -646,7 +646,7 @@ int do_wizinvis(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_nohassle(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_nohassle(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -669,7 +669,7 @@ int do_nohassle(CharacterPtr ch, char *argument, cmd_t cmd)
 command_return_t do_wiz(CharacterPtr ch, std::string argument, cmd_t cmd)
 {
   std::string buf1 = {};
-  Connection *i = nullptr;
+  Connection *i = {};
 
   if (ch->isNonPlayer())
   {
@@ -756,7 +756,7 @@ command_return_t do_wiz(CharacterPtr ch, std::string argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_findfix(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_findfix(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   for (auto [zone_key, zone] : DC::getInstance()->zones.asKeyValueRange())
   {
@@ -813,7 +813,7 @@ int do_findfix(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_varstat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_varstat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg);

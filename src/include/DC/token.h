@@ -11,7 +11,6 @@ const int ANSI = 1 << 0;  /* If it's an ansi code */
 const int VT100 = 1 << 1; /* If it's a vt100 code */
 const int CODE = 1 << 2;  /* If it should be interped */
 const int TEXT = 1 << 3;  /* If it's just text */
-const int _MAX_STR = 2048;
 
 class Token
 {

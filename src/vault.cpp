@@ -23,8 +23,6 @@
 #include <strings.h>
 #include <time.h>
 #include <cstring>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <list>
 #include <algorithm>
@@ -109,7 +107,7 @@ vault_data *has_vault(QString name)
 
 void remove_from_object_list(ObjectPtr obj)
 {
-  ObjectPtr tObj, pObj = nullptr;
+  ObjectPtr tObj, pObj = {};
   for (tObj = DC::getInstance()->object_list; tObj; tObj = tObj->next)
   {
     if (tObj == obj)
@@ -118,7 +116,7 @@ void remove_from_object_list(ObjectPtr obj)
         pObj->next = tObj->next;
       else
         DC::getInstance()->object_list = tObj->next;
-      tObj->next = nullptr;
+      tObj->next = {};
       break;
     }
     pObj = tObj;
@@ -179,7 +177,7 @@ void save_vault(QString name)
 void Character::vault_access(QString who)
 {
   vault_access_data *access;
-  vault_data *vault = nullptr;
+  vault_data *vault = {};
 
   if (!vault && !(vault = has_vault(getName())))
   {
@@ -205,7 +203,7 @@ void Character::vault_myaccess(QString arg)
 {
   vault_data *vault;
 
-  if (arg[0] != '\0')
+  if (!arg.isEmpty())
   {
     if (!(vault = has_vault(arg)))
     {
@@ -260,20 +258,21 @@ void Character::vault_balance(QString owner)
     send(QStringLiteral("There are %1 $B$5gold$R coins in %2's vault.\n").arg(vault->gold).arg(owner));
 }
 
-char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
-                    "        vault <put | get> <object> [vault owner]\n"
-                    "        vault <deposit | withdraw> <amount>\n"
-                    "        vault <access | myaccess> [name to add/remove access]\n"
-                    "        vault log [vault owner]\n"
-                    "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
+const char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
+                          "        vault <put | get> <object> [vault owner]\n"
+                          "        vault <deposit | withdraw> <amount>\n"
+                          "        vault <access | myaccess> [name to add/remove access]\n"
+                          "        vault log [vault owner]\n"
+                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
 
-char *imm_vault_usage = "        vault <stats> [name]\n";
+const char *imm_vault_usage = "        vault <stats> [name]\n";
 
-int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  char arg[MAX_INPUT_LENGTH]{}, arg1[MAX_INPUT_LENGTH]{}, arg2[MAX_INPUT_LENGTH]{};
-
-  half_chop(argument, arg, arg1);
+  auto arguments = QString(args).split(' ', Qt::SkipEmptyParts);
+  auto arg1 = arguments.value(0);
+  auto arg2 = arguments.value(1);
+  auto arg3 = arguments.value(2);
 
   if (ch->isPlayerObjectThief() || (ch->isPlayerGoldThief()))
   {
@@ -281,7 +280,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (!*arg)
+  if (arg1.isEmpty())
   {
     ch->send(vault_usage);
     if (ch->getLevel() > IMMORTAL)
@@ -289,49 +288,49 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (!str_cmp(arg1, "clan") && ch->clan)
-    strcpy(arg1, clanVName(ch->clan).toStdString().c_str());
+  if (arg2 == "clan" && ch->clan)
+    arg2 = clanVName(ch->clan);
 
   // show the contents of your or someone elses vault
-  if (!strncmp(arg, "list", strlen(arg)))
+  if (arg1 == "list")
   {
-    if (!*arg1)
-      sprintf(arg1, "%s", GET_NAME(ch));
-    ch->vault_list(arg1);
+    if (arg2.isEmpty())
+      arg2 = ch->getName();
+    ch->vault_list(arg2);
 
     // show how much gold in vault
   }
-  else if (!strncmp(arg, "balance", strlen(arg)))
+  else if (arg1 == "balance")
   {
-    if (!*arg1)
-      sprintf(arg1, "%s", GET_NAME(ch));
-    ch->vault_balance(arg1);
+    if (arg2.isEmpty())
+      arg2 = ch->getName();
+    ch->vault_balance(arg2);
 
     // show what vaults I have access to
   }
-  else if (!strncmp(arg, "myaccess", strlen(arg)))
+  else if (arg1 == "myaccess")
   {
-    ch->vault_myaccess(arg1);
+    ch->vault_myaccess(arg2);
 
     // show my current access, add access, or remove access
   }
-  else if (!strncmp(arg, "access", strlen(arg)))
+  else if (arg1 == "access")
   {
-    ch->vault_access(arg1);
+    ch->vault_access(arg2);
   }
-  else if (ch->getLevel() > IMMORTAL && !strncmp(arg, "stats", strlen(arg)))
+  else if (ch->isImmortalPlayer() && arg1 == "stats")
   {
-    ch->vault_stats(arg1);
+    ch->vault_stats(arg2);
 
     // show vault log
   }
-  else if (!strncmp(arg, "log", strlen(arg)))
+  else if (arg1 == "log")
   {
-    if (*arg1)
+    if (!arg2.isEmpty())
     {
-      if (!strcasecmp(arg1, clanVName(ch->clan).toStdString().c_str()))
+      if (arg2 == clanVName(ch->clan))
       {
-        clan_data *clan = get_clan(ch);
+        auto clan = get_clan(ch);
         if (clan == nullptr)
         {
           ch->sendln("You are not a member of any clan.");
@@ -351,7 +350,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
       }
       else if (ch->isImmortalPlayer())
       {
-        vault_log(ch, arg1);
+        vault_log(ch, arg2);
       }
       else
       {
@@ -361,15 +360,16 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     }
     else
     {
-      sprintf(arg1, "%s", GET_NAME(ch));
-      vault_log(ch, arg1);
+      arg2 = ch->getName();
+      vault_log(ch, arg2);
     }
   }
-  else if (!strcmp(arg, "search"))
+  else if (arg1 == "search")
   {
-    if (*arg1)
+    if (!arg2.isEmpty())
     {
-      return vault_search(ch, arg1);
+      arguments.removeFirst();
+      return vault_search(ch, qPrintable(arguments.join(' ')));
     }
     else
     {
@@ -383,84 +383,74 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
     ch->sendln("You don't feel safe enough to manage your valuables.");
     return ReturnValue::eSUCCESS;
   }
-  else if (!strncmp(arg, "withdraw", strlen(arg)))
+  else if (arg1 == "withdraw")
   {
-    half_chop(arg1, argument, arg2);
-
-    if (arg2[0])
-    {
-      if (!str_cmp(arg2, "clan") && ch->clan)
-      {
-        strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
-      }
-      else if (!*arg2)
-      {
-        sprintf(arg2, "%s", GET_NAME(ch));
-      }
-    }
-
     bool ok = false;
-    auto amount = QString(argument).toUInt(&ok);
+    auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
-    vault_withdraw(ch, amount, arg2);
-  }
-  else if (!strncmp(arg, "deposit", strlen(arg)))
-  {
-    half_chop(arg1, argument, arg2);
 
-    if (arg2[0])
+    if (arg3 == "clan" && ch->clan)
     {
-      if (!str_cmp(arg2, "clan") && ch->clan)
-      {
-        strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
-      }
-      else if (!*arg2)
-      {
-        sprintf(arg2, "%s", GET_NAME(ch));
-      }
+      arg3 = clanVName(ch->clan);
     }
-
+    else if (arg3.isEmpty())
+    {
+      arg3 = ch->getName();
+    }
+    vault_withdraw(ch, amount, arg3);
+  }
+  else if (arg1 == "deposit")
+  {
     bool ok = false;
-    auto amount = QString(argument).toUInt(&ok);
+    auto amount = arg2.toULongLong(&ok);
     if (!ok)
     {
       amount = 0;
     }
-    vault_deposit(ch, amount, arg2);
+
+    if (arg3 == "clan" && ch->clan)
+    {
+      arg3 = clanVName(ch->clan);
+    }
+    else if (arg3.isEmpty())
+    {
+      arg3 = ch->getName();
+    }
+    vault_deposit(ch, amount, arg3);
   }
-  else if (!strncmp(arg, "put", strlen(arg)))
+  else if (arg1 == "put")
   {
-    half_chop(arg1, argument, arg2);
-    if (!str_cmp(arg2, "clan") && ch->clan)
-      strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
-    if (!*argument)
+    if (arg3 == "clan" && ch->clan)
+      arg3 = clanVName(ch->clan);
+    else if (arg3.isEmpty())
+      arg3 = ch->getName();
+
+    if (arg2.isEmpty())
     {
       ch->sendln("What item would you like to place in the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (!*arg2)
-      sprintf(arg2, "%s", GET_NAME(ch));
-    vault_put(ch, argument, arg2);
+
+    vault_put(ch, arg2, arg3);
 
     // get something from your or someone elses vault
   }
-  else if (!strncmp(arg, "get", strlen(arg)))
+  else if (arg1 == "get")
   {
-    half_chop(arg1, argument, arg2);
-    if (!str_cmp(arg2, "clan") && ch->clan)
-      strcpy(arg2, clanVName(ch->clan).toStdString().c_str());
+    if (arg3 == "clan" && ch->clan)
+      arg3 = clanVName(ch->clan);
 
-    if (!*argument)
+    if (arg2.isEmpty())
     {
       ch->sendln("What item would you like to get from the vault?");
       return ReturnValue::eSUCCESS;
     }
-    else if (!*arg2)
-      sprintf(arg2, "%s", GET_NAME(ch));
-    vault_get(ch, argument, arg2);
+    else if (arg3.isEmpty())
+      arg3 = ch->getName();
+    vault_get(ch, arg2, arg3);
   }
   else
   {
@@ -473,7 +463,7 @@ int do_vault(CharacterPtr ch, char *argument, cmd_t cmd)
 
 void Character::vault_stats(QString name)
 {
-  vault_data *vault = nullptr;
+  vault_data *vault = {};
   vault_items_data *item;
   vault_access_data *access;
   ObjectPtr obj;
@@ -555,7 +545,7 @@ void DC::reload_vaults(void)
       free(vault);
   }
 
-  vault_table = nullptr;
+  vault_table = {};
 
   load_vaults();
 }
@@ -699,7 +689,7 @@ void remove_vault(QString name, BACKUP_TYPE backup)
 
   remove_vault_accesses(qPrintable(name));
 
-  vault_data *vault, *next_vault, *prev_vault = nullptr;
+  vault_data *vault, *next_vault, *prev_vault = {};
   vault_items_data *items, *titems;
   vault_access_data *access, *taccess;
 
@@ -749,7 +739,7 @@ void remove_vault(QString name, BACKUP_TYPE backup)
       else
         prev_vault->next = vault->next;
       free(vault);
-      vault = nullptr;
+      vault = {};
       total_vaults--;
       return;
     }
@@ -762,7 +752,7 @@ void DC::testing_load_vaults(void)
   vault_data *vault;
   vault_access_data *access;
   vault_items_data *items;
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   struct stat statbuf = {};
   int vnum = 0, full = 0, count = 0;
   quint64 gold = 0;
@@ -818,9 +808,9 @@ void DC::testing_load_vaults(void)
     vault->size = VAULT_BASE_SIZE;
     vault->gold = 0;
     vault->weight = 0;
-    vault->access = nullptr;
-    vault->items = nullptr;
-    vault->next = nullptr;
+    vault->access = {};
+    vault->items = {};
+    vault->next = {};
 
     QString type;
     qDebugQTextStreamLine(vault_file_stream, "load_vaults() before reading type");
@@ -846,17 +836,12 @@ void DC::testing_load_vaults(void)
         if (!full)
         {
           obj = get_obj(vnum);
-          items->obj = nullptr;
+          items->obj = {};
         }
         else
         {
           // We discard the line #VNUM
           vault_file_stream.readLine();
-          if (vnum == 3846 && vault->owner == "Gipsy")
-          {
-            qDebug("3846");
-          }
-          qDebug("%s", qPrintable(vault->owner));
           obj = read_object(vnum, vault_file_stream, true);
           items->obj = obj;
         }
@@ -984,7 +969,7 @@ void DC::load_vaults(void)
   vault_data *vault;
   vault_access_data *access;
   vault_items_data *items;
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
   struct stat statbuf = {};
   FILEPtr fl, index;
   int vnum = 0, full = 0, count = 0;
@@ -1042,9 +1027,9 @@ void DC::load_vaults(void)
     vault->size = VAULT_BASE_SIZE;
     vault->gold = 0;
     vault->weight = 0;
-    vault->access = nullptr;
-    vault->items = nullptr;
-    vault->next = nullptr;
+    vault->access = {};
+    vault->items = {};
+    vault->next = {};
 
     get_line(fl, type);
     while (*type != '$')
@@ -1104,7 +1089,7 @@ void DC::load_vaults(void)
         if (!full)
         {
           obj = get_obj(vnum);
-          items->obj = nullptr;
+          items->obj = {};
         }
         else
         {
@@ -1239,7 +1224,7 @@ void remove_vault_accesses(QString name)
 
 void access_remove(QString name, vault_data *vault)
 {
-  vault_access_data *access, *next_access, *prev_access = nullptr;
+  vault_access_data *access, *next_access, *prev_access = {};
 
   for (access = vault->access; access; access = next_access)
   {
@@ -1255,7 +1240,7 @@ void access_remove(QString name, vault_data *vault)
       }
 
       free(access);
-      access = nullptr;
+      access = {};
       break;
     }
     prev_access = access;
@@ -1323,7 +1308,7 @@ bool DC::has_vault_access(QString name, vault_data *vault)
   return ch_has_vault_access;
 }
 
-vault_items_data *get_unique_item_in_vault(vault_data *vault, char *object, int num)
+vault_items_data *get_unique_item_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
@@ -1344,7 +1329,7 @@ vault_items_data *get_unique_item_in_vault(vault_data *vault, char *object, int 
   return 0;
 }
 
-ObjectPtr get_unique_obj_in_vault(vault_data *vault, char *object, int num)
+ObjectPtr get_unique_obj_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
@@ -1366,7 +1351,7 @@ ObjectPtr get_unique_obj_in_vault(vault_data *vault, char *object, int num)
   return 0;
 }
 
-vault_items_data *get_item_in_vault(vault_data *vault, char *object, int num)
+vault_items_data *get_item_in_vault(vault_data *vault, const char *object, int num)
 {
   vault_items_data *items;
   ObjectPtr obj;
@@ -1676,7 +1661,7 @@ void item_add(ObjectPtr obj, vault_data *vault)
 
 void item_remove(ObjectPtr obj, vault_data *vault)
 {
-  vault_items_data *item, *next_item, *prev_item = nullptr;
+  vault_items_data *item, *next_item, *prev_item = {};
   int vnum = GET_OBJ_VNUM(obj);
 
   for (item = vault->items; item; item = next_item)
@@ -1699,7 +1684,7 @@ void item_remove(ObjectPtr obj, vault_data *vault)
       }
 
       free(item);
-      item = nullptr;
+      item = {};
       vault->weight -= GET_OBJ_WEIGHT(get_obj(vnum));
       return;
     }
@@ -1718,24 +1703,31 @@ int search_vault_by_vnum(int vnum, vault_data *vault)
   return 0;
 }
 
-void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
+void vault_deposit(CharacterPtr ch, gold_t amount, QString owner)
 {
   if (!ch)
     return;
-  vault_data *vault;
-  char buf[MAX_INPUT_LENGTH];
-  int self = 0;
 
-  owner[0] = UPPER(owner[0]);
-  if (!strcmp(owner, GET_NAME(ch)))
-    self = 1;
+  bool self;
+  if (owner.isEmpty())
+  {
+    owner = ch->getName();
+    self = true;
+  }
+  else
+  {
+    owner = owner.toLower();
+    owner[0] = owner[0].toUpper();
+    self = false;
+  }
 
-  if (!(vault = has_vault(owner)))
+  auto vault = has_vault(owner);
+  if (!vault)
   {
     if (self)
-      ch->send("You don't have a vault.\n");
+      ch->send(u"You don't have a vault.\n"_s);
     else
-      ch->send(QStringLiteral("%1 doesn't have a vault.\n").arg(owner));
+      ch->send(u"%1 doesn't have a vault.\n"_s.arg(owner));
     return;
   }
 
@@ -1752,7 +1744,7 @@ void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
     return;
   }
 
-  if (amount < 1 || amount > max_amount)
+  if (!ch->getGold() || !amount || amount > max_amount)
   {
     ch->send(QStringLiteral("Valid amounts are from 1 to %1 $B$5gold$R.\n").arg(max_amount));
     return;
@@ -1774,19 +1766,26 @@ void vault_deposit(CharacterPtr ch, unsigned int amount, char *owner)
   }
 }
 
-void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner)
+void vault_withdraw(CharacterPtr ch, gold_t amount, QString owner)
 {
   if (!ch)
     return;
-  vault_data *vault;
-  char buf[MAX_INPUT_LENGTH];
-  int self = 0;
 
-  owner[0] = UPPER(owner[0]);
-  if (!strcmp(owner, GET_NAME(ch)))
-    self = 1;
+  bool self;
+  if (owner.isEmpty())
+  {
+    owner = ch->getName();
+    self = true;
+  }
+  else
+  {
+    owner = owner.toLower();
+    owner[0] = owner[0].toUpper();
+    self = false;
+  }
 
-  if (!(vault = has_vault(owner)))
+  auto vault = has_vault(owner);
+  if (!vault)
   {
     if (self)
       ch->send("You don't have a vault.\n");
@@ -1798,6 +1797,12 @@ void vault_withdraw(CharacterPtr ch, unsigned int amount, char *owner)
   if (!ch->getDC()->has_vault_access(GET_NAME(ch), vault))
   {
     ch->send(QStringLiteral("You don't have permission to put $B$5gold$R in %1's vault.\n").arg(owner));
+    return;
+  }
+
+  if (!vault->gold)
+  {
+    ch->send(QStringLiteral("There's no gold in the vault.\n"));
     return;
   }
 
@@ -2256,8 +2261,8 @@ void add_new_vault(const char *name, int indexonly)
   else
     vault->size = VAULT_BASE_SIZE;
   vault->weight = 0;
-  vault->access = nullptr;
-  vault->items = nullptr;
+  vault->access = {};
+  vault->items = {};
   vault->next = vault_table;
   vault_table = vault;
 
@@ -2269,22 +2274,22 @@ CharacterPtr find_owner(QString name)
   const auto &character_list = DC::getInstance()->character_list;
   const auto &result = find_if(character_list.begin(), character_list.end(), [&name](const auto &ch)
                                {
-	  if (ch->getNameC() == nullptr)
-    {
-		  produce_coredump(); //Trying to track down bug that causes mob->name to be nullptr
-	  }
-    else if (name == GET_NAME(ch) && ch->isPlayer())
-    {
-			return true;
-	  }
-		return false; });
+                                    if (ch->getNameC() == nullptr)
+                                    {
+                                      produce_coredump(); //Trying to track down bug that causes mob->name to be nullptr
+                                    }
+                                    else if (name == GET_NAME(ch) && ch->isPlayer())
+                                    {
+                                      return true;
+                                    }
+                                    return false; });
 
   if (result != end(character_list))
   {
     return *result;
   }
 
-  return nullptr;
+  return {};
 }
 
 void vault_log(CharacterPtr ch, QString owner)
@@ -2312,7 +2317,13 @@ void vault_log(CharacterPtr ch, QString owner)
 
 void logvault(QString message, QString name)
 {
-  tm *tm = nullptr;
+  if (name.isEmpty())
+  {
+    qWarning("Attempt to log message [%s] to an empty vault name.", qPrintable(message));
+    return;
+  }
+
+  tm *tm = {};
   time_t ct;
   FILEPtr ofile, nfile;
   char buf[MAX_INPUT_LENGTH], line[MAX_INPUT_LENGTH];
@@ -2320,7 +2331,7 @@ void logvault(QString message, QString name)
   int lines = 1;
   char mins[5], hours[5];
 
-  static char *months[] = {
+  static const char *months[] = {
       "Jan",
       "Feb",
       "Mar",

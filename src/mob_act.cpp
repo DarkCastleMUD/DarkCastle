@@ -179,8 +179,7 @@ void DC::mobile_activity(void)
       for (tmp_act = ch->mobdata->mpact; tmp_act != nullptr; tmp_act = tmp_act->next)
       {
         PerfTimers["mprog_wordlist"].start();
-        mprog_wordlist_check(tmp_act->buf, ch, tmp_act->ch,
-                             tmp_act->obj, tmp_act->vo, ACT_PROG, false);
+        mprog_wordlist_check(tmp_act->buf, ch, tmp_act->ch, tmp_act->obj, tmp_act->vo, ACT_PROG, false);
         PerfTimers["mprog_wordlist"].stop();
 
         retval = mprog_cur_result;
@@ -197,7 +196,7 @@ void DC::mobile_activity(void)
         dc_free(tmp_act);
       }
       ch->mobdata->mpactnum = 0;
-      ch->mobdata->mpact = nullptr;
+      ch->mobdata->mpact = {};
     }
 
     PerfTimers["scavenge"].start();
@@ -620,7 +619,7 @@ void mob_suprised_sayings(CharacterPtr ch, CharacterPtr aggressor)
     ch->do_say("Mess with the best?  Die like the rest!");
     break;
   case 2:
-    do_emote(ch, " looks around for a moment, confused.");
+    ch->do_emote(" looks around for a moment, confused.");
     ch->do_say("YOU!!");
     break;
   case 3:
@@ -633,7 +632,7 @@ void mob_suprised_sayings(CharacterPtr ch, CharacterPtr aggressor)
     ch->do_say("Here comes the pain baby!");
     break;
   case 6:
-    do_emote(ch, " wiggles its bottom.");
+    ch->do_emote(" wiggles its bottom.");
     break;
   }
 }

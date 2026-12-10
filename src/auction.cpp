@@ -219,7 +219,7 @@ void AuctionHouse::DoModify(CharacterPtr ch, unsigned int ticket, unsigned int n
     }
   }
 
-  logentry(QStringLiteral("VEND: %1 modified ticket %2 (%3): old price %4, new price %5.\n").arg(GET_NAME(ch)).arg(Item_it.key()).arg(Item_it->item_name).arg(Item_it->price).arg(new_price), IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+  logentry(QStringLiteral("VEND: %1 modified ticket %2 (%3): old price %4, new price %5.\n").arg(GET_NAME(ch)).arg(Item_it.key()).arg(Item_it->item_name).arg(Item_it->price).arg(new_price), IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
   Item_it->price = new_price;
   Save();
   return;
@@ -745,7 +745,7 @@ void AuctionHouse::Load()
     InTicket.state = (AuctionStates)state;
     dc_fscanf(the_file, "%u\n", &InTicket.end_time);
     dc_fscanf(the_file, "%u\n", &InTicket.price);
-    InTicket.obj = nullptr;
+    InTicket.obj = {};
 
     Items_For_Sale[ticket] = InTicket;
   } // LOOP
@@ -1097,7 +1097,7 @@ void AuctionHouse::BuyItem(CharacterPtr ch, unsigned int ticket)
     }
   }
 
-  Item_it->obj = nullptr;
+  Item_it->obj = {};
   ItemsSold += 1;
   ItemsActive -= 1;
   Revenue += Item_it->price;
@@ -1119,7 +1119,7 @@ void AuctionHouse::BuyItem(CharacterPtr ch, unsigned int ticket)
 
   Save();
   auto log_buf = u"VEND: %1 bought %2's %3[%4] for %5 coins."_s.arg(GET_NAME(ch)).arg(Item_it->seller).arg(Item_it->item_name).arg(Item_it->vitem).arg(Item_it->price);
-  logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+  logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
   obj_to_char(obj, ch);
   ch->save();
 
@@ -1194,12 +1194,12 @@ ObjectPtr ticket_object_load(QMap<unsigned int, AuctionTicket>::iterator Item_it
         {
           logf(IMMORTAL, DC::LogChannel::LOG_BUG, "ticket_object_load(): could not load obj file for ticket %d due to reasons unknown", ticket);
         }
-        Item_it->obj = nullptr;
+        Item_it->obj = {};
       }
       catch (...)
       {
         logf(IMMORTAL, DC::LogChannel::LOG_BUG, "ticket_object_load(): unknown error");
-        Item_it->obj = nullptr;
+        Item_it->obj = {};
       }
     }
   }
@@ -1265,7 +1265,7 @@ void AuctionHouse::RemoveTicket(CharacterPtr ch, unsigned int ticket)
     char log_buf[MAX_STRING_LENGTH] = {};
     sprintf(log_buf, "VEND: %s just collected %u coins from their sale of %s (ticket %u).\n",
             GET_NAME(ch), Item_it->price, Item_it->item_name.toStdString().c_str(), ticket);
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
   }
   break;
   case AUC_EXPIRED: // intentional fallthrough
@@ -1305,7 +1305,7 @@ void AuctionHouse::RemoveTicket(CharacterPtr ch, unsigned int ticket)
     char log_buf[MAX_STRING_LENGTH] = {};
     sprintf(log_buf, "VEND: %s cancelled or collected ticket # %u (%s) that was for sale for %u coins.\n",
             GET_NAME(ch), ticket, Item_it->item_name.toStdString().c_str(), Item_it->price);
-    logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+    logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
     obj_to_char(obj, ch);
   }
   break;
@@ -1641,7 +1641,7 @@ void AuctionHouse::AddItem(CharacterPtr ch, ObjectPtr obj, unsigned int price, Q
   }
   else
   {
-    NewTicket.obj = nullptr;
+    NewTicket.obj = {};
   }
 
   Items_For_Sale[cur_index] = NewTicket;
@@ -1684,7 +1684,7 @@ void AuctionHouse::AddItem(CharacterPtr ch, ObjectPtr obj, unsigned int price, Q
   {
     sprintf(log_buf, "VEND: %s just listed %s for sale for %u coins for %s.\n", GET_NAME(ch), qPrintable(obj->short_description), price, NewTicket.buyer.toStdString().c_str());
   }
-  logentry(log_buf, IMPLEMENTER, DC::LogChannel::LOG_OBJECTS);
+  logentry(log_buf, IMPLEMENTOR, DC::LogChannel::LOG_OBJECTS);
 
   // If this is a custom item we need it to continue existing otherwise we remove the clone
   if (fullSave(obj))
@@ -1700,7 +1700,7 @@ void AuctionHouse::AddItem(CharacterPtr ch, ObjectPtr obj, unsigned int price, Q
   return;
 }
 
-int do_vend(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_vend(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   ObjectPtr obj;

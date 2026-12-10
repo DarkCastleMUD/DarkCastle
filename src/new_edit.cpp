@@ -215,7 +215,7 @@ void Connection::parse_action(parse_t action, QString str)
   }
 
   case parse_t::INSERT:
-    if (!line_low)
+    if (line_low < 1)
     {
       write_to_output("Line number must be higher than 0.\n");
       return;
@@ -239,7 +239,7 @@ void Connection::parse_action(parse_t action, QString str)
       write_to_output("Buffer is empty, nothing to change.\n");
       return;
     }
-    if (!line_low)
+    if (line_low < 1)
     {
       write_to_output("Line number must be higher than 0.\n");
       return;
@@ -275,7 +275,7 @@ QString format_text(QString str, int mode)
 
 void Connection::editor_parse_line(QString str)
 {
-  qDebug("[%s](%lld)", qPrintable(makePrintable(qPrintable(str))), str.size());
+  // qDebug("[%s](%lld)", qPrintable(makePrintable(qPrintable(str))), str.size());
   if (str.contains("~"))
   {
     write_to_output("Cannot add tildes.\n");
@@ -286,7 +286,7 @@ void Connection::editor_parse_line(QString str)
   {
     assert(strnew);
     *strnew += str + u"\n"_s;
-    qDebug("*strnew=[%s](%lld)", qPrintable(makePrintable(qPrintable(*strnew))), strnew->size());
+    // qDebug("*strnew=[%s](%lld)", qPrintable(makePrintable(qPrintable(*strnew))), strnew->size());
     return;
   }
 

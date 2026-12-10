@@ -18,7 +18,6 @@
 #include <cstring> // strstr()
 #include <expected>
 #include <locale>
-#include <utility>
 
 #include "DC/fight.h"
 #include "DC/room.h"
@@ -82,7 +81,7 @@ obj_emote_index obj_emote_head = {
 
 void free_emoting_obj_data(obj_emote_index *myobj)
 {
-  obj_emote_data *curr_data = nullptr;
+  obj_emote_data *curr_data = {};
 
   while (myobj->data)
   {
@@ -96,7 +95,7 @@ void free_emoting_obj_data(obj_emote_index *myobj)
 
 void DC::free_emoting_objects_from_memory(void)
 {
-  obj_emote_index *curr_index = nullptr;
+  obj_emote_index *curr_index = {};
 
   while (obj_emote_head.next)
   {
@@ -112,8 +111,8 @@ void DC::free_emoting_objects_from_memory(void)
 
 void load_emoting_objects()
 {
-  obj_emote_index *index_cursor = nullptr;
-  obj_emote_data *data_cursor = nullptr;
+  obj_emote_index *index_cursor = {};
+  obj_emote_data *data_cursor = {};
   FILEPtr fl;
   // short i;
   char fromfile;
@@ -130,8 +129,8 @@ void load_emoting_objects()
       dc_alloc(1, sizeof(obj_emote_index));
 #endif
   index_cursor = obj_emote_head.next;
-  index_cursor->next = nullptr;
-  index_cursor->data = nullptr;
+  index_cursor->next = {};
+  index_cursor->data = {};
   index_cursor->room_number = DC::NOWHERE;
   index_cursor->emote_index_length = -1;
   index_cursor->frequency = 0;
@@ -143,7 +142,7 @@ void load_emoting_objects()
       dc_alloc(1, sizeof(obj_emote_index));
 #endif
   index_cursor->data = data_cursor;
-  data_cursor->next = nullptr;
+  data_cursor->next = {};
   while (!done2)
   {
     index_cursor->room_number = fread_int(fl, 0, 1000000);
@@ -171,7 +170,7 @@ void load_emoting_objects()
             dc_alloc(1, sizeof(obj_emote_data));
 #endif
         data_cursor = data_cursor->next;
-        data_cursor->next = nullptr;
+        data_cursor->next = {};
         // Azrack -- dc_fseek had a -1 * offset * sizeof(char) which is going to send us to EOF immmediately
         // because dc_fseek takes an unsigned int.
         dc_fseek(fl, (-1 * offset * sizeof(char)), SEEK_CUR);
@@ -192,7 +191,7 @@ void load_emoting_objects()
           dc_alloc(1, sizeof(obj_emote_index));
 #endif
       index_cursor = index_cursor->next;
-      index_cursor->next = nullptr;
+      index_cursor->next = {};
 #ifdef LEAK_CHECK
       index_cursor->data = (obj_emote_data *)
           calloc(1, sizeof(obj_emote_data));
@@ -204,7 +203,7 @@ void load_emoting_objects()
       index_cursor->emote_index_length = -1;
       index_cursor->frequency = -1;
       data_cursor = index_cursor->data;
-      data_cursor->next = nullptr;
+      data_cursor->next = {};
     }
   }
 
@@ -214,8 +213,8 @@ void load_emoting_objects()
 int emoting_object(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
-  obj_emote_index *index_cursor = nullptr;
-  obj_emote_data *data_cursor = nullptr;
+  obj_emote_index *index_cursor = {};
+  obj_emote_data *data_cursor = {};
   short i = 0;
   if (cmd != cmd_t::UNDEFINED)
   {
@@ -279,7 +278,7 @@ int barbweap(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   }
   return ReturnValue::eFAILURE;
 }
-int souldrainer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int souldrainer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   // ObjectPtr wielded;
@@ -601,7 +600,7 @@ int orrowand(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Charact
   }
 
   ObjectPtr curr;
-  ObjectPtr firstP = nullptr, secondP = nullptr, vial = nullptr, diamond = nullptr;
+  ObjectPtr firstP = nullptr, secondP = nullptr, vial = nullptr, diamond = {};
 
   for (curr = ch->carrying; curr; curr = curr->next_content)
   {
@@ -755,7 +754,7 @@ int hooktippedsteelhalberd(CharacterPtr ch, ObjectPtr obj, cmd_t cmd,
 }
 
 // TODO - I think we actually used this for a while but it was too powerful
-int drainingstaff(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int drainingstaff(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
   CharacterPtr vict;
@@ -919,7 +918,7 @@ int casino_atm(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 // where the exit is supposed to go
 // I should probably just change the exit temporarily to point to the "bad" room
 // and then change it back after the move.
-int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
 
@@ -954,9 +953,9 @@ int returner(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
 class assemble_item
 {
 public:
-  char *finish_to_char;
-  char *finish_to_room;
-  char *missing_to_char;
+  const char *finish_to_char;
+  const char *finish_to_room;
+  const char *missing_to_char;
   int components[MAX_GEM_ASSEMBLER_ITEM];
   int item;
 };
@@ -1190,7 +1189,7 @@ bool assemble_item_index(CharacterPtr ch, int item_index)
   return true;
 }
 
-int do_assemble(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_assemble(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool different_item_components = false;
   int vnum, item_index = -1, last_item_index = -1;
@@ -1547,7 +1546,7 @@ int dancevest(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     ch->sendln("The vest remains silent.");
     return ReturnValue::eSUCCESS;
   }
-  char *command_list[] =
+  const char *command_list[] =
       {
           "dance", // 0
           "shuffle",
@@ -1643,7 +1642,7 @@ int eliara_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
 
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -1693,7 +1692,7 @@ int eliara_non_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg
   return ReturnValue::eFAILURE;
 }
 
-int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
   // this ain't done yet...it's natashas half written proc
@@ -1718,7 +1717,7 @@ int carriage(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   // only go off when a player types a command
@@ -1753,7 +1752,7 @@ int arenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int movingarenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int movingarenaporter(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                       CharacterPtr invoker)
 {
   room_t room = 17840;
@@ -1799,7 +1798,7 @@ int restring_machine(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 {
   char name[MAX_INPUT_LENGTH];
   char buf[MAX_INPUT_LENGTH];
-  ObjectPtr target_obj = nullptr;
+  ObjectPtr target_obj = {};
 
   if (cmd != cmd_t::RESTRING)
     return ReturnValue::eFAILURE;
@@ -1914,7 +1913,7 @@ int pagoda_balance(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
 
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int found = 0;
 
   for (int i = 8695; i < 8699; i++)
@@ -1967,7 +1966,7 @@ int pagoda_shield_restorer(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char
 int phish_locator(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
 
   if (cmd != cmd_t::PUSH) // push
     return ReturnValue::eFAILURE;
@@ -2024,12 +2023,12 @@ int generic_push_proc(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg
   return ReturnValue::eSUCCESS;
 }
 
-int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                 CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
   char arg1[MAX_INPUT_LENGTH];
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
 
   if (cmd == cmd_t::UNDEFINED && obj)
   { // This is where we recharge
@@ -2084,12 +2083,12 @@ int portal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
   char arg1[MAX_INPUT_LENGTH];
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
 
   if (cmd == cmd_t::UNDEFINED && obj)
   { // This is where we recharge
@@ -2147,7 +2146,7 @@ int full_heal_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
              CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -2167,7 +2166,7 @@ int mana_box(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2221,12 +2220,12 @@ int fireshield_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                   CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
   char arg1[MAX_INPUT_LENGTH];
-  CharacterPtr victim = nullptr;
+  CharacterPtr victim = {};
 
   if (cmd == cmd_t::UNDEFINED && obj)
   { // This is where we recharge
@@ -2288,7 +2287,7 @@ int teleport_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2350,7 +2349,7 @@ int alignment_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int protection_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int protection_word(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   char junk[MAX_INPUT_LENGTH];
@@ -2531,7 +2530,7 @@ int szrildor_pass(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
       n = p->next;
       if (p->vnum_ == 30097)
       {
-        CharacterPtr v = nullptr;
+        CharacterPtr v = {};
 
         if (p->carried_by)
         {
@@ -2561,7 +2560,7 @@ int szrildor_pass(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
               move_char(v, real_room(30000));
               do_look(v, "");
 
-              mprog_throw_type *throwitem = nullptr;
+              mprog_throw_type *throwitem = {};
               throwitem = (mprog_throw_type *)dc_alloc(1, sizeof(mprog_throw_type));
               throwitem->target_mob_num = 30033;
               strcpy(throwitem->target_mob_name, "");
@@ -2569,11 +2568,11 @@ int szrildor_pass(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Ch
               throwitem->delay = 0;
               throwitem->mob = true; // This is, surprisingly, a mob
               throwitem->actor = v;
-              throwitem->obj = nullptr;
-              throwitem->vo = nullptr;
-              throwitem->rndm = nullptr;
+              throwitem->obj = {};
+              throwitem->vo = {};
+              throwitem->rndm = {};
               throwitem->opt = 0;
-              throwitem->var = nullptr;
+              throwitem->var = {};
               throwitem->next = g_mprog_throw_list;
               g_mprog_throw_list = throwitem;
             }
@@ -2745,7 +2744,7 @@ int no_magic_while_alive(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *
 }
 
 // Send a message to all rooms on a boat
-void send_to_boat(int boat, char *message)
+void send_to_boat(int boat, const char *message)
 {
   switch (boat)
   {
@@ -2782,7 +2781,7 @@ int boat_proc(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Charac
     return ReturnValue::eFAILURE; // someone loaded me
 
   // figure out which boat I am
-  int *boat_list = nullptr;
+  int *boat_list = {};
   switch (obj->vnum_)
   {
   case 9531:
@@ -3026,7 +3025,7 @@ int hornoplenty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Char
   if (number(0, 100))
     return ReturnValue::eFAILURE;
 
-  ObjectPtr newobj = nullptr;
+  ObjectPtr newobj = {};
   int objnum = 3170; // chewy tuber
   if (objnum < 0)
   {
@@ -3040,7 +3039,7 @@ int hornoplenty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Char
   return ReturnValue::eSUCCESS;
 }
 
-int gl_dragon_fire(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int gl_dragon_fire(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                    CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -3085,7 +3084,7 @@ int dk_rend(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eSUCCESS;
 }
 
-int magic_missile_boots(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int magic_missile_boots(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                         CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -3149,7 +3148,7 @@ int shield_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *a
   return ReturnValue::eFAILURE;
 }
 
-int generic_weapon_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg, CharacterPtr invoker)
+int generic_weapon_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -3194,7 +3193,7 @@ int generic_weapon_combat(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg, 
 int TOHS_locator(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                  CharacterPtr invoker)
 {
-  ObjectPtr victim = nullptr;
+  ObjectPtr victim = {};
 
   if (cmd != cmd_t::PUSH) // push
     return ReturnValue::eFAILURE;
@@ -3309,7 +3308,7 @@ int noremove_eq(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-int glove_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int glove_combat_procs(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                        CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)
@@ -3495,8 +3494,8 @@ int chaosblade(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     {
       char buf[MAX_STRING_LENGTH];
       sprintf(buf, "%d", dam);
-      ch->getDC()->send_damage("The Chaos Blade hungers!  You are drained for | damage.", obj->equipped_by, 0, 0, buf, "The Chaos Blade hungers!  You feel your life force being drained!", TO_CHAR);
-      ch->getDC()->send_damage("The katana in $n's hand pulses with a dull red glow as it drains their life force for | damage!", obj->equipped_by, 0, 0, buf, "The katana in $n's hand pulses with a dull red glow as it drains their life force!", TO_ROOM);
+      DC::getInstance()->send_damage("The Chaos Blade hungers!  You are drained for | damage.", obj->equipped_by, 0, 0, buf, "The Chaos Blade hungers!  You feel your life force being drained!", TO_CHAR);
+      DC::getInstance()->send_damage("The katana in $n's hand pulses with a dull red glow as it drains their life force for | damage!", obj->equipped_by, 0, 0, buf, "The katana in $n's hand pulses with a dull red glow as it drains their life force!", TO_ROOM);
       obj->equipped_by->removeHP(dam);
     }
   }
@@ -3532,8 +3531,8 @@ int rubybrooch(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     {
       char buf[MAX_STRING_LENGTH];
       sprintf(buf, "%d", dam);
-      ch->getDC()->send_damage("The ruby brooch squeezes your neck painfully for | damage!", obj->equipped_by, 0, 0, buf, "The ruby brooch squeezes your neck painfully!", TO_CHAR);
-      ch->getDC()->send_damage("A ruby brooch constricts $n's neck for | damage and they cough violently.", obj->equipped_by, 0, 0, buf, "A ruby brooch constricts $n's neck and they cough violently.", TO_ROOM);
+      DC::getInstance()->send_damage("The ruby brooch squeezes your neck painfully for | damage!", obj->equipped_by, 0, 0, buf, "The ruby brooch squeezes your neck painfully!", TO_CHAR);
+      DC::getInstance()->send_damage("A ruby brooch constricts $n's neck for | damage and they cough violently.", obj->equipped_by, 0, 0, buf, "A ruby brooch constricts $n's neck and they cough violently.", TO_ROOM);
       obj->equipped_by->removeHP(dam);
     }
   }
@@ -3575,7 +3574,7 @@ int eternitystaff(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 int talkingsword(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                  CharacterPtr invoker)
 {
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
   int unequip = -1;
   static bool init_done = false;
   if (cmd != cmd_t::UNDEFINED)
@@ -3794,7 +3793,7 @@ int hot_potato(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 {
   auto &arena = DC::getInstance()->arena_;
   int dropped = 0;
-  CharacterPtr vict = nullptr;
+  CharacterPtr vict = {};
 
   if (obj->equipped_by)
     vict = obj->equipped_by;
@@ -3969,8 +3968,8 @@ int exploding_mortar_shells(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const cha
 {
   int dam = 0;
   char buf[MAX_STRING_LENGTH];
-  CharacterPtr victim = nullptr;
-  CharacterPtr next_v = nullptr;
+  CharacterPtr victim = {};
+  CharacterPtr next_v = {};
 
   if (cmd != cmd_t::UNDEFINED)
     return ReturnValue::eFAILURE;
@@ -4220,7 +4219,7 @@ int godload_lorne(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 }
 
 // 528
-int godload_leprosy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg,
+int godload_leprosy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
                     CharacterPtr invoker)
 {
   if (cmd != cmd_t::UNDEFINED)

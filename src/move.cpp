@@ -73,8 +73,8 @@ void move_player_home(CharacterPtr victim)
 {
   int was_in = victim->in_room;
   int found = 0;
-  clan_data *clan = nullptr;
-  clan_room_data *room = nullptr;
+  clan_data *clan = {};
+  clan_room_data *room = {};
 
   // check for homes that don't exist
   if (real_room(GET_HOME(victim) < 1))
@@ -148,8 +148,8 @@ void record_track_data(CharacterPtr ch, cmd_t cmd)
   newScent->race = (int)ch->race;
   newScent->sex = (int)ch->sex;
   newScent->condition = ((ch->getHP() * 100) / (GET_MAX_HIT(ch) == 0 ? 100 : GET_MAX_HIT(ch)));
-  newScent->next = nullptr;     // just in case
-  newScent->previous = nullptr; // just in case
+  newScent->next = {};     // just in case
+  newScent->previous = {}; // just in case
 
   newScent->trackee = ch->getName();
 
@@ -249,7 +249,7 @@ int do_fall(CharacterPtr ch, short dir)
 
   target = DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room;
 
-  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTER)
+  if (isSet(DC::getInstance()->world[target].room_flags, IMP_ONLY) && ch->getLevel() < IMPLEMENTOR)
     return ReturnValue::eFAILURE;
 
   if (isSet(DC::getInstance()->world[target].room_flags, TUNNEL))
@@ -563,7 +563,7 @@ int do_simple_move(CharacterPtr ch, cmd_t cmd, int following)
   } // else if !FLYING
 
   if (isSet(DC::getInstance()->world[DC::getInstance()->world[ch->in_room].dir_option[dir]->to_room].room_flags, IMP_ONLY) &&
-      ch->getLevel() < IMPLEMENTER)
+      ch->getLevel() < IMPLEMENTOR)
   {
     ch->sendln("No.");
     return ReturnValue::eFAILURE;
@@ -1050,12 +1050,12 @@ int attempt_move(CharacterPtr ch, cmd_t cmd, int is_retreat)
 //   1 : If success.
 //   0 : If fail
 //  -1 : If dead.
-int do_move(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_move(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   return attempt_move(ch, cmd);
 }
 
-int do_leave(CharacterPtr ch, char *arguement, cmd_t cmd)
+int do_leave(CharacterPtr ch, const char *arguement, cmd_t cmd)
 {
   ObjectPtr k;
   char buf[200];
@@ -1095,13 +1095,13 @@ int do_leave(CharacterPtr ch, char *arguement, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_enter(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_enter(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int retval;
 
   CharacterPtr sesame;
-  ObjectPtr portal = nullptr;
+  ObjectPtr portal = {};
 
   if ((ch->in_room != DC::NOWHERE) || (ch->in_room))
   {
@@ -1287,10 +1287,10 @@ int move_char(CharacterPtr ch, int dest, bool stop_all_fighting)
   return ReturnValue::eSUCCESS;
 }
 
-int do_climb(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_climb(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH];
-  ObjectPtr obj = nullptr;
+  ObjectPtr obj = {};
 
   one_argument(argument, buf);
 
