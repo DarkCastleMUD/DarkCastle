@@ -193,7 +193,6 @@ private:
 #define PASSWORD_LEN 20
 #define DESC_LENGTH 80
 #define CHAR_VERSION -4
-#define MAX_NAME_LENGTH 12
 
 /************************************************************************
 | max stuff - this is needed almost everywhere

@@ -1974,7 +1974,7 @@ int _parse_email(char *arg)
 // Parse a name for acceptability.
 bool is_valid_name(QString name)
 {
-  if (name.size() < 3 || name.size() >= MAX_NAME_LENGTH)
+  if (name.size() < 3 || name.size() > MAX_NAME_SIZE)
     return false;
 
   for (auto &c : name)
