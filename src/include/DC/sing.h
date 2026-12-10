@@ -9,12 +9,10 @@
 #include <stdint.h>                   // for int16_t, uint8_t, uint_fast8_t
 class QDebug;                         // lines 18-18
 enum class position_t : uint_fast8_t; // lines 19-19
-template <typename T>
-class QList; // lines 20-20
 
 #define BARD_MAX_RATING 3
 
-typedef int SING_FUN(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr victim, int skill);
+typedef int SING_FUN(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr victim, int skill);
 
 class song_info_type
 {

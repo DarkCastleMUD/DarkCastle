@@ -4234,7 +4234,7 @@ CharacterPtr get_pc_room_vis_exact(CharacterPtr ch, const char *name)
   return {};
 }
 
-CharacterPtr get_mob_vis(CharacterPtr ch, char *name)
+CharacterPtr get_mob_vis(CharacterPtr ch, const char *name)
 {
   CharacterPtr i;
   CharacterPtr partial_match;

@@ -1807,7 +1807,7 @@ int handcompare(int hand1[5], int hand2[5])
   return -1;
 }
 
-int do_testhand(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_testhand(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_INPUT_LENGTH];
   one_argument(argument, arg);

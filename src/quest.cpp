@@ -41,7 +41,7 @@ one liner quest shit
 typedef std::vector<quest_info *> quest_list_t;
 quest_list_t quest_list;
 
-char *valid_fields[] = {
+const char *valid_fields[] = {
     "name",
     "level",
     "objnum",
@@ -135,7 +135,7 @@ int save_quests(void)
   return ReturnValue::eSUCCESS;
 }
 
-quest_info *get_quest_(int num)
+quest_info *get_quest_data(int num)
 {
   quest_info *quest;
   if (!num)
@@ -152,7 +152,7 @@ quest_info *get_quest_(int num)
   return 0;
 }
 
-quest_info *get_quest_(char *name)
+quest_info *get_quest_data(const char *name)
 {
   if (name == nullptr || !*name)
     return 0;
@@ -178,7 +178,7 @@ quest_info *get_quest_(char *name)
   return 0;
 }
 
-int do_add_quest(CharacterPtr ch, char *name)
+int do_add_quest(CharacterPtr ch, const char *name)
 {
   quest_info *quest; // new quest
 
@@ -739,7 +739,7 @@ int stop_current_quest(CharacterPtr ch, int number)
   if (!number)
     return ReturnValue::eFAILURE;
 
-  quest_info *quest = get_quest_(number);
+  quest_info *quest = get_quest_data(number);
   return stop_current_quest(ch, quest);
 }
 
@@ -815,7 +815,7 @@ void quest_update()
   DC::getInstance()->removeDead();
 }
 
-int quest_handler(CharacterPtr ch, CharacterPtr qmaster, cmd_t cmd, char *name)
+int quest_handler(CharacterPtr ch, CharacterPtr qmaster, cmd_t cmd, const char *name)
 {
   int retval = 0;
   char buf[MAX_STRING_LENGTH];
@@ -823,7 +823,7 @@ int quest_handler(CharacterPtr ch, CharacterPtr qmaster, cmd_t cmd, char *name)
 
   if (cmd != cmd_t::QUEST_LIST)
   {
-    quest = get_quest_(name);
+    quest = get_quest_data(name);
     if (quest == 0)
     {
       ch->sendln("That is not a valid quest name or number.");
@@ -972,28 +972,21 @@ int quest_master(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, char *arg, Character
   return ReturnValue::eSUCCESS;
 }
 
-int do_quest(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
 {
   int retval = 0;
-  char name[MAX_STRING_LENGTH];
-  char new_arg[MAX_STRING_LENGTH] = " ";
   CharacterPtr qmaster = get_mob_vnum(QUEST_MASTER);
+  auto arguments = QString(args).trimmed().split(' ');
+  auto function = arguments.value(0);
+  auto name = arguments.value(1);
 
-  if (arg && strlen(arg) > 0 && arg[0] != ' ')
-  {
-    strncat(new_arg, arg, sizeof(new_arg) - 1);
-    arg = new_arg;
-  }
-
-  half_chop(arg, arg, name);
-
-  if (is_abbrev(arg, "current"))
+  if (function == "current")
     show_current_quests(ch);
-  else if (is_abbrev(arg, "canceled") && !*name)
+  else if (function == "canceled")
     show_canceled_quests(ch);
-  else if (is_abbrev(arg, "completed"))
+  else if (function == "completed")
     show_complete_quests(ch);
-  else if (is_abbrev(arg, "list"))
+  else if (function == "list")
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
@@ -1002,37 +995,37 @@ int do_quest(CharacterPtr ch, char *arg, cmd_t cmd)
     else
       retval = quest_handler(ch, qmaster, cmd_t::QUEST_LIST, 0);
   }
-  else if (is_abbrev(arg, "cancel") && *name)
+  else if (function == "cancel" && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
     if (ch->in_room != qmaster->in_room)
       ch->sendln("You must let the Quest Master know of your intentions.");
     else
-      retval = quest_handler(ch, qmaster, cmd_t::QUEST_CANCEL, name);
+      retval = quest_handler(ch, qmaster, cmd_t::QUEST_CANCEL, qPrintable(name));
     return retval;
   }
-  else if (is_abbrev(arg, "start") && *name)
+  else if (function == "start" && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
     if (ch->in_room != qmaster->in_room)
       ch->sendln("You may only begin quests given from the Quest Master.");
     else
-      retval = quest_handler(ch, qmaster, cmd_t::QUEST_START, name);
+      retval = quest_handler(ch, qmaster, cmd_t::QUEST_START, qPrintable(name));
     return retval;
   }
-  else if (is_abbrev(arg, "finish") && *name)
+  else if (function == "finish" && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
     if (ch->in_room != qmaster->in_room)
       ch->sendln("You may only finish quests in the presence of the Quest Master.");
     else
-      retval = quest_handler(ch, qmaster, cmd_t::QUEST_FINISH, name);
+      retval = quest_handler(ch, qmaster, cmd_t::QUEST_FINISH, qPrintable(name));
     return retval;
   }
-  else if (is_abbrev(arg, "reset"))
+  else if (function == "reset")
   {
     if (!qmaster)
     {
@@ -1128,21 +1121,26 @@ int do_quest(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  char arg[MAX_STRING_LENGTH];
-  char field[MAX_STRING_LENGTH];
-  char value[MAX_STRING_LENGTH];
+  auto argumentsStr = QString(args).trimmed();
+  auto arguments = argumentsStr.split(' ');
+  auto function = arguments.value(0);
+  arguments.removeFirst();
+
+  bool ok = false;
+  auto quest_id = function.toULongLong(&ok);
+  if (ok)
+  {
+    function = "edit";
+  }
+
   int holdernum;
   int i, lownum, highnum;
   quest_info *quest = {};
   CharacterPtr vict = {};
 
-  half_chop(argument, arg, argument);
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (!*arg)
+  if (arguments.isEmpty())
   {
     csendf(ch, "Usage: qedit list                      (list all quest names and numbers)\n"
                "       qedit list <lownum> <highnum>   (lists names and numbers between)\n"
@@ -1158,7 +1156,7 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
 
     // Display all of qedit's valid fields in rows of 4 columns
     //
-    char **tmp = valid_fields;
+    const char **tmp = valid_fields;
     int i = 0;
     while (*tmp != nullptr)
     {
@@ -1174,22 +1172,23 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (is_abbrev(arg, "save"))
+  if (function == "save")
   {
     ch->sendln("Quests saved.");
     return save_quests();
   }
 
-  if (is_abbrev(arg, "new"))
+  if (function == "new")
   {
-    if (!*argument)
+    auto name = arguments.join(' ');
+    if (name.isEmpty())
     {
       ch->sendln("Usage: qedit new <name>");
       return ReturnValue::eFAILURE;
     }
     else
     {
-      quest = get_quest_(argument);
+      quest = get_quest_data(qPrintable(name));
       if (quest)
       {
         ch->sendln("A quest by this name already exists.");
@@ -1197,52 +1196,51 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
       }
       else
       {
-        do_add_quest(ch, argument);
+        do_add_quest(ch, qPrintable(name));
         return ReturnValue::eSUCCESS;
       }
     }
   }
 
-  half_chop(argument, field, argument);
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (*arg && is_number(arg) && !*field)
+  if (function == "edit")
   {
-    show_quest_info(ch, atoi(arg));
+    show_quest_info(ch, quest_id);
     return ReturnValue::eSUCCESS;
   }
 
-  if (is_abbrev(arg, "stat"))
+  if (function == "stat")
   {
-    if (!*field)
+    auto name = arguments.value(0);
+    if (name.isEmpty())
     {
       ch->sendln("Usage: qedit stat <playername>");
       return ReturnValue::eFAILURE;
     }
     else
     {
-      if (!(vict = get_char_vis(ch, field)) || vict->isNonPlayer())
+      if (!(vict = get_char_vis(ch, name)) || vict->isNonPlayer())
       {
         ch->sendln("No living thing by that name.");
         return ReturnValue::eFAILURE;
       }
 
-      csendf(ch, "%s's quest points: %d\n", GET_NAME(vict), vict->player->quest_points);
+      ch->sendln(u"%1's quest points: %2"_s.arg(vict->getName()).arg(vict->player->quest_points));
     }
     return ReturnValue::eSUCCESS;
   }
 
-  if (is_abbrev(arg, "reset"))
+  if (function == "reset")
   {
-    if (!*field)
+    auto name = arguments.value(0);
+
+    if (name.isEmpty())
     {
       ch->sendln("Usage: qedit reset <playername>");
       return ReturnValue::eFAILURE;
     }
     else
     {
-      if (!(vict = get_char_vis(ch, field)) || vict->isNonPlayer())
+      if (!(vict = get_char_vis(ch, name)) || vict->isNonPlayer())
       {
         ch->sendln("No living thing by that name.");
         return ReturnValue::eFAILURE;
@@ -1257,59 +1255,54 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
     }
   }
 
-  if (is_abbrev(arg, "set"))
+  if (function == "set")
   {
-    half_chop(argument, value, argument);
-    for (; *argument == ' '; argument++)
-      ;
-
-    if (!*field || !*value || !is_number(value))
+    auto name = arguments.value(0);
+    auto valueStr = arguments.value(1);
+    auto value = valueStr.toULongLong();
+    if (name.isEmpty() || valueStr.isEmpty() || !value)
     {
       ch->sendln("Usage: qedit set <playername> <value>");
       return ReturnValue::eFAILURE;
     }
     else
     {
-      if (!(vict = get_char_vis(ch, field)) || vict->isNonPlayer())
+      if (!(vict = get_char_vis(ch, name)) || vict->isNonPlayer())
       {
         ch->sendln("No living thing by that name.");
         return ReturnValue::eFAILURE;
       }
 
-      logf(IMMORTAL, DC::LogChannel::LOG_QUEST, "%s set %s's quest points from %d to %d.", GET_NAME(ch), GET_NAME(vict),
-           vict->player->quest_points, atoi(value));
-      csendf(ch, "Setting %s's quest points from %d to %d.\n", GET_NAME(vict),
-             vict->player->quest_points, atoi(value));
+      logquest(u"%1 set %2's quest points from %3 to %4."_s.arg(ch->getName()).arg(vict->getName()).arg(vict->player->quest_points).arg(value));
+      ch->sendln(u"Setting %1's quest points from %2 to %3."_s.arg(vict->getName()).arg(vict->player->quest_points).arg(value));
 
-      vict->player->quest_points = atoi(value);
+      vict->player->quest_points = value;
     }
     return ReturnValue::eSUCCESS;
   }
 
-  if (is_abbrev(arg, "show"))
+  if (function == "show")
   {
-    if (!*field || !is_number(field))
+    quest_id = arguments.value(0).toULongLong();
+    if (!quest_id)
       ch->sendln("Usage: qedit show <number>");
     else
-      show_quest_info(ch, atoi(field));
+      show_quest_info(ch, quest_id);
     return ReturnValue::eSUCCESS;
   }
-
-  half_chop(argument, value, argument);
-  for (; *argument == ' '; argument++)
-    ;
-
-  if (is_abbrev(arg, "list") && !*field)
+  if (function == "list" && arguments.isEmpty())
   {
     list_quests(ch, 0, QUEST_TOTAL);
     return ReturnValue::eSUCCESS;
   }
-  else if (is_abbrev(arg, "list") && *field && is_number(field))
+  else if (function == "list")
   {
-    lownum = MAX(0, atoi(field));
-    if (*value && is_number(value))
+    auto arg1 = arguments.value(0);
+    auto arg2 = arguments.value(1);
+    lownum = MAX(0ULL, arg1.toULongLong());
+    highnum = MIN(QUEST_TOTAL, arg1.toULongLong());
+    if (lownum && highnum)
     {
-      highnum = MIN(QUEST_TOTAL, atoi(value));
       if (lownum > highnum)
       {
         holdernum = lownum;
@@ -1323,13 +1316,13 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (!is_number(arg))
+  if (!quest_id)
   {
     ch->sendln("Usage: qedit <number> <field> <value>");
     return ReturnValue::eFAILURE;
   }
 
-  holdernum = atoi(arg);
+  holdernum = quest_id;
 
   if (holdernum <= 0 || holdernum > QUEST_TOTAL)
   {
@@ -1337,19 +1330,20 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (!(quest = get_quest_(holdernum)))
+  if (!(quest = get_quest_data(holdernum)))
   {
     ch->sendln("That quest doesn't exist.");
     return ReturnValue::eFAILURE;
   }
-
-  if (!*field)
+  auto field = arguments.value(0);
+  auto value = arguments.value(1);
+  if (field.isEmpty())
   {
     ch->sendln("Valid fields: name, level, cost, brownie, objnum, objshort, objlong, objkey, mobnum, timer, reward or hints.");
     return ReturnValue::eFAILURE;
   }
 
-  if (!(*value))
+  if (value.isEmpty())
   {
     ch->sendln("You must enter a value.");
     return ReturnValue::eFAILURE;
@@ -1375,8 +1369,7 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
   switch (i)
   {
   case 0: // name
-    sprintf(field, "%s %s", value, argument);
-    oldquest = get_quest_(field);
+    oldquest = get_quest_data(qPrintable(arguments.join(' ')));
     if (oldquest)
     {
       ch->sendln("A quest by this name already exists.");
@@ -1385,74 +1378,68 @@ int do_qedit(CharacterPtr ch, char *argument, cmd_t cmd)
     else
     {
       ch->send(QStringLiteral("Name changed from %1 ").arg(quest->name));
-      quest->name = str_hsh(field);
+      quest->name = str_hsh(qPrintable(field));
       ch->send(QStringLiteral("to %1.\n").arg(quest->name));
     }
     break;
   case 1: // level
     ch->send(QStringLiteral("Level changed from %1 ").arg(quest->level));
-    quest->level = atoi(value);
+    quest->level = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->level));
     break;
   case 2: // objnum
     ch->send(QStringLiteral("Objnum changed from %1 ").arg(quest->objnum));
-    quest->objnum = atoi(value);
+    quest->objnum = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->objnum));
     break;
   case 3: // objshort
     ch->send(QStringLiteral("Objshort changed from %1 ").arg(quest->objshort));
-    sprintf(field, "%s %s", value, argument);
-    quest->objshort = str_hsh(field);
+    quest->objshort = str_hsh(qPrintable(arguments.join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objshort));
     break;
   case 4: // objlong
     ch->send(QStringLiteral("Objlong changed from %1 ").arg(quest->objlong));
-    sprintf(field, "%s %s", value, argument);
-    quest->objlong = str_hsh(field);
+    quest->objlong = str_hsh(qPrintable(arguments.join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objlong));
     break;
   case 5: // objkey
     ch->send(QStringLiteral("Objkey changed from %1 ").arg(quest->objkey));
-    sprintf(field, "%s %s", value, argument);
-    quest->objkey = str_hsh(field);
+    quest->objkey = str_hsh(qPrintable(arguments.join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objkey));
     break;
   case 6: // mobnum
     ch->send(QStringLiteral("Mobnum changed from %1 ").arg(quest->mobnum));
-    quest->mobnum = atoi(value);
+    quest->mobnum = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->mobnum));
     break;
   case 7: // timer
     ch->send(QStringLiteral("Timer changed from %1 ").arg(quest->timer));
-    quest->timer = atoi(value);
+    quest->timer = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->timer));
     break;
   case 8: // reward
     ch->send(QStringLiteral("Reward changed from %1 ").arg(quest->reward));
-    quest->reward = atoi(value);
+    quest->reward = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->reward));
     break;
   case 9: // hint1
-    sprintf(field, "%s %s", value, argument);
     csendf(ch, "Hint #1 changed from %s ", qPrintable(quest->hint1));
-    quest->hint1 = str_hsh(field);
+    quest->hint1 = str_hsh(qPrintable(arguments.join(' ')));
     csendf(ch, "to %s.\n", qPrintable(quest->hint1));
     break;
   case 10: // hint2
-    sprintf(field, "%s %s", value, argument);
     csendf(ch, "Hint #2 changed from %s ", quest->hint2);
-    quest->hint2 = str_hsh(field);
+    quest->hint2 = str_hsh(qPrintable(arguments.join(' ')));
     csendf(ch, "to %s.\n", quest->hint2);
     break;
   case 11: // hint3
-    sprintf(field, "%s %s", value, argument);
     csendf(ch, "Hint #3 changed from %s ", quest->hint3);
-    quest->hint3 = str_hsh(field);
+    quest->hint3 = str_hsh(qPrintable(arguments.join(' ')));
     csendf(ch, "to %s.\n", quest->hint3);
     break;
   case 12: // cost
     ch->send(QStringLiteral("Cost changed from %1 ").arg(quest->cost));
-    quest->cost = atoi(value);
+    quest->cost = value.toInt();
     ch->send(QStringLiteral("to %1.\n").arg(quest->cost));
     break;
   case 13: // brownie

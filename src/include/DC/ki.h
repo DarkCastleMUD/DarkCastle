@@ -6,16 +6,14 @@
  */
 /* $Id: ki.h,v 1.9 2009/05/02 22:41:34 shane Exp $ */
 
+#include "DC/types.h"
 #include <stdint.h>
-
-#include "DC/structs.h" // uint8_t, uint8_t, etc..
-#include "DC/character.h"
 
 enum class position_t : uint_fast8_t;
 template <typename T>
 class QList;
 
-typedef int KI_FUN(uint8_t level, CharacterPtr ch, char *arg, CharacterPtr vict);
+typedef int KI_FUN(uint8_t level, CharacterPtr ch, const char *arg, CharacterPtr vict);
 
 /************************************************************************
 | These are pretty worthless, since I never did anything with them

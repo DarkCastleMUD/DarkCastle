@@ -322,7 +322,7 @@ void DC::clean_socials_from_memory()
   soc_mess_list = {};
 }
 
-int do_social(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_social(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];

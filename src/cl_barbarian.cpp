@@ -41,7 +41,7 @@
 
 extern int rev_dir[];
 
-int do_batter(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_batter(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool battervbrace = false;
   bool batterwins = false;
@@ -440,7 +440,7 @@ command_return_t Character::do_rage(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_battlecry(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_battlecry(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   follow_type *f = 0;
 
@@ -512,7 +512,7 @@ int do_battlecry(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_berserk(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_berserk(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -635,7 +635,7 @@ int do_berserk(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_headbutt(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_headbutt(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -781,7 +781,7 @@ int do_headbutt(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_bloodfury(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bloodfury(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
   float modifier;
@@ -835,7 +835,7 @@ int do_bloodfury(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_crazedassault(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_crazedassault(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
   int duration = 20;
@@ -888,7 +888,7 @@ void rush_reset(varg_t arg1, void *arg2, void *arg3)
   REMBIT(ch->affected_by, AFF_RUSH_CD);
 }
 
-int do_bullrush(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_bullrush(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char direction[MAX_INPUT_LENGTH];
   char who[MAX_INPUT_LENGTH];
@@ -997,7 +997,7 @@ int do_bullrush(CharacterPtr ch, char *argument, cmd_t cmd)
   return attack(ch, victim, TYPE_UNDEFINED);
 }
 
-int do_ferocity(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_ferocity(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
 
@@ -1083,7 +1083,7 @@ void barb_magic_resist(CharacterPtr ch, int old, int nw)
       ch->saves[i] += bonus;
 }
 
-int do_knockback(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_knockback(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char buf[MAX_STRING_LENGTH], where[MAX_STRING_LENGTH], who[MAX_STRING_LENGTH];
@@ -1327,7 +1327,7 @@ int do_knockback(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_primalfury(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_primalfury(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
 
@@ -1394,7 +1394,7 @@ int do_primalfury(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_pursue(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_pursue(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (!ch->has_skill(SKILL_PURSUIT))
   {

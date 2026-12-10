@@ -464,7 +464,7 @@ int active_grandmaster(CharacterPtr ch, ObjectPtr obj, cmd_t command, const char
       ch->getLevel(), ch, "", SPELL_TYPE_SPELL, vict, 0, ch->getLevel());
 }
 
-static char *frostyYellText[] = {
+static const char *frostyYellText[] = {
     "I >WAS< female but my breasts slid down in the heat.",
     "WOW, it sure is hot, who wants a frosty? *winkwink*",
     "Hey, who made me out of yellow snow?",
@@ -509,7 +509,7 @@ int frosty(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *poetSayText[] = {
+static const char *poetSayText[] = {
     "I saw the best minds of my generation destroyed by mistletoe,",
     "Dragging themselves through the snowy streets looking for a fix,",
     "Angelheaded hipsters burning for the ancient heavenly connection,",
@@ -531,7 +531,7 @@ static char *poetSayText[] = {
     "Who disappeared in the volcanoes of EC, leaving the lava of poetry,",
     "Who wandered on the snowbank docks waiting for a door to open,"};
 
-static char *poetEmoteText[] = {
+static const char *poetEmoteText[] = {
     "bursts into tears at the beauty of his own writing.",
     "sips his cup of coffee and licks his lips.",
     "clears his throat and coughs significantly.",
@@ -577,7 +577,7 @@ int poet(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *stcrewEmoteText[] = {
+static const char *stcrewEmoteText[] = {
     "dives to the ground, firing several disruptor shots into the ceiling.",
     "cackles madly, spraying disruptor fire into the corridor."};
 
@@ -604,7 +604,7 @@ int stcrew(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *stofficerEmoteText[] = {
+static const char *stofficerEmoteText[] = {
     "flinches as sparks shower the hallway behind him.",
     "fiddles with his phaser setting and fires into the archway."};
 
@@ -2180,7 +2180,7 @@ int bee(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *apiary_workerEmoteText[] = {
+static const char *apiary_workerEmoteText[] = {
     "screams in sheer terror as he looks out the window.",
     "screams, SCREAMS, SCREEEEEEEEAAAAAAAMS!!!!",
     "shrieks in utter terror!",
@@ -2437,7 +2437,7 @@ int humaneater(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   return ReturnValue::eFAILURE;
 }
 
-static char *pir_slutSayText[] = {
+static const char *pir_slutSayText[] = {
     "Oh baby yes, do it to me!",
     "It's so BIG!",
     "Yes HARDER!",

@@ -1373,7 +1373,7 @@ int Leaderboard::pdscore(CharacterPtr ch)
  things, otherwise renames will crash the server hard.
  */
 
-int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_leaderboard(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   class Connection *d;
   FILEPtr fl;
@@ -1391,8 +1391,8 @@ int do_leaderboard(CharacterPtr ch, char *argument, cmd_t cmd)
       rdactive[5], mvactive[5];
   int placea = 1, placeb = 1, placec = 1, placed = 1;
   int skippeda = 0, skippedb = 0, skippedc = 0, skippedd = 0;
-  char *clss_types[] = {"mage", "cleric", "thief", "warrior", "antipaladin",
-                        "paladin", "barbarian", "monk", "ranger", "bard", "druid", "\n"};
+  const char *clss_types[] = {"mage", "cleric", "thief", "warrior", "antipaladin",
+                              "paladin", "barbarian", "monk", "ranger", "bard", "druid", "\n"};
 
   if (ch->isPlayer() && ch->getLevel() >= IMPLEMENTOR)
   {

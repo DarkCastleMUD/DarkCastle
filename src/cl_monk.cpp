@@ -24,7 +24,7 @@
 /************************************************************************
 | OFFENSIVE commands.
 */
-int do_eagle_claw(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_eagle_claw(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[MAX_INPUT_LENGTH];
@@ -119,7 +119,7 @@ int do_eagle_claw(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_quivering_palm(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_quivering_palm(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   affected_type af;
@@ -226,7 +226,7 @@ int do_quivering_palm(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_stun(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_stun(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];

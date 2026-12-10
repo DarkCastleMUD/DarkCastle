@@ -46,7 +46,7 @@ char *gWhoBuffer = {};
 int32_t gWhoBufferCurSize = 0;
 int32_t gWhoBufferMaxSize = 0;
 
-void add_to_who(char *strAdd)
+void add_to_who(const char *strAdd)
 {
   int32_t strLength = 0;
 
@@ -74,7 +74,7 @@ void clear_who_buffer()
   gWhoBufferCurSize = 0; // update the size
 }
 
-int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whogroup(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   Connection *d;
@@ -200,7 +200,7 @@ int do_whogroup(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whosolo(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whosolo(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   Connection *d;
   CharacterPtr i;
@@ -577,7 +577,7 @@ command_return_t Character::do_who(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_whoarena(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_whoarena(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int count = 0;
   clan_data *clan;
@@ -634,7 +634,7 @@ int do_whoarena(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_where(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_where(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   class Connection *d;
   int zonenumber;

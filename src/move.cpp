@@ -1055,7 +1055,7 @@ int do_move(CharacterPtr ch, const char *argument, cmd_t cmd)
   return attempt_move(ch, cmd);
 }
 
-int do_leave(CharacterPtr ch, char *arguement, cmd_t cmd)
+int do_leave(CharacterPtr ch, const char *arguement, cmd_t cmd)
 {
   ObjectPtr k;
   char buf[200];
@@ -1095,7 +1095,7 @@ int do_leave(CharacterPtr ch, char *arguement, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_enter(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_enter(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   int retval;
@@ -1287,7 +1287,7 @@ int move_char(CharacterPtr ch, int dest, bool stop_all_fighting)
   return ReturnValue::eSUCCESS;
 }
 
-int do_climb(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_climb(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH];
   ObjectPtr obj = {};

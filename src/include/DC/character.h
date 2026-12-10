@@ -237,7 +237,7 @@ public:
   QString arglist{};
   QString comlist{};
 };
-char *mprog_type_to_name(int type);
+const char *mprog_type_to_name(int type);
 void string_to_file(FILEPtr fl, QString str);
 void string_to_file(QTextStream &fl, QString str);
 
@@ -319,7 +319,7 @@ typedef std::map<skill_t, char_skill_data> skill_list_t;
 class class_skill_defines
 {
 public:
-  char *skillname;        // name of skill
+  const char *skillname;  // name of skill
   int16_t skillnum;       // ID # of skill
   level_t levelavailable; // what level class can get it
   int16_t maximum;        // maximum value PC can train it to (1-100)
@@ -1359,7 +1359,7 @@ public:
   bool is_race_applicable(int race);
   bool would_die(void);
   void set_heightweight(void);
-  char *race_message(int race);
+  const char *race_message(int race);
 
   int hands_are_free(int number);
   int recheck_height_wears(void);

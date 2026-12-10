@@ -167,7 +167,7 @@ Database db;
 void short_activity();
 void skip_spaces(char **string);
 char *any_one_arg(char *argument, char *first_arg);
-char *calc_color(int hit, int max_hit);
+const char *calc_color(int hit, int max_hit);
 QByteArray get_from_q(std::queue<QByteArray> &input_queue);
 void signal_setup(void);
 int new_descriptor(int s);
@@ -1284,7 +1284,7 @@ void telnet_ga(Connection *d)
   SEND_TO_Q(QByteArray(go_ahead), d);
 }
 
-int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_lastprompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch->getLastPrompt().isEmpty())
     ch->sendln("Last prompt: unset");
@@ -1294,7 +1294,7 @@ int do_lastprompt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_prompt(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_prompt(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   while (*arg == ' ')
     arg++;
@@ -1333,7 +1333,7 @@ int do_prompt(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *calc_color_align(int align)
+const char *calc_color_align(int align)
 {
   if (align <= -351)
     return BOLD RED;
@@ -1346,7 +1346,7 @@ char *calc_color_align(int align)
   return BOLD GREEN;
 }
 
-char *calc_color(int hit, int max_hit)
+const char *calc_color(int hit, int max_hit)
 {
   /* damn whiney players
   int percentage = hit * 100 / max_hit;
@@ -1375,7 +1375,7 @@ char *calc_color(int hit, int max_hit)
   return GREEN;
 }
 
-char *cond_txtz[] = {
+const char *cond_txtz[] = {
     "excellent condition",
     "a few scratches",
     "slightly hurt",
@@ -1385,7 +1385,7 @@ char *cond_txtz[] = {
     "near death",
     "dead as a doornail"};
 
-char *cond_txtc[] = {
+const char *cond_txtc[] = {
     BOLD GREEN "excellent condition" NTEXT,
     GREEN "a few scratches" NTEXT,
     BOLD YELLOW "slightly hurt" NTEXT,
@@ -2512,7 +2512,7 @@ void record_msg(QString messg, CharacterPtr ch)
   }
 }
 
-int do_awaymsgs(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_awaymsgs(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int lines = 0;
   QString tmp;
@@ -2652,7 +2652,7 @@ void send_info(const char *messg)
     }
 }
 
-void send_to_outdoor(char *messg)
+void send_to_outdoor(const char *messg)
 {
   class Connection *i;
 
@@ -2663,7 +2663,7 @@ void send_to_outdoor(char *messg)
           SEND_TO_Q(messg, i);
 }
 
-void send_to_zone(char *messg, int zone)
+void send_to_zone(const char *messg, int zone)
 {
   class Connection *i = {};
   if (messg)
@@ -2800,7 +2800,7 @@ void warn_if_duplicate_ip(CharacterPtr ch)
   }
 }
 
-int do_editor(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_editor(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   if (argument == 0)

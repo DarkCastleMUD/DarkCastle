@@ -64,5 +64,5 @@ std::string rtrim(std::string str);
 /*
  * Command functions.
  */
-typedef int DO_FUN(CharacterPtr ch, char *argument, cmd_t cmd);
+typedef int DO_FUN(CharacterPtr ch, const char *argument, cmd_t cmd);
 typedef int command_return_t;

@@ -84,7 +84,7 @@ int charm_levels(CharacterPtr ch)
   return i;
 }
 
-int do_free_animal(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_free_animal(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim = {};
   char buf[MAX_INPUT_LENGTH];
@@ -132,7 +132,7 @@ int do_free_animal(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_tame(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_tame(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   affected_type af;
   CharacterPtr victim;
@@ -718,7 +718,7 @@ forage_lookup forage_lookup_table[SECT_MAX_SECT + 1][6] = {
      {28301, {36, 34, 32, 30}}},
 };
 
-int do_forage(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_forage(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int learned;
   ObjectPtr new_obj = 0;
@@ -825,7 +825,7 @@ int do_forage(CharacterPtr ch, char *arg, cmd_t cmd)
    also, checks level to make sure char is high enough
    return 0 for failure */
 
-int parse_arrow(CharacterPtr ch, char *arrow)
+int parse_arrow(CharacterPtr ch, const char *arrow)
 {
 
   if (GET_CLASS(ch) != CLASS_RANGER && ch->getLevel() < 100)
@@ -1127,7 +1127,7 @@ int do_arrow_damage(CharacterPtr ch, CharacterPtr victim,
 }
 */
 
-int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_fire(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr victim;
   int dam, dir = -1, artype, cost, retval, victroom;
@@ -1741,19 +1741,18 @@ int do_fire(CharacterPtr ch, char *arg, cmd_t cmd)
   return retval;
 }
 
-int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_mind_delve(CharacterPtr ch, const char *args, cmd_t cmd)
 {
-  char buf[1000];
   CharacterPtr target = {};
   //  int learned, specialization;
+  auto arguments = QString(args).split(' ');
+  auto arg1 = arguments.value(0);
 
-  if (!*arg)
+  if (arguments.isEmpty())
   {
     ch->sendln("Delve into whom?");
     return ReturnValue::eFAILURE;
   }
-
-  one_argument(arg, arg);
 
   /*
     TODO - make this into a skill and put it in
@@ -1769,7 +1768,7 @@ int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
 
   */
 
-  target = ch->get_char_room_vis(arg);
+  target = ch->get_char_room_vis(arg1);
 
   if (ch->getLevel() < target->getLevel())
   {
@@ -1779,20 +1778,19 @@ int do_mind_delve(CharacterPtr ch, char *arg, cmd_t cmd)
 
   if (!target->isNonPlayer())
   {
-    sprintf(buf, "Ewwwww gross!!!  %s is imagining you naked on all fours!\n", GET_SHORT(target));
-    ch->send(buf);
+
+    ch->send(u"Ewwwww gross!!!  %1 is imagining you naked on all fours!\n"_s.arg(GET_SHORT(target)));
     return ReturnValue::eFAILURE;
   }
 
   act("You enter $S mind...", ch, 0, target, TO_CHAR, INVIS_NULL);
   ch->sendln(QStringLiteral("%1 seems to hate... %2.").arg(GET_SHORT(target)).arg(ch->mobdata->hated.isEmpty() ? "Noone!" : ch->mobdata->hated));
 
+  QString buf;
   if (ch->master)
-    sprintf(buf, "%s seems to really like... %s.\n", GET_SHORT(target),
-            GET_SHORT(ch->master));
+    buf = u"%1 seems to really like... %2.\n"_s.arg(GET_SHORT(target)).arg(GET_SHORT(ch->master));
   else
-    sprintf(buf, "%s seems to really like... %s.\n", GET_SHORT(target),
-            "Noone!");
+    buf = u"%1 seems to really like... %2.\n"_s.arg(GET_SHORT(target)).arg("Noone!");
   ch->send(buf);
   return ReturnValue::eSUCCESS;
 }
@@ -1808,7 +1806,7 @@ void check_eq(CharacterPtr ch)
   }
 }
 
-int do_natural_selection(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_natural_selection(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int i;
   char buf[MAX_STRING_LENGTH];

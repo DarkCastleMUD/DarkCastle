@@ -81,7 +81,7 @@ const char *fillwords[] =
         "to",
         "\n"};
 
-int do_motd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_motd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   extern char motd[];
 
@@ -89,7 +89,7 @@ int do_motd(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_imotd(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_imotd(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   extern char imotd[];
 
@@ -240,7 +240,7 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
   auto found = DC::getInstance()->CMD_.find(command);
   if (found.has_value())
   {
-    if (getLevel() >= found->getMinimumLevel() && (found->getFunction1() != nullptr || found->getFunction1b() != nullptr || found->getFunction2() != nullptr || found->getFunction3() != nullptr))
+    if (getLevel() >= found->getMinimumLevel() && (found->getFunction1() != nullptr || found->getFunction2() != nullptr || found->getFunction3() != nullptr))
     {
       if (found->getMinimumLevel() == GIFTED_COMMAND)
       {
@@ -419,7 +419,7 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
         break;
       }
 
-      if ((found->getFunction1() || found->getFunction1b()) && command_arguments.length() > MAX_STRING_LENGTH - 81)
+      if (found->getFunction1() && command_arguments.length() > MAX_STRING_LENGTH - 81)
       {
         logmisc(u"input buffer by %1 size %2 exceeds %3"_s.arg(name_).arg(command_arguments.length()).arg(MAX_STRING_LENGTH - 81));
         command_arguments.truncate(MAX_STRING_LENGTH - 81);
@@ -431,13 +431,6 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
         command_arguments.truncate(MAX_INPUT_LENGTH - 1);
         auto c = strdup(qPrintable(command_arguments));
         retval = (*(found->getFunction1()))(this, c, found->getNumber());
-        free(c);
-      }
-      else if (found->getFunction1b())
-      {
-        command_arguments.truncate(MAX_INPUT_LENGTH - 1);
-        auto c = strdup(qPrintable(command_arguments));
-        retval = (*(found->getFunction1b()))(this, c, found->getNumber());
         free(c);
       }
       else if (found->getFunction2())
@@ -683,7 +676,7 @@ int search_blocknolow(char *arg, const char **list, bool exact)
   return (-1);
 }
 
-int do_boss(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_boss(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[200];
   int x;

@@ -409,11 +409,6 @@ void Character::do_on_login_stuff(void)
     this->saves[i] += this->player->saves_mods[i];
   }
 
-  if (GET_TITLE(this) == nullptr)
-  {
-    GET_TITLE(this) = str_dup("is a virgin.");
-  }
-
   if (GET_CLASS(this) == CLASS_MONK)
   {
     GET_AC(this) -= (this->getLevel() * 2);

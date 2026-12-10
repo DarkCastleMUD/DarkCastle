@@ -15,16 +15,13 @@
  ***************************************************************************/
 /* $Id: spells.h,v 1.142 2015/06/14 02:38:12 pirahna Exp $ */
 
+#include "DC/types.h"
 #include <qtypes.h>
 #include <stdint.h>
 #include <map>
+#include <QList>
 
-#include "DC/structs.h" // uint8_t, int16_t
-
-class Character;
 enum class position_t : uint_fast8_t;
-template <typename T>
-class QList;
 
 #define MAX_BUF_LENGTH 240
 
@@ -49,18 +46,18 @@ public:
 
 class skill_stuff
 {
-  char *name_;
+  const char *name_;
   int difficulty_;
 
 public:
-  skill_stuff(char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
-  char *name(void) const { return name_; }
+  skill_stuff(const char *name, int difficulty) : name_(name), difficulty_(difficulty) {}
+  const char *name(void) const { return name_; }
   int difficulty(void) const { return difficulty_; }
 };
 
 void barb_magic_resist(CharacterPtr ch, int old, int nw);
 skill_quest *find_sq(int sq);
-skill_quest *find_sq(char *);
+skill_quest *find_sq(const char *);
 int dam_percent(int learned, int damage);
 
 /*
@@ -638,12 +635,12 @@ int dam_percent(int learned, int damage);
 ////////////////////////////////////////////////////////////////////////
 
 typedef int SPELL_FUN(uint8_t level, CharacterPtr ch,
-                      char *arg, int type,
+                      const char *arg, int type,
                       CharacterPtr tar_ch,
                       ObjectPtr tar_obj,
                       int skill);
 typedef int SPELL_FUN2(uint8_t level, CharacterPtr ch,
-                       char *arg, int type,
+                       const char *arg, int type,
                        CharacterPtr tar_ch,
                        ObjectPtr tar_obj,
                        int skill, quint64 mana_cost);
@@ -693,7 +690,6 @@ private:
   SPELL_FUN2 *spell_pointer2_;  /* Function to call		*/
   bool sustainable_ = {};
 };
-extern const QList<spell_info_type> spell_info;
 
 #define SPELL_TYPE_SPELL 0
 #define SPELL_TYPE_POTION 1

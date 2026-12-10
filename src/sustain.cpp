@@ -38,7 +38,7 @@ QList<int> sustained_spells(CharacterPtr ch)
   for (const auto &entry : ch->player->config->value(SUSTAIN_CONFIG_KEY).split(',', Qt::SkipEmptyParts))
   {
     auto spl = entry.toInt();
-    if (spl > 0 && spl <= MAX_SPL_LIST && spell_info[spl].sustainable())
+    if (spl > 0 && spl <= MAX_SPL_LIST && DC::spell_info[spl].sustainable())
     {
       spell_list.append(spl);
     }
@@ -237,7 +237,7 @@ static void sustain_check(CharacterPtr ch)
 
   for (auto spl : sustained_spells(ch))
   {
-    if (ch->affected_by_spell(sustain_effect(spl)) || GET_POS(ch) < spell_info[spl].minimum_position())
+    if (ch->affected_by_spell(sustain_effect(spl)) || GET_POS(ch) < DC::spell_info[spl].minimum_position())
     {
       continue;
     }
@@ -344,7 +344,7 @@ command_return_t Character::do_sustain(QStringList arguments, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (!spell_info[spl].sustainable())
+  if (!DC::spell_info[spl].sustainable())
   {
     sendln("That spell cannot be sustained.");
     return ReturnValue::eFAILURE;
@@ -369,7 +369,7 @@ command_return_t Character::do_sustain(QStringList arguments, cmd_t cmd)
   player->sustain_countdown = 0;
   sendln(u"You begin sustaining %1, reserving %2 mana."_s.arg(spells[spl - 1]).arg(reserve));
 
-  if (!affected_by_spell(sustain_effect(spl)) && !sustain_blocked(this) && GET_POS(this) >= spell_info[spl].minimum_position())
+  if (!affected_by_spell(sustain_effect(spl)) && !sustain_blocked(this) && GET_POS(this) >= DC::spell_info[spl].minimum_position())
   {
     if (SOMEONE_DIED(sustain_cast(this, spl)))
     {

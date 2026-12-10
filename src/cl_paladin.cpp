@@ -35,7 +35,7 @@
 
 // Note that most of the (anti)paladin skills are already in "cl_warrior.C"
 
-int do_harmtouch(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_harmtouch(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   // CharacterPtr tmp_ch;
@@ -129,7 +129,7 @@ int do_harmtouch(CharacterPtr ch, char *argument, cmd_t cmd)
 
 // Again note that alot of them are in cl_warrior.C
 
-int do_layhands(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_layhands(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   // CharacterPtr tmp_ch;
@@ -205,7 +205,7 @@ int do_layhands(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_behead(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_behead(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   double modifier = 0.0;
   double enemy_hp = 0.0;

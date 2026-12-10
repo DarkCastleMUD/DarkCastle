@@ -1825,7 +1825,7 @@ int do_look(CharacterPtr ch, const char *argument, cmd_t cmd)
 
 /* end of look */
 
-int do_read(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_read(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[200];
 
@@ -1837,7 +1837,7 @@ int do_read(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_examine(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_examine(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[200], buf[200];
   CharacterPtr tmp_char;
@@ -1868,11 +1868,11 @@ int do_examine(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_exits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_exits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door;
   char buf[MAX_STRING_LENGTH];
-  char *exits[] = {
+  const char *exits[] = {
       "North",
       "East ",
       "South",
@@ -1924,7 +1924,7 @@ char frills[] = {
     '~',
     '\\'};
 
-int do_score(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_score(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char race[100];
   char buf[MAX_STRING_LENGTH], scratch;
@@ -2307,7 +2307,7 @@ int do_score(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_time(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_time(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[100];
   char const *suf;
@@ -2400,7 +2400,7 @@ int do_time(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_weather(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_weather(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   extern weather_data weather_info;
   char buf[256];
@@ -2494,7 +2494,7 @@ int do_help(CharacterPtr ch, const char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_count(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_count(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection *d;
   CharacterPtr i;
@@ -2534,14 +2534,14 @@ int do_count(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_inventory(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_inventory(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   ch->sendln("You are carrying:");
   ch->list_obj_to_char(ch->carrying, 1, true);
   return ReturnValue::eSUCCESS;
 }
 
-int do_equipment(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_equipment(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int j;
   bool found;
@@ -2577,33 +2577,33 @@ int do_equipment(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_credits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_credits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, credits, 0);
   return ReturnValue::eSUCCESS;
 }
 
-int do_story(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_story(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, story, 0);
   return ReturnValue::eSUCCESS;
 }
 /*
-int do_news(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_news(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
    page_string(ch->desc, news, 0);
    return ReturnValue::eSUCCESS;
 }
 
 */
-int do_info(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_info(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   page_string(ch->desc, info, 0);
   return ReturnValue::eSUCCESS;
 }
 
 /*********------------ locate objects -----------------***************/
-int do_olocate(CharacterPtr ch, char *name, cmd_t cmd)
+int do_olocate(CharacterPtr ch, const char *name, cmd_t cmd)
 {
   char buf[300], buf2[MAX_STRING_LENGTH];
   ObjectPtr k;
@@ -2722,7 +2722,7 @@ int do_olocate(CharacterPtr ch, char *name, cmd_t cmd)
 
 /* -----------------   MOB LOCATE FUNCTION ---------------------------- */
 // locates ONLY mobiles.  If cmd == 18, it locates pc's AND mobiles
-int do_mlocate(CharacterPtr ch, char *name, cmd_t cmd)
+int do_mlocate(CharacterPtr ch, const char *name, cmd_t cmd)
 {
   char buf[300], buf2[MAX_STRING_LENGTH];
   int count = 0;
@@ -2782,7 +2782,7 @@ int do_mlocate(CharacterPtr ch, char *name, cmd_t cmd)
 }
 /* --------------------- End of Mob locate function -------------------- */
 
-int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_consider(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -2790,7 +2790,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
   int percent, x, y;
   int Learned;
 
-  char *level_messages[] = {
+  const char *level_messages[] = {
       "You can kill %s naked and weaponless.\n",
       "%s is no match for you.\n",
       "%s looks like an easy kill.\n",
@@ -2801,7 +2801,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
       "%s laughs at you mercilessly.\n",
       "%s will tear your head off and piss on your dead skull.\n"};
 
-  char *ac_messages[] = {
+  const char *ac_messages[] = {
       "looks impenetrable.",
       "is heavily armored.",
       "is very well armored.",
@@ -2814,7 +2814,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
       "is enticingly dressed.",
       "is pretty much naked."};
 
-  char *hplow_messages[] = {
+  const char *hplow_messages[] = {
       "wouldn't be worth your time",
       "wouldn't stand a snowball's chance in hell against you",
       "definitely wouldn't last too long against you",
@@ -2827,7 +2827,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
       "can handle nearly as much damage as you",
       "can handle just as much damage as you"};
 
-  char *hphigh_messages[] = {
+  const char *hphigh_messages[] = {
       "can definitely take anything you can dish out",
       "can probably take anything you can dish out",
       "takes a licking and keeps on ticking",
@@ -2840,7 +2840,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
       "can handle a bit more damage than you",
       "can handle just as much damage as you"};
 
-  char *dam_messages[] = {
+  const char *dam_messages[] = {
       "hits like my grandmother",
       "will probably graze you pretty good",
       "can hit pretty hard",
@@ -2854,7 +2854,7 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
       "could make Sylvester Stallone cry for his mommy",
       "is a *very* tough mobile.  Be careful"};
 
-  char *thief_messages[] = {
+  const char *thief_messages[] = {
       "At least they'll hang you quickly.",
       "Bards will sing of your bravery, rogues will snicker at\nyour stupidity.",
       "Don't plan on sending your kids to college.",
@@ -3168,14 +3168,14 @@ int do_consider(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 /* Shows characters in adjacent rooms -- Sadus */
-int do_scan(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_scan(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i;
   CharacterPtr vict;
   RoomPtr room;
   int32_t was_in;
 
-  char *possibilities[] =
+  const char *possibilities[] =
       {
           "to the North",
           "to the East",
@@ -3307,7 +3307,7 @@ int do_scan(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_tick(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_tick(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int ntick;
   char buf[256];
@@ -3445,7 +3445,7 @@ void check_champion_and_website_who_list()
   flwo.close();
 }
 
-int do_sector(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_sector(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   std::string art = "a";
 
@@ -3468,7 +3468,7 @@ int do_sector(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_version(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_version(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch)
   {

@@ -70,7 +70,7 @@ int count_rooms(int start, int end)
   return count;
 }
 
-int do_thunder(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_thunder(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf1[MAX_STRING_LENGTH];
   char buf2[MAX_STRING_LENGTH];
@@ -118,7 +118,7 @@ int do_thunder(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_incognito(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_incognito(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -138,7 +138,7 @@ int do_incognito(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_load(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char type[MAX_INPUT_LENGTH] = {0};
   char name[MAX_INPUT_LENGTH] = {0};
@@ -151,7 +151,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
   char *c;
   int number = 0, num = 0, cnt = 1;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
   };
@@ -352,7 +352,7 @@ int do_load(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_purge(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_purge(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr vict;
   CharacterPtr next_v;
@@ -434,7 +434,7 @@ int do_purge(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *dirNumToChar(int dir)
+const char *dirNumToChar(int dir)
 {
   switch (dir)
   {
@@ -811,7 +811,7 @@ void show_legacy_files(CharacterPtr ch, const world_file_list_t &list)
   }
 }
 
-int do_show(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_show(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_INPUT_LENGTH], buf[200];
   char beginrange[MAX_INPUT_LENGTH];
@@ -1862,7 +1862,7 @@ command_return_t do_transfer(CharacterPtr ch, std::string arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_teleport(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   CharacterPtr target_mob;
@@ -1959,7 +1959,7 @@ int do_teleport(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 } /* do_teleport */
 
-int do_gtrans(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_gtrans(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   // class Connection *i;
   CharacterPtr victim;
@@ -2018,7 +2018,7 @@ int do_gtrans(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-char *oprog_type_to_name(int type)
+const char *oprog_type_to_name(int type)
 {
   switch (type)
   {
@@ -2087,7 +2087,7 @@ void opstat(CharacterPtr ch, vnum_t vnum)
   }
 }
 
-int do_opstat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_opstat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   vnum_t vnum = {};
@@ -2130,7 +2130,7 @@ void update_objprog_bits(int num)
   }
 }
 
-int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_opedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int i = -1, a = -1;
   vnum_t num{}, vnum{};
@@ -2386,7 +2386,7 @@ int do_opedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_oclone(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_oclone(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -2460,7 +2460,7 @@ int do_oclone(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mclone(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mclone(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);

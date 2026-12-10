@@ -109,7 +109,7 @@ CharacterPtr get_char_vis(CharacterPtr ch, const QString &name);
 CharacterPtr get_pc_vis(CharacterPtr ch, const char *name);
 CharacterPtr get_pc_vis(CharacterPtr ch, QString name);
 CharacterPtr get_pc_vis_exact(CharacterPtr ch, const char *name);
-CharacterPtr get_mob_vis(CharacterPtr ch, char *name);
+CharacterPtr get_mob_vis(CharacterPtr ch, const char *name);
 CharacterPtr get_random_mob_vnum(int vnum);
 CharacterPtr get_mob_room_vis(CharacterPtr ch, const char *name);
 CharacterPtr get_mob_vnum(int vnum);

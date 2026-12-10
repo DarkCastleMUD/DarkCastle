@@ -2,6 +2,7 @@
 /************************************
 one liner quest shit
 ************************************/
+#include "DC/common.h"
 #include "DC/types.h"
 #include <QString>
 class Character;
@@ -37,9 +38,9 @@ public:
 
 int load_quests();
 int save_quests();
-quest_info *get_quest_struct(int);
-quest_info *get_quest_struct(char *);
-int do_add_quest(CharacterPtr, char *);
+quest_info *get_quest_data(int);
+quest_info *get_quest_data(const char *);
+int do_add_quest(CharacterPtr, const char *);
 void list_quests(CharacterPtr);
 void show_quest_info(CharacterPtr, int);
 bool check_available_quest(CharacterPtr, quest_info *);
@@ -64,6 +65,6 @@ int stop_current_quest(CharacterPtr, quest_info *);
 int stop_current_quest(CharacterPtr, int);
 int stop_all_quests(CharacterPtr);
 void quest_update();
-int quest_handler(CharacterPtr, CharacterPtr, int, char *);
+int quest_handler(CharacterPtr, CharacterPtr, int, const char *);
 int quest_master(CharacterPtr, ObjectPtr, int, char *, CharacterPtr);
-int do_quest(CharacterPtr, char *, int);
+int do_quest(CharacterPtr, const char *, cmd_t);

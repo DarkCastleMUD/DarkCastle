@@ -34,7 +34,7 @@
 
 int get_number(char **name);
 
-int do_zoneexits(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_zoneexits(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   //  try
   // {
@@ -161,7 +161,7 @@ int do_zoneexits(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_purloin(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_purloin(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char bufName[200], *pBuf;
   ObjectPtr k;
@@ -271,10 +271,10 @@ int do_purloin(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_set(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_set(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   //   renamed the command "setup" so don't need this anymore
-  //    void do_mortal_set(CharacterPtr ch, char *argument, cmd_t cmd);
+  //    void do_mortal_set(CharacterPtr ch, const char *argument, cmd_t cmd);
   //
   //    if(!ch->isImmortalPlayer() || ch->isNonPlayer()) {
   //      do_mortal_set(ch, argument, cmd);

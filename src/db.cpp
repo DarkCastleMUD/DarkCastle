@@ -361,7 +361,7 @@ void Character::remove_from_bard_list(void)
   }
 }
 
-char *funnybootmessages[] =
+const char *funnybootmessages[] =
     {
         "Booting mobs...\n",
         "Booting objs...\n",
@@ -467,7 +467,7 @@ void funny_boot_message()
  It checks if ch exists everywhere it is used,
  so this can be called from other places without
  a character attached. */
-int do_write_skillquest(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_write_skillquest(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   skill_quest *curr;
   FILEPtr fl;
@@ -698,7 +698,7 @@ void DC::boot_db(void)
 }
 
 /*
- int do_motdload(CharacterPtr ch, char *argument, cmd_t cmd)
+ int do_motdload(CharacterPtr ch, const char *argument, cmd_t cmd)
  {
  file_to_string(MOTD_FILE, motd);
  file_to_string(IMOTD_FILE, imotd);
@@ -818,7 +818,7 @@ void DC::update_wizlist(CharacterPtr ch)
   write_wizlist(ssbuffer.str().c_str());
 }
 
-int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_wizlist(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH], lines[500], space[80];
   int x{}, z{1};
@@ -826,7 +826,7 @@ int do_wizlist(CharacterPtr ch, char *argument, cmd_t cmd)
   int gods_each_level[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   int line_length, sp;
 
-  char *names[] =
+  const char *names[] =
       {
           "(:) == Immortals == (:)",
           "(:) == Architects == (:)",

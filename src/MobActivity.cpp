@@ -235,7 +235,7 @@ void Path::addRoom(CharacterPtr ch, room_t room, bool IgnoreConnectingIssues)
     ch->sendln("Room successfully added to path.");
 }
 
-int do_newPath(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_newPath(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -261,7 +261,7 @@ int do_newPath(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_listPathsByZone(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_listPathsByZone(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   auto &zones = DC::getInstance()->zones;
   int i = DC::getInstance()->world[ch->in_room].zone;
@@ -293,7 +293,7 @@ int do_listPathsByZone(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_listAllPaths(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_listAllPaths(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   class Path *p;
   bool found = false;
@@ -312,7 +312,7 @@ int do_listAllPaths(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_addRoom(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_addRoom(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -334,7 +334,7 @@ int do_addRoom(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_findPath(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_findPath(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -425,7 +425,7 @@ bool determinePath(class Path *goal, class Path *at, int beststeps, int steps, c
   return false;
 }
 
-int do_pathpath(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_pathpath(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
   argument = one_argument(argument, arg1);
@@ -517,7 +517,7 @@ int Path::connectRoom(class Path *z)
   return 0;
 }
 
-char *findPath(int from, int to, CharacterPtr ch = nullptr)
+const char *findPath(int from, int to, CharacterPtr ch = nullptr)
 {
   char buf[MAX_STRING_LENGTH];
   static char endbuf[MAX_STRING_LENGTH];
@@ -591,7 +591,7 @@ char *findPath(int from, int to, CharacterPtr ch = nullptr)
   return &endbuf[0];
 }
 
-int do_findpath(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_findpath(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   Path *p;
   for (p = mPathList; p; p = p->next)
@@ -602,7 +602,7 @@ int do_findpath(CharacterPtr ch, char *argument, cmd_t cmd)
     argument = one_argument(argument, arg2);
     int i = atoi(arg1), z = atoi(arg2);
     if (!i || !z) { ch->sendln("BLeh!"); return ReturnValue::eFAILURE; }
-    char *t =  findPath(i, z, ch);
+    const char *t =  findPath(i, z, ch);
     ch->send(QStringLiteral("Final Path: %1\n").arg(t));
     return ReturnValue::eSUCCESS;
   */

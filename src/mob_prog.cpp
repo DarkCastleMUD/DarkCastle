@@ -3183,9 +3183,9 @@ char *DC::mprog_process_if(char *ifchck, char *com_list, CharacterPtr mob,
 void DC::mprog_translate(char ch, char *t, CharacterPtr mob, CharacterPtr actor,
                          ObjectPtr obj, void *vo, CharacterPtr rndm)
 {
-  static char *he_she[] = {"it", "he", "she"};
-  static char *him_her[] = {"it", "him", "her"};
-  static char *his_her[] = {"its", "his", "her"};
+  static const char *he_she[] = {"it", "he", "she"};
+  static const char *him_her[] = {"it", "him", "her"};
+  static const char *his_her[] = {"its", "his", "her"};
   CharacterPtr vict = (CharacterPtr)vo;
   ObjectPtr v_obj = (ObjectPtr)vo;
 
@@ -3504,7 +3504,7 @@ void DC::mprog_translate(char ch, char *t, CharacterPtr mob, CharacterPtr actor,
   return;
 }
 
-bool do_bufs(char *bufpt, char *argpt, char *point)
+bool do_bufs(char *bufpt, char *argpt, const char *point)
 {
   bool traditional = false;
 

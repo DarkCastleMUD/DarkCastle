@@ -16,7 +16,6 @@
 #include <qtypeinfo.h>
 #include <stdio.h>
 #include <time.h>
-#include <cstring> //strstr()
 #include <cctype>
 #include <string>
 #include <queue>

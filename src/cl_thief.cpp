@@ -40,12 +40,11 @@
 
 extern int rev_dir[];
 
-int find_door(CharacterPtr ch, char *type, char *dir);
 int get_weapon_damage_type(ObjectPtr wielded);
 int check_autojoiners(CharacterPtr ch, int skill = 0);
 int check_joincharmie(CharacterPtr ch, int skill = 0);
 
-int do_eyegouge(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_eyegouge(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   char name[256];
@@ -347,7 +346,7 @@ command_return_t Character::do_backstab(QStringList arguments, cmd_t cmd)
   return retval;
 }
 
-int do_circle(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_circle(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   int retval;
@@ -511,7 +510,7 @@ int do_circle(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_trip(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_trip(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim = 0;
   char name[256];
@@ -623,7 +622,7 @@ int do_trip(CharacterPtr ch, char *argument, cmd_t cmd)
   return retval;
 }
 
-int do_sneak(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sneak(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   auto &arena = DC::getInstance()->arena_;
@@ -670,7 +669,7 @@ int do_sneak(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_stalk(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_stalk(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char name[MAX_STRING_LENGTH];
   CharacterPtr leader;
@@ -808,7 +807,7 @@ int max_level(CharacterPtr ch)
 }
 
 // steal an ITEM... not gold
-int do_steal(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_steal(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   ObjectPtr obj, loop_obj, next_obj;
@@ -1270,7 +1269,7 @@ int do_steal(CharacterPtr ch, char *argument, cmd_t cmd)
 }
 
 // Steal gold
-int do_pocket(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_pocket(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim;
   affected_type pthiefaf;
@@ -1453,7 +1452,7 @@ int do_pocket(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_pick(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_pick(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room, j;
   char type[MAX_INPUT_LENGTH], dir[MAX_INPUT_LENGTH];
@@ -1603,7 +1602,7 @@ int do_pick(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_slip(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char obj_name[200], vict_name[200], buf[200];
   char arg[MAX_INPUT_LENGTH];
@@ -1914,7 +1913,7 @@ int do_slip(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_vitalstrike(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_vitalstrike(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
 
@@ -1973,7 +1972,7 @@ int do_vitalstrike(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_deceit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_deceit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   affected_type af;
 
@@ -2053,7 +2052,7 @@ int do_deceit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_jab(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_jab(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int retval = ReturnValue::eFAILURE, learned;
 
@@ -2203,7 +2202,7 @@ int do_jab(CharacterPtr ch, char *argument, cmd_t cmd)
   }
 }
 
-int do_appraise(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_appraise(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr victim = {};
   ObjectPtr obj = {};
@@ -2346,7 +2345,7 @@ int do_appraise(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_cripple(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_cripple(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   CharacterPtr vict;
   char name[MAX_STRING_LENGTH];

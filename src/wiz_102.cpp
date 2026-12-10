@@ -77,7 +77,7 @@
 
 command_return_t zedit_list(CharacterPtr ch, QStringList arguments, const Zone &zone, bool stats = false);
 
-int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_check(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection d;
   CharacterPtr vict;
@@ -127,8 +127,7 @@ int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
+
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
@@ -196,14 +195,14 @@ int do_check(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_find(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_find(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char type[MAX_INPUT_LENGTH];
   char name[MAX_INPUT_LENGTH];
   CharacterPtr vict;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mob",
       "pc",
       "char",
@@ -266,7 +265,7 @@ int do_find(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_stat(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   class Connection d;
   CharacterPtr vict;
@@ -276,7 +275,7 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
   char *c;
   int x;
 
-  char *types[] = {
+  const char *types[] = {
       "mobile",
       "object",
       "character"};
@@ -359,8 +358,6 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
 
     redo_hitpoints(vict);
     redo_mana(vict);
-    if (GET_TITLE(vict).isEmpty())
-      GET_TITLE(vict) = "is a virgin";
     if (GET_CLASS(vict) == CLASS_MONK)
       GET_AC(vict) -= vict->getLevel() * 3;
     isr_set(vict);
@@ -377,7 +374,7 @@ int do_stat(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mpstat(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_mpstat(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   CharacterPtr vict;
   char name[MAX_INPUT_LENGTH];
@@ -957,7 +954,7 @@ command_return_t zedit_help(CharacterPtr ch)
   return ReturnValue::eSUCCESS;
 }
 
-int do_zedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_zedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   QString buf, text, arg;
   quint64 i = 0, j = 0, num_to_show = 0, last_cmd = 0, ticks = 0, cont = 0;
@@ -1333,7 +1330,7 @@ int do_zedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_sedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_sedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   QString buf;
   QString select;
@@ -2650,7 +2647,7 @@ void update_mobprog_bits(int mob_num)
   }
 }
 
-int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_procedit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH]{};
   char buf2[MAX_INPUT_LENGTH]{};
@@ -3036,7 +3033,7 @@ int do_procedit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_mscore(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_mscore(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[MAX_INPUT_LENGTH];
   vnum_t mob_num = {};
@@ -3066,7 +3063,7 @@ int do_mscore(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_medit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_medit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   if (!ch || !argument)
   {
@@ -4123,7 +4120,7 @@ int do_medit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_redit(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   std::string buf, remainder_args;
   int x, a, b, c, d = 0;
@@ -4141,7 +4138,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
   int reverse_number[] =
       {
           2, 3, 0, 1, 5, 4};
-  char *fields[] =
+  const char *fields[] =
       {
           "name",
           "description",
@@ -4665,7 +4662,7 @@ int do_redit(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rdelete(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_rdelete(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   int x;
   char buf[50], buf2[50];
@@ -4769,7 +4766,7 @@ int do_rdelete(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_oneway(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_oneway(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
@@ -4862,7 +4859,7 @@ command_return_t Character::do_zsave(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rsave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_rsave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   if (!can_modify_room(ch, ch->in_room))
   {
@@ -4893,7 +4890,7 @@ int do_rsave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_msave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_msave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[180];
   char buf2[180];
@@ -4942,7 +4939,7 @@ int do_msave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_osave(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_osave(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[180];
   char buf2[180];
@@ -4984,7 +4981,7 @@ int do_osave(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_instazone(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_instazone(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   FILEPtr fl;
   char buf[200], bufl[200] /*,buf2[200],buf3[200]*/;
@@ -5266,7 +5263,7 @@ int do_instazone(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_rstat(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_rstat(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char buf[MAX_STRING_LENGTH * 2];
@@ -5397,7 +5394,7 @@ int do_rstat(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_possess(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   CharacterPtr victim;
@@ -5467,7 +5464,7 @@ int do_possess(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_return(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_return(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
 
   //    if(ch->isNonPlayer())
@@ -5538,7 +5535,7 @@ command_return_t Character::do_sockets(QStringList arguments, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_setvote(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_setvote(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char buf[MAX_STRING_LENGTH];
   char buf2[MAX_STRING_LENGTH];
@@ -5596,7 +5593,7 @@ int do_setvote(CharacterPtr ch, char *arg, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-int do_punish(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_punish(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   char name[100], buf[150];
   CharacterPtr vict;
@@ -5880,7 +5877,7 @@ void display_punishes(CharacterPtr ch, CharacterPtr vict)
   ch->sendln("");
 }
 
-int do_colors(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_colors(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buf[200];
 

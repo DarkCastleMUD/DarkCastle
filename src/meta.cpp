@@ -1578,7 +1578,7 @@ int changecost(int oldrace, int newrace)
   return 100000;
 }
 
-char *Character::race_message(int race)
+const char *Character::race_message(int race)
 {
   static char buf[MAX_STRING_LENGTH];
   if (GET_RACE(this) == race)

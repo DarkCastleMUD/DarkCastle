@@ -302,7 +302,7 @@ void Character::load_golem_data(int golemtype)
   }
 }
 
-int cast_create_golem(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int cast_create_golem(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   CharacterPtr golem;
   int i;
@@ -355,7 +355,7 @@ int cast_create_golem(uint8_t level, CharacterPtr ch, char *arg, int type, Chara
 
 extern char frills[];
 
-int do_golem_score(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_golem_score(CharacterPtr ch, const char *argument, cmd_t cmd)
 { /* Pretty much a rip of score */
   char race[100];
   char buf[MAX_STRING_LENGTH], scratch;
@@ -639,7 +639,7 @@ int do_golem_score(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int spell_release_golem(uint8_t level, CharacterPtr ch, char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
+int spell_release_golem(uint8_t level, CharacterPtr ch, const char *arg, int type, CharacterPtr tar_ch, ObjectPtr tar_obj, int skill)
 {
   follow_type *fol;
   for (fol = ch->followers; fol; fol = fol->next)

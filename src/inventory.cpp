@@ -277,7 +277,7 @@ void get(CharacterPtr ch, ObjectPtr obj_object, ObjectPtr sub_object, bool has_c
 // code at the end that would affect any attempted 'get' it looks really nasty and
 // is never utilized.  Restructure it so it is clear.  Pay proper attention to 'saving'
 // however so as not to introduce a potential dupe-bug.
-int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg1[MAX_STRING_LENGTH];
   char arg2[MAX_STRING_LENGTH];
@@ -969,7 +969,7 @@ int do_get(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_consent(CharacterPtr ch, char *arg, cmd_t cmd)
+int do_consent(CharacterPtr ch, const char *arg, cmd_t cmd)
 {
   ObjectPtr obj{};
   CharacterPtr vict{};
@@ -1069,7 +1069,7 @@ int contains_no_trade_item(ObjectPtr obj)
   return false;
 }
 
-int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_drop(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char arg[MAX_STRING_LENGTH];
   char buffer[MAX_STRING_LENGTH];
@@ -1266,7 +1266,7 @@ int do_drop(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eFAILURE;
 }
 
-void do_putalldot(CharacterPtr ch, char *name, char *target, cmd_t cmd)
+void do_putalldot(CharacterPtr ch, const char *name, const char *target, cmd_t cmd)
 {
   ObjectPtr tmp_object;
   ObjectPtr next_object;
@@ -1309,7 +1309,7 @@ int weight_in(ObjectPtr obj)
   return w;
 }
 
-int do_put(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_put(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   char buffer[MAX_STRING_LENGTH];
   char arg1[MAX_STRING_LENGTH];
@@ -2077,7 +2077,7 @@ bool search_container_for_vnum(ObjectPtr obj, int vnum)
   return false;
 }
 
-int find_door(CharacterPtr ch, char *type, char *dir)
+int find_door(CharacterPtr ch, const char *type, const char *dir)
 {
   int door;
 
@@ -2151,7 +2151,7 @@ bool is_bracing(CharacterPtr bracee, room_direction_data *exit)
   return false;
 }
 
-int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_open(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool found = false;
   int door, other_room, retval;
@@ -2310,7 +2310,7 @@ int do_open(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_close(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_close(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   bool found = false;
   int door, other_room;
@@ -2418,7 +2418,7 @@ bool has_key(CharacterPtr ch, int key)
   return false;
 }
 
-int do_lock(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_lock(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room;
   char type[MAX_INPUT_LENGTH], dir[MAX_INPUT_LENGTH];
@@ -2491,7 +2491,7 @@ int do_lock(CharacterPtr ch, char *argument, cmd_t cmd)
   return ReturnValue::eSUCCESS;
 }
 
-int do_unlock(CharacterPtr ch, char *argument, cmd_t cmd)
+int do_unlock(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
   int door, other_room;
   char type[MAX_INPUT_LENGTH], dir[MAX_INPUT_LENGTH];
