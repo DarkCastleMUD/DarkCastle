@@ -388,7 +388,7 @@ char help_buf[MAX_STRING_LENGTH * 4];
 
 int do_hindex(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  int minlen = {}, count = {};
+  int count = {};
   QStringList arguments = QString(argument).split(' ');
   QString arg1 = arguments.value(0);
   auto low_id = arg1.toULongLong();
@@ -398,7 +398,7 @@ int do_hindex(CharacterPtr ch, const char *argument, cmd_t cmd)
 
   QString arg3 = arguments.value(2);
 
-  if (arguments.isEmpty())
+  if (arg1.isEmpty())
   {
     ch->sendln(u"Usage: hindex <ID#>\n"
                "       hindex <low ID#> <high ID#>  (you can display up to 30 at a time)\n"
@@ -498,15 +498,14 @@ int do_hindex(CharacterPtr ch, const char *argument, cmd_t cmd)
   }
   else
   { // we are searching based on keywords, show as many as you find
-    minlen = arg1.length();
     show_help_header(ch);
     for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
     {
-      if (!arg1.compare(QString(new_help_table[i].keyword1).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword2).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword3).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword4).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword5).sliced(0, minlen), Qt::CaseInsensitive))
+      if (QString(new_help_table[i].keyword1).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword2).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword3).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword4).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword5).startsWith(arg1, Qt::CaseInsensitive))
       {
         count = show_one_help_entry(i, ch, count);
       }
@@ -522,7 +521,7 @@ int do_hindex(CharacterPtr ch, const char *argument, cmd_t cmd)
 
 int do_index(CharacterPtr ch, const char *argument, cmd_t cmd)
 {
-  int minlen, count = 0;
+  int count = 0;
   auto arguments = QString(argument).split(' ');
   auto arg1 = arguments.value(0);
   auto low_id = arg1.toULongLong();
@@ -530,7 +529,7 @@ int do_index(CharacterPtr ch, const char *argument, cmd_t cmd)
   auto arg2 = arguments.value(1);
   auto high_id = arg2.toULongLong();
 
-  if (arguments.isEmpty())
+  if (arg1.isEmpty())
   {
     ch->sendln(u"Usage: index <ID#>\n"
                "       index <low ID#> <high ID#>  (you can display up to 30 at a time)\n"
@@ -580,7 +579,6 @@ int do_index(CharacterPtr ch, const char *argument, cmd_t cmd)
   }
   else
   { // we are searching based on keywords, show as many as you find
-    minlen = arg1.size();
     show_help_header(ch);
     for (auto i = 0; i < DC::getInstance()->new_top_of_helpt; i++)
     {
@@ -588,11 +586,11 @@ int do_index(CharacterPtr ch, const char *argument, cmd_t cmd)
         continue;
       if (count >= 30)
         break;
-      if (!arg1.compare(QString(new_help_table[i].keyword1).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword2).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword3).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword4).sliced(0, minlen), Qt::CaseInsensitive) ||
-          !arg1.compare(QString(new_help_table[i].keyword5).sliced(0, minlen), Qt::CaseInsensitive))
+      if (QString(new_help_table[i].keyword1).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword2).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword3).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword4).startsWith(arg1, Qt::CaseInsensitive) ||
+          QString(new_help_table[i].keyword5).startsWith(arg1, Qt::CaseInsensitive))
       {
         count = show_one_help_entry(i, ch, count);
       }

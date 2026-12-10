@@ -337,7 +337,7 @@ int do_ki(CharacterPtr ch, const char *args, cmd_t cmd)
       ch->sendln("Ok.");
       GET_KI(ch) -= use_ki(ch, spl);
 
-      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, qPrintable(arguments.join(' ')), tar_char));
+      return ((*ki_info[spl].ki_pointer())(ch->getLevel(), ch, qPrintable(isSet(ki_info[spl].targets(), TAR_IGNORE) ? target_name : arguments.join(' ')), tar_char));
     }
     return ReturnValue::eFAILURE;
   }

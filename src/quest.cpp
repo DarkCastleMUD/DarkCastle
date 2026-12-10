@@ -978,15 +978,15 @@ int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
   CharacterPtr qmaster = get_mob_vnum(QUEST_MASTER);
   auto arguments = QString(args).trimmed().split(' ');
   auto function = arguments.value(0);
-  auto name = arguments.value(1);
+  auto name = arguments.mid(1).join(' ');
 
-  if (function == "current")
+  if (is_abbrev(function, "current"))
     show_current_quests(ch);
-  else if (function == "canceled")
+  else if (is_abbrev(function, "canceled") && name.isEmpty())
     show_canceled_quests(ch);
-  else if (function == "completed")
+  else if (is_abbrev(function, "completed"))
     show_complete_quests(ch);
-  else if (function == "list")
+  else if (is_abbrev(function, "list"))
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
@@ -995,7 +995,7 @@ int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
     else
       retval = quest_handler(ch, qmaster, cmd_t::QUEST_LIST, 0);
   }
-  else if (function == "cancel" && !name.isEmpty())
+  else if (is_abbrev(function, "cancel") && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
@@ -1005,7 +1005,7 @@ int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
       retval = quest_handler(ch, qmaster, cmd_t::QUEST_CANCEL, qPrintable(name));
     return retval;
   }
-  else if (function == "start" && !name.isEmpty())
+  else if (is_abbrev(function, "start") && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
@@ -1015,7 +1015,7 @@ int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
       retval = quest_handler(ch, qmaster, cmd_t::QUEST_START, qPrintable(name));
     return retval;
   }
-  else if (function == "finish" && !name.isEmpty())
+  else if (is_abbrev(function, "finish") && !name.isEmpty())
   {
     if (!qmaster)
       return ReturnValue::eFAILURE;
@@ -1025,7 +1025,7 @@ int do_quest(CharacterPtr ch, const char *args, cmd_t cmd)
       retval = quest_handler(ch, qmaster, cmd_t::QUEST_FINISH, qPrintable(name));
     return retval;
   }
-  else if (function == "reset")
+  else if (is_abbrev(function, "reset"))
   {
     if (!qmaster)
     {
@@ -1140,7 +1140,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
   quest_info *quest = {};
   CharacterPtr vict = {};
 
-  if (arguments.isEmpty())
+  if (function.isEmpty())
   {
     csendf(ch, "Usage: qedit list                      (list all quest names and numbers)\n"
                "       qedit list <lownum> <highnum>   (lists names and numbers between)\n"
@@ -1172,13 +1172,13 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if (function == "save")
+  if (is_abbrev(function, "save"))
   {
     ch->sendln("Quests saved.");
     return save_quests();
   }
 
-  if (function == "new")
+  if (is_abbrev(function, "new"))
   {
     auto name = arguments.join(' ');
     if (name.isEmpty())
@@ -1202,13 +1202,13 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     }
   }
 
-  if (function == "edit")
+  if (function == "edit" && arguments.isEmpty())
   {
     show_quest_info(ch, quest_id);
     return ReturnValue::eSUCCESS;
   }
 
-  if (function == "stat")
+  if (is_abbrev(function, "stat"))
   {
     auto name = arguments.value(0);
     if (name.isEmpty())
@@ -1229,7 +1229,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (function == "reset")
+  if (is_abbrev(function, "reset"))
   {
     auto name = arguments.value(0);
 
@@ -1255,7 +1255,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     }
   }
 
-  if (function == "set")
+  if (is_abbrev(function, "set"))
   {
     auto name = arguments.value(0);
     auto valueStr = arguments.value(1);
@@ -1281,7 +1281,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     return ReturnValue::eSUCCESS;
   }
 
-  if (function == "show")
+  if (is_abbrev(function, "show"))
   {
     quest_id = arguments.value(0).toULongLong();
     if (!quest_id)
@@ -1290,17 +1290,17 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
       show_quest_info(ch, quest_id);
     return ReturnValue::eSUCCESS;
   }
-  if (function == "list" && arguments.isEmpty())
+  if (is_abbrev(function, "list") && arguments.isEmpty())
   {
     list_quests(ch, 0, QUEST_TOTAL);
     return ReturnValue::eSUCCESS;
   }
-  else if (function == "list")
+  else if (is_abbrev(function, "list"))
   {
     auto arg1 = arguments.value(0);
     auto arg2 = arguments.value(1);
     lownum = MAX(0ULL, arg1.toULongLong());
-    highnum = MIN(QUEST_TOTAL, arg1.toULongLong());
+    highnum = MIN(QUEST_TOTAL, arg2.toULongLong());
     if (lownum && highnum)
     {
       if (lownum > highnum)
@@ -1369,7 +1369,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
   switch (i)
   {
   case 0: // name
-    oldquest = get_quest_data(qPrintable(arguments.join(' ')));
+    oldquest = get_quest_data(qPrintable(arguments.mid(1).join(' ')));
     if (oldquest)
     {
       ch->sendln("A quest by this name already exists.");
@@ -1378,7 +1378,7 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     else
     {
       ch->send(QStringLiteral("Name changed from %1 ").arg(quest->name));
-      quest->name = str_hsh(qPrintable(field));
+      quest->name = str_hsh(qPrintable(arguments.mid(1).join(' ')));
       ch->send(QStringLiteral("to %1.\n").arg(quest->name));
     }
     break;
@@ -1394,17 +1394,17 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     break;
   case 3: // objshort
     ch->send(QStringLiteral("Objshort changed from %1 ").arg(quest->objshort));
-    quest->objshort = str_hsh(qPrintable(arguments.join(' ')));
+    quest->objshort = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objshort));
     break;
   case 4: // objlong
     ch->send(QStringLiteral("Objlong changed from %1 ").arg(quest->objlong));
-    quest->objlong = str_hsh(qPrintable(arguments.join(' ')));
+    quest->objlong = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objlong));
     break;
   case 5: // objkey
     ch->send(QStringLiteral("Objkey changed from %1 ").arg(quest->objkey));
-    quest->objkey = str_hsh(qPrintable(arguments.join(' ')));
+    quest->objkey = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     ch->send(QStringLiteral("to %1.\n").arg(quest->objkey));
     break;
   case 6: // mobnum
@@ -1424,17 +1424,17 @@ int do_qedit(CharacterPtr ch, const char *args, cmd_t cmd)
     break;
   case 9: // hint1
     csendf(ch, "Hint #1 changed from %s ", qPrintable(quest->hint1));
-    quest->hint1 = str_hsh(qPrintable(arguments.join(' ')));
+    quest->hint1 = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     csendf(ch, "to %s.\n", qPrintable(quest->hint1));
     break;
   case 10: // hint2
     csendf(ch, "Hint #2 changed from %s ", quest->hint2);
-    quest->hint2 = str_hsh(qPrintable(arguments.join(' ')));
+    quest->hint2 = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     csendf(ch, "to %s.\n", quest->hint2);
     break;
   case 11: // hint3
     csendf(ch, "Hint #3 changed from %s ", quest->hint3);
-    quest->hint3 = str_hsh(qPrintable(arguments.join(' ')));
+    quest->hint3 = str_hsh(qPrintable(arguments.mid(1).join(' ')));
     csendf(ch, "to %s.\n", quest->hint3);
     break;
   case 12: // cost

@@ -1197,9 +1197,6 @@ int clan_death_message(CharacterPtr ch, const char *args)
   auto argumentsStr = QString(args);
   auto arguments = argumentsStr.split(' ');
   auto arg1 = arguments.value(0);
-  if (!arguments.isEmpty())
-    arguments.removeFirst();
-  auto remaining = arguments.join(' ');
   auto clan = get_clan(ch);
 
   clan = get_clan(ch);
@@ -1218,7 +1215,7 @@ int clan_death_message(CharacterPtr ch, const char *args)
     return 1;
   }
 
-  if (remaining.contains("~"))
+  if (argumentsStr.contains("~"))
   {
     ch->sendln("No ~s fatt butt!");
     return 0;
@@ -1226,31 +1223,31 @@ int clan_death_message(CharacterPtr ch, const char *args)
 
   char *curr;
 
-  if (!remaining.contains("%"))
+  if (!argumentsStr.contains("%"))
   {
     ch->sendln("You must include a '%' to represent the victim's name.");
     return 0;
   }
 
-  if (remaining.count("%") > 1)
+  if (argumentsStr.count("%") > 1)
   {
     ch->sendln("You may only have one '%' in the message.");
     return 0;
   }
 
-  if (!remaining.contains("#"))
+  if (!argumentsStr.contains("#"))
   {
     ch->sendln("You must include a '#' to represent the killer's name.");
     return 0;
   }
 
-  if (remaining.count("#") > 1)
+  if (argumentsStr.count("#") > 1)
   {
     ch->sendln("You may only have one '#' in the message.");
     return 0;
   }
 
-  clan->death_message = remaining;
+  clan->death_message = argumentsStr;
 
   ch->sendln(u"Clan death message changed to: %1"_s.arg(clan->death_message));
   return 1;
