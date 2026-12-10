@@ -226,6 +226,7 @@ void get(CharacterPtr ch, ObjectPtr obj_object, ObjectPtr sub_object, bool has_c
     //            && get_clan(ch)->tax && !isSet(GET_TOGGLES(ch), Player::PLR_NOTAX))
     if (((sub_object && sub_object->obj_flags.value[3] == 1 && !isexact("pc", sub_object->Name())) || !sub_object) &&
         ch->clan &&
+        get_clan(ch) &&
         get_clan(ch)->tax &&
         !isSet(GET_TOGGLES(ch), Player::PLR_NOTAX))
     {
