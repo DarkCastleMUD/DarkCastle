@@ -25,6 +25,7 @@
 #include <qcompare.h>
 #include <qlist.h>
 #include <qmap.h>
+#include <qnamespace.h>
 #include <qstring.h>
 #include <qswap.h>
 #include <qtypes.h>
@@ -1911,15 +1912,15 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
     ch->sendln("Magic must always be enclosed by the holy magic symbols : '");
     return ReturnValue::eFAILURE;
   }
-
-  argumentsStr = argumentsStr.sliced(1);
-  auto pos = argumentsStr.indexOf('\'');
-  if (pos == -1)
+  argumentsStr.removeFirst();
+  auto position_of_second_quote = argumentsStr.indexOf('\'');
+  if (position_of_second_quote == -1)
   {
     ch->sendln("Magic must always be enclosed by the holy magic symbols : '");
     return ReturnValue::eFAILURE;
   }
-  auto spell_name = argumentsStr.mid(0, pos);
+  auto spell_name = argumentsStr.sliced(0, position_of_second_quote);
+  argumentsStr = argumentsStr.sliced(position_of_second_quote + 1);
   spl = old_search_block(qPrintable(spell_name), 0, spell_name.size(), spells, 0);
   if (spl <= 0)
   {
@@ -1984,16 +1985,15 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
       int oldroom = 0;
       int dir = -1;
       bool group_spell = false;
+      // cast 'lightning bolt' target direction
       if (spl == SPELL_LIGHTNING_BOLT && ch->has_skill(SKILL_SPELLCRAFT) && cmd != cmd_t::FILTER)
       { // Oh the special cases of spellcraft.
+        auto arguments = argumentsStr.split(' ', Qt::SkipEmptyParts);
+        auto name = arguments.value(0);
+        auto direction = arguments.value(1);
 
-        if (argumentsStr.size() > pos)
+        if (!direction.isEmpty())
         {
-          auto directionStr = argumentsStr.mid(pos + 1);
-          auto arguments = directionStr.split(' ');
-          auto name = arguments.value(0);
-          auto direction = arguments.value(1);
-
           if (direction.startsWith('n'))
             dir = 0;
           else if (direction.startsWith('e'))
@@ -2084,13 +2084,13 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
 
       if (spl == SPELL_IMMUNITY)
       {
-        auto arguments = argumentsStr.mid(pos + 1).split(' ');
+        auto arguments = argumentsStr.mid(position_of_second_quote + 1).split(' ');
         auto name = arguments.value(0);
 
         int64_t spell_id{};
         for (int64_t i = 0; i < MAX_SPL_LIST; i++)
         {
-          if (argumentsStr.mid(pos + 1) == spells[i])
+          if (argumentsStr.mid(position_of_second_quote + 1) == spells[i])
           {
             ok_self = true;
             tar_char = ch;
@@ -2186,11 +2186,9 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
       } // end filter
       if (!target_ok && !isSet(DC::spell_info[spl].targets(), TAR_IGNORE))
       {
-        auto directionStr = argumentsStr.mid(pos + 1).trimmed();
-        auto arguments = directionStr.split(' ');
-        QString name;
-        if (!arguments.isEmpty())
-          name = arguments.last();
+        auto arguments = argumentsStr.split(' ', Qt::SkipEmptyParts);
+        auto name = arguments.value(0);
+
         if (!name.isEmpty())
         {
           if (isSet(DC::spell_info[spl].targets(), TAR_CHAR_ROOM))
@@ -2296,7 +2294,7 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
       quint64 mana_cost{};
       if (!target_ok)
       {
-        if (argumentsStr.mid(pos + 1).trimmed().isEmpty())
+        if (argumentsStr.mid(position_of_second_quote + 1).trimmed().isEmpty())
         {
           if (isSet(DC::spell_info[spl].targets(), TAR_CHAR_ROOM))
             ch->sendln("Nobody here by that name.");
@@ -2599,7 +2597,7 @@ int do_cast(CharacterPtr ch, const char *args, cmd_t cmd)
         }
 
         uint8_t level = ch->getLevel();
-        argumentsStr = argumentsStr.mid(pos + 1);
+        argumentsStr = argumentsStr.mid(position_of_second_quote + 1);
         if (group_spell)
         {
           ch->sendln("You utter a swift prayer to the gods to amplify your powers.");
