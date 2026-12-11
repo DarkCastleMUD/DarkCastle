@@ -538,6 +538,7 @@ int spell_meteor_swarm(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
     victim->sendln("The force of the spell knocks you over!");
     victim->setSitting();
     SET_BIT(victim->combat, COMBAT_BASH2);
+    WAIT_STATE(victim, DC::PULSE_VIOLENCE);
   }
   return retval;
 }
