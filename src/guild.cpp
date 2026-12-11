@@ -1315,7 +1315,7 @@ void Character::skill_increase_check(int skill, int learned, int difficulty)
     return;
   }
 
-  learned = has_skill(skill);
+  learned = skills.contains(skill) ? skills[skill].learned : 0;
 
   // If we don't know the skill yet then we can't learn it any more
   if (learned < 1)
@@ -1439,7 +1439,7 @@ void Character::skill_increase_check(int skill, int learned, int difficulty)
 
   // increase the skill by one
   learn_skill(skill, 1, get_max(skill));
-  learned = has_skill(skill);
+  learned = skills[skill].learned;
   sendln(QStringLiteral("$R$B$5You feel more competent in your %1 ability. It increased to %2 out of %3.$R").arg(skillname).arg(learned).arg(get_max(skill)));
 }
 
