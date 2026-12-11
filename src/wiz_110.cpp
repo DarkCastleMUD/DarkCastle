@@ -411,9 +411,9 @@ command_return_t Character::do_rename_char(QStringList arguments, cmd_t cmd)
   }
 
   // +1 cause you can actually have 13 char names
-  if (newname.length() > (MAX_NAME_SIZE))
+  if (newname.length() > (Character::MAX_NAME_SIZE))
   {
-    send(QStringLiteral("New name too long. Maximum allowed length is %1 characters.\n").arg(MAX_NAME_SIZE));
+    send(QStringLiteral("New name too long. Maximum allowed length is %1 characters.\n").arg(Character::MAX_NAME_SIZE));
     return ReturnValue::eFAILURE;
   }
 
