@@ -2064,15 +2064,15 @@ give wine $n
 ~
 >catch_prog 3~
 rofl
-say HaHa! That bitch never shoulda turned down my proposal!
-say Now that ass is mine...
+say HaHa! That'll teach her to turn down my proposal!
+say She'll be hugging a bucket till sunrise...
 MPPAUSE 1
 say Well, good job kid. As promised here's your reward.
 MPTEACHSKILL $n 389
 ~
 >all_greet_prog 100~
 if ispc($n)
-    if tempvar($n[llewellyn]) == horny
+    if tempvar($n[llewellyn]) == sick
         MPSETTEMP $n llewellyn false
         MPTHROW 1928 3 0
         else
@@ -2153,15 +2153,16 @@ opponent.
 C 2
 T 18 18 18 18 18 0
 >catch_prog 5~
-shout Janikhel! Where you at, you sexy beast? I need your lovin NOW!
+emote doubles over and is violently sick.
+shout Janikhel! You'll pay for this, you snake!
 ~
 >catch_prog 4~
-say I feel kind of funny...
+say I don't feel so good...
 MPTHROW 1929 5 2 $v[throw]
 ~
 >catch_prog 3~
 say I don't know what's come over me...
-blush
+emote turns a pale shade of green.
 MPTHROW 1929 4 2 $v[throw]
 ~
 >catch_prog 2~
@@ -2176,8 +2177,8 @@ MPTHROW 1929 2 2 $v[throw]
 ~
 >give_prog wine bottle horny component~
 MPJUNK all
-MPSETTEMP $n llewellyn horny
-say Ohh this must be from my little Janky!
+MPSETTEMP $n llewellyn sick
+say A gift from Janikhel? Perhaps he's finally learned some manners.
 MPTHROW 1929 1 2 $n
 ~
 |
