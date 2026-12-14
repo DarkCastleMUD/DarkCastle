@@ -871,6 +871,8 @@ void DC::nanny(class Connection *d, QString arg)
       return;
     }
 
+    telnet_gmcp(d);
+
     // if it's not a webbrowser, display the entrance greeting
     switch (number(1, 4))
     {

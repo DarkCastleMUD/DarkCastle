@@ -308,7 +308,7 @@ command_return_t Character::do_gossip(QStringList arguments, cmd_t cmd)
 
     ChannelMessage msg(this, DC::LogChannel::CHANNEL_GOSSIP, qPrintable(arguments.join(' ')));
 
-    act(u"$5$BYou gossip '%1'$R"_s.arg(arguments.join(' ')), this, 0, 0, TO_CHAR, 0);
+    gmcp_channel(this, u"gossip"_s, this, act(u"$5$BYou gossip '%1'$R"_s.arg(arguments.join(' ')), this, 0, 0, TO_CHAR, 0).str);
 
     if (isPlayer())
     {
@@ -334,7 +334,7 @@ command_return_t Character::do_gossip(QStringList arguments, cmd_t cmd)
 
         if (!silence)
         {
-          act(msg.getMessage(i->character->getLevel()), this, 0, i->character, TO_VICT, 0);
+          gmcp_channel(i->character, u"gossip"_s, this, act(msg.getMessage(i->character->getLevel()), this, 0, i->character, TO_VICT, 0).str);
         }
       }
     }
@@ -413,7 +413,7 @@ command_return_t Character::do_auction(QStringList arguments, cmd_t cmd)
     }
 
     QString buf2 = QStringLiteral("$6$BYou auction '%1'$R").arg(arguments.join(' '));
-    act(buf2, this, 0, 0, TO_CHAR, 0);
+    gmcp_channel(this, u"auction"_s, this, act(buf2, this, 0, 0, TO_CHAR, 0).str);
 
     auction_history.push(buf1);
     if (auction_history.size() > 10)
@@ -431,7 +431,7 @@ command_return_t Character::do_auction(QStringList arguments, cmd_t cmd)
             break;
           }
         if (!silence)
-          act(buf1, this, 0, i->character, TO_VICT, 0);
+          gmcp_channel(i->character, u"auction"_s, this, act(buf1, this, 0, i->character, TO_VICT, 0).str);
       }
   }
   return ReturnValue::eSUCCESS;
@@ -488,7 +488,7 @@ command_return_t Character::do_shout(QStringList arguments, cmd_t cmd)
   {
     auto message = arguments.join(' ');
     auto buf1 = u"$B$n shouts '%1'$R"_s.arg(message);
-    act(u"$BYou shout '%1'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0);
+    gmcp_channel(this, u"shout"_s, this, act(u"$BYou shout '%1'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0).str);
 
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
       if (i->character != this && !i->connected &&
@@ -503,7 +503,7 @@ command_return_t Character::do_shout(QStringList arguments, cmd_t cmd)
             break;
           }
         if (!silence)
-          act(buf1, this, 0, i->character, TO_VICT, 0);
+          gmcp_channel(i->character, u"shout"_s, this, act(buf1, this, 0, i->character, TO_VICT, 0).str);
       }
   }
   return ReturnValue::eSUCCESS;
@@ -584,7 +584,7 @@ command_return_t Character::do_trivia(QStringList arguments, cmd_t cmd)
     buf1 = u"$3$B%1 answers '%2'$R"_s.arg(QString(GET_SHORT(this)), message);
     buf2 = u"$3$BYou answer '%1'$R"_s.arg(message);
   }
-  act(buf2, this, 0, 0, TO_CHAR, 0);
+  gmcp_channel(this, u"trivia"_s, this, act(buf2, this, 0, 0, TO_CHAR, 0).str);
 
   trivia_history.push(buf1);
   if (trivia_history.size() > 10)
@@ -602,7 +602,7 @@ command_return_t Character::do_trivia(QStringList arguments, cmd_t cmd)
           break;
         }
       if (!silence)
-        act(buf1, this, 0, i->character, TO_VICT, 0);
+        gmcp_channel(i->character, u"trivia"_s, this, act(buf1, this, 0, i->character, TO_VICT, 0).str);
     }
 
   return ReturnValue::eSUCCESS;
@@ -663,6 +663,7 @@ command_return_t Character::do_dream(QStringList arguments, cmd_t cmd)
   {
     auto buf1 = u"$6%1 dreams '$B$1%2$R$6'$R\n"_s.arg(QString(GET_SHORT(this)), message);
     send_to_char(u"$6You dream '$B$1%1$R$6'$R\n"_s.arg(message), this);
+    gmcp_channel(this, u"dream"_s, this, u"You dream '%1'"_s.arg(message));
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
     {
       if ((i->character != this) &&
@@ -671,7 +672,10 @@ command_return_t Character::do_dream(QStringList arguments, cmd_t cmd)
           (isSet(i->character->misc, DC::LogChannel::CHANNEL_DREAM)) &&
           ((GET_POS(i->character) == position_t::SLEEPING) ||
            (i->character->getLevel() >= MIN_GOD)))
+      {
         send_to_char(buf1, i->character);
+        gmcp_channel(i->character, u"dream"_s, this, buf1);
+      }
     }
   }
   return ReturnValue::eSUCCESS;
@@ -862,6 +866,7 @@ command_return_t Character::do_tell(QStringList arguments, cmd_t cmd)
       buf = fmt::format("$2$B{} tells you, '{}'$R", PERS(this, vict), message.toStdString()).c_str();
 
       vict->tell_history(this, buf);
+      gmcp_channel(vict, u"tell"_s, this, buf);
 
       buf = fmt::format("$2$BYou tell {}, '{}'$R", PERS(vict, this), message.toStdString()).c_str();
       this->send(buf);
@@ -882,10 +887,12 @@ command_return_t Character::do_tell(QStringList arguments, cmd_t cmd)
 
       buf = fmt::format("$2$B{} tells you, '{}'$R", PERS(this, vict), message.toStdString()).c_str();
       vict->tell_history(this, buf);
+      gmcp_channel(vict, u"tell"_s, this, buf);
 
       buf = fmt::format("$2$BYou tell {}, '{}'$R", PERS(vict, this), message.toStdString()).c_str();
       act_return ar = act(buf, this, 0, 0, TO_CHAR, STAYHIDE);
       this->tell_history(this, ar.str);
+      gmcp_channel(this, u"tell"_s, this, ar.str);
 
       // Log what I told a logged player under their name
       if (!vict->isNonPlayer() && isSet(vict->player->punish, PUNISH_LOG) && isPlayer())
@@ -915,10 +922,12 @@ command_return_t Character::do_tell(QStringList arguments, cmd_t cmd)
 
       buf = fmt::format("$2$B{} tells you, '{}'$R", PERS(this, vict), message.toStdString()).c_str();
       vict->tell_history(this, buf);
+      gmcp_channel(vict, u"tell"_s, this, buf);
 
       buf = fmt::format("$2$BYou tell {}, '{}'$R", PERS(vict, this), message.toStdString()).c_str();
       act_return ar = act(buf, this, 0, 0, TO_CHAR, STAYHIDE);
       this->tell_history(this, ar.str);
+      gmcp_channel(this, u"tell"_s, this, ar.str);
 
       this->sendln("They were sleeping btw...");
       // Log what I told a logged player under their name
@@ -1111,6 +1120,7 @@ command_return_t Character::do_grouptell(QStringList arguments, cmd_t cmd)
   auto message = arguments.join(' ');
   act_return ar = act(u"$B$1You tell the group, $7'%1'$R"_s.arg(message), this, 0, 0, TO_CHAR, STAYHIDE | ASLEEP);
   gtell_history(this, ar.str);
+  gmcp_channel(this, u"gtell"_s, this, ar.str);
 
   if (!(k = master))
     k = this;
@@ -1120,6 +1130,7 @@ command_return_t Character::do_grouptell(QStringList arguments, cmd_t cmd)
   if (master)
   {
     act_return ar = act(buf, this, 0, master, TO_VICT, STAYHIDE | ASLEEP);
+    gmcp_channel(master, u"gtell"_s, this, ar.str);
 
     if (master && master->player)
     {
@@ -1142,6 +1153,7 @@ command_return_t Character::do_grouptell(QStringList arguments, cmd_t cmd)
       if (!silence)
       {
         act_return ar = act(buf, this, 0, f->follower, TO_VICT, STAYHIDE | ASLEEP);
+        gmcp_channel(f->follower, u"gtell"_s, this, ar.str);
         if (f->follower && f->follower->player)
         {
           f->follower->gtell_history(this, ar.str);
@@ -1210,7 +1222,7 @@ command_return_t Character::do_newbie(QStringList arguments, cmd_t cmd)
     }
     auto message = arguments.join(' ');
     auto buf1 = u"$5%1 newbies '$R$B%2$R$5'$R"_s.arg(QString(GET_SHORT(this)), message);
-    act(u"$5You newbie '$R$B%1$R$5'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0);
+    gmcp_channel(this, u"newbie"_s, this, act(u"$5You newbie '$R$B%1$R$5'$R"_s.arg(message), this, 0, 0, TO_CHAR, 0).str);
 
     newbie_history.push(buf1);
     if (newbie_history.size() > 10)
@@ -1228,7 +1240,7 @@ command_return_t Character::do_newbie(QStringList arguments, cmd_t cmd)
             break;
           }
         if (!silence)
-          act(buf1, this, 0, i->character, TO_VICT, 0);
+          gmcp_channel(i->character, u"newbie"_s, this, act(buf1, this, 0, i->character, TO_VICT, 0).str);
       }
   }
   return ReturnValue::eSUCCESS;

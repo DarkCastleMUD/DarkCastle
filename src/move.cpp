@@ -907,13 +907,19 @@ int attempt_move(CharacterPtr ch, cmd_t cmd, int is_retreat)
   if (!DC::getInstance()->world[ch->in_room].dir_option[dir])
   {
     ch->sendln("You can't go that way.");
+    if (ch->desc)
+      ch->desc->sendGMCPWrongDir(dir);
     return ReturnValue::eFAILURE;
   }
 
   if (isSet(EXIT(ch, dir)->exit_info, EX_CLOSED))
   {
     if (isSet(EXIT(ch, dir)->exit_info, EX_HIDDEN))
+    {
       ch->sendln("You can't go that way.");
+      if (ch->desc)
+        ch->desc->sendGMCPWrongDir(dir);
+    }
     else if (!EXIT(ch, dir)->keyword.isEmpty())
       csendf(ch, "The %s seems to be closed.\n", fname(EXIT(ch, dir)->keyword).toStdString().c_str());
     else
@@ -924,6 +930,8 @@ int attempt_move(CharacterPtr ch, cmd_t cmd, int is_retreat)
   if (EXIT(ch, dir)->to_room == DC::NOWHERE)
   {
     ch->sendln("Alas, you can't go that way.");
+    if (ch->desc)
+      ch->desc->sendGMCPWrongDir(dir);
     return ReturnValue::eFAILURE;
   }
 

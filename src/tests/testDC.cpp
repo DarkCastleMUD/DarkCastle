@@ -11,6 +11,8 @@
 #include <qflags.h>
 #include <qiodevicebase.h>
 #include <qiterator.h>
+#include <qjsondocument.h>
+#include <qjsonobject.h>
 #include <qlist.h>
 #include <qmap.h>
 #include <qmetatype.h>
@@ -26,8 +28,10 @@
 #include <qtmetamacros.h>
 #include <qtypeinfo.h>
 #include <qtypes.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 #include <QTest>
 #include <QtLogging>
 #include <cstdlib>
@@ -1828,6 +1832,235 @@ private slots:
     QCOMPARE(get_objindex_vnum(QStringLiteral("v1"))->carried_by, nullptr);
     QCOMPARE(DC::getInstance()->obj_index[get_objindex_vnum(QStringLiteral("v99"))->vnum_].vnum(), 99);
     QCOMPARE(get_objindex_vnum(QStringLiteral("v99"))->carried_by, nullptr);
+  }
+
+  void test_gmcp()
+  {
+    DC::config cf;
+    cf.sql = false;
+    DC dc(cf);
+    dc.boot_db();
+
+    int fds[2];
+    QCOMPARE(pipe(fds), 0);
+    QCOMPARE(fcntl(fds[0], F_SETFL, O_NONBLOCK), 0);
+    auto sent = [&fds]()
+    {
+      char buffer[1024] = {};
+      auto bytes_read = read(fds[0], buffer, sizeof(buffer));
+      return bytes_read > 0 ? QByteArray(buffer, bytes_read) : QByteArray();
+    };
+
+    const QByteArray sb = QByteArrayLiteral("\xFF\xFA\xC9");
+    const QByteArray se = QByteArrayLiteral("\xFF\xF0");
+
+    Connection conn;
+    conn.descriptor = fds[1];
+
+    QCOMPARE(conn.parseTelnet(sb + "Core.Supports.Set [\"Char 1\"]" + se + "look\n"), QByteArrayLiteral("look\n"));
+    QVERIFY(!conn.gmcp);
+    QVERIFY(conn.gmcp_supports.isEmpty());
+
+    QCOMPARE(conn.parseTelnet(QByteArrayLiteral("north\n\xFF\xFD\xC9south\n\xFF\xF9\xFF")), QByteArrayLiteral("north\nsouth\n"));
+    QVERIFY(conn.gmcp);
+    QVERIFY(!conn.server_size_echo);
+    QCOMPARE(conn.parseTelnet(QByteArrayLiteral("\xFD\x01") + "east\n"), QByteArrayLiteral("east\n"));
+    QVERIFY(conn.server_size_echo);
+
+    QCOMPARE(conn.parseTelnet(sb + "Core.Hello {\"client\":\"Mudlet\","), QByteArray());
+    QCOMPARE(conn.parseTelnet(QByteArrayLiteral("\"version\":\"4.19\"}\xFF")), QByteArray());
+    QCOMPARE(conn.parseTelnet(QByteArrayLiteral("\xF0west\n")), QByteArrayLiteral("west\n"));
+    QCOMPARE(conn.gmcp_client, QStringLiteral("Mudlet"));
+    QCOMPARE(conn.gmcp_client_version, QStringLiteral("4.19"));
+
+    QVERIFY(!conn.supportsGMCP(QStringLiteral("Char.Vitals")));
+    conn.parseTelnet(sb + "core.supports.set [\"Char 1\", \"Room 1\"]" + se);
+    QVERIFY(conn.supportsGMCP(QStringLiteral("Char.Vitals")));
+    QVERIFY(conn.supportsGMCP(QStringLiteral("Room")));
+    QVERIFY(!conn.supportsGMCP(QStringLiteral("Character")));
+    conn.parseTelnet(sb + "Core.Supports.Remove [\"Room\"]" + se);
+    QVERIFY(!conn.supportsGMCP(QStringLiteral("Room")));
+    conn.parseTelnet(sb + "Core.Supports.Add [\"Comm.Channel 1\"]" + se);
+    QVERIFY(conn.supportsGMCP(QStringLiteral("Comm.Channel.Text")));
+    QVERIFY(!conn.supportsGMCP(QStringLiteral("Comm")));
+
+    QCOMPARE(sent(), QByteArray());
+    conn.parseTelnet(sb + "Core.Ping" + se);
+    QCOMPARE(sent(), sb + "Core.Ping" + se);
+
+    QByteArray oversized = sb + "Core.Hello {\"client\":\"";
+    oversized += QByteArray(Connection::MAX_SUBNEGOTIATION_LENGTH * 2, 'x');
+    oversized += QByteArrayLiteral("\"}\xFF\xF0up\n");
+    QCOMPARE(conn.parseTelnet(oversized), QByteArrayLiteral("up\n"));
+    QCOMPARE(conn.gmcp_client, QStringLiteral("Mudlet"));
+
+    auto ch = new Character(&dc);
+    ch->setName(QStringLiteral("Testgmcp"));
+    ch->player = new Player;
+    ch->setType(Character::Type::Player);
+    ch->hit = 100;
+    ch->max_hit = 200;
+    ch->mana = 30;
+    ch->max_mana = 40;
+    ch->max_move = 60;
+    ch->setMove(50);
+    ch->ki = 7;
+    ch->max_ki = 8;
+    ch->desc = &conn;
+    conn.character = ch;
+
+    conn.updateGMCP();
+    auto message = sent();
+    QVERIFY(message.startsWith(sb + "Char.Vitals {"));
+    QVERIFY(message.endsWith(QByteArrayLiteral("}\xFF\xF0")));
+    auto vitals = QJsonDocument::fromJson(message.sliced(15, message.size() - 17)).object();
+    QCOMPARE(vitals.size(), 8);
+    QCOMPARE(vitals[QStringLiteral("hp")].toInt(), 100);
+    QCOMPARE(vitals[QStringLiteral("maxhp")].toInt(), hit_limit(ch));
+    QCOMPARE(vitals[QStringLiteral("mana")].toInt(), 30);
+    QCOMPARE(vitals[QStringLiteral("maxmana")].toInt(), 40);
+    QCOMPARE(vitals[QStringLiteral("move")].toInt(), 50);
+    QCOMPARE(vitals[QStringLiteral("maxmove")].toInt(), ch->move_limit());
+    QCOMPARE(vitals[QStringLiteral("ki")].toInt(), 7);
+    QCOMPARE(vitals[QStringLiteral("maxki")].toInt(), 8);
+
+    conn.updateGMCP();
+    QCOMPARE(sent(), QByteArray());
+
+    ch->hit = 90;
+    conn.updateGMCP();
+    message = sent();
+    QCOMPARE(QJsonDocument::fromJson(message.sliced(15, message.size() - 17)).object()[QStringLiteral("hp")].toInt(), 90);
+
+    conn.parseTelnet(sb + "Core.Supports.Set [\"Room.Info 1\"]" + se);
+    QCOMPARE(move_char(ch, 3014), ReturnValue::eSUCCESS);
+    auto &room = dc.world[3014];
+    auto visible_exits = [&room]()
+    {
+      QStringList exits;
+      for (auto door = 0; door < 6; door++)
+        if (room.dir_option[door] && !isSet(room.dir_option[door]->exit_info, EX_HIDDEN))
+          exits += QStringLiteral("neswud").mid(door, 1);
+      return exits;
+    };
+    QVERIFY(!visible_exits().isEmpty());
+    const auto hidden_door = QStringLiteral("neswud").indexOf(visible_exits().first());
+
+    ch->player->holyLite = false;
+    SETBIT(ch->affected_by, AFF_BLIND);
+    conn.updateGMCP();
+    message = sent();
+    QCOMPARE(message, sb + "Room.Info {\"num\":3014}" + se);
+    REMBIT(ch->affected_by, AFF_BLIND);
+
+    const bool dark = room.isDark();
+    conn.updateGMCP();
+    message = sent();
+    QVERIFY(message.startsWith(sb + "Room.Info {"));
+    auto info = QJsonDocument::fromJson(message.sliced(13, message.size() - 15)).object();
+    QCOMPARE(info[QStringLiteral("num")].toInt(), 3014);
+    if (!dark)
+    {
+      QVERIFY(!info[QStringLiteral("name")].toString().contains(u'$'));
+      QVERIFY(!info[QStringLiteral("zone")].toString().contains(u'$'));
+      QCOMPARE(info[QStringLiteral("zone")].toString(), info[QStringLiteral("zone")].toString().trimmed());
+      QCOMPARE(info[QStringLiteral("exits")].toObject().keys().size(), visible_exits().size());
+      for (const auto &direction : visible_exits())
+        QVERIFY(info[QStringLiteral("exits")].toObject().contains(direction));
+
+      conn.updateGMCP();
+      QCOMPARE(sent(), QByteArray());
+
+      const auto saved_exit_info = room.dir_option[hidden_door]->exit_info;
+      room.dir_option[hidden_door]->exit_info |= EX_ISDOOR | EX_CLOSED | EX_HIDDEN;
+      const auto saved_name = room.name;
+      room.name = QStringLiteral(" $B$4Red$R costs $$5 ");
+      conn.updateGMCP();
+      message = sent();
+      room.name = saved_name;
+      info = QJsonDocument::fromJson(message.sliced(13, message.size() - 15)).object();
+      QCOMPARE(info[QStringLiteral("name")].toString(), QStringLiteral("Red costs $5"));
+      QVERIFY(!info[QStringLiteral("exits")].toObject().contains(QStringLiteral("neswud").mid(hidden_door, 1)));
+
+      room.dir_option[hidden_door]->exit_info = saved_exit_info;
+      conn.updateGMCP();
+      message = sent();
+      info = QJsonDocument::fromJson(message.sliced(13, message.size() - 15)).object();
+      QVERIFY(info[QStringLiteral("exits")].toObject().contains(QStringLiteral("neswud").mid(hidden_door, 1)));
+    }
+
+    auto sent_all = [&sent]()
+    {
+      QByteArray all;
+      for (auto chunk = sent(); !chunk.isEmpty(); chunk = sent())
+        all += chunk;
+      return all;
+    };
+    auto payload = [&sb, &se](const QByteArray &all, const QByteArray &package)
+    {
+      const auto start = all.indexOf(sb + package + ' ');
+      if (start == -1)
+        return QJsonDocument();
+      const auto begin = start + sb.size() + package.size() + 1;
+      return QJsonDocument::fromJson(all.sliced(begin, all.indexOf(se, begin) - begin));
+    };
+
+    conn.parseTelnet(sb + "Core.Supports.Set [\"Char 1\", \"Room 1\", \"Comm 1\", \"Group 1\"]" + se);
+    ch->title = QStringLiteral("the $4Red$R");
+    ch->skills[1].skillnum = 1;
+    ch->skills[1].learned = 75;
+    conn.updateGMCP();
+    auto all = sent_all();
+    QCOMPARE(payload(all, "Char.Name")[QStringLiteral("fullname")].toString(), QStringLiteral("Testgmcp the Red"));
+    QCOMPARE(payload(all, "Char.Status")[QStringLiteral("name")].toString(), QStringLiteral("Testgmcp"));
+    QCOMPARE(payload(all, "Char.Status")[QStringLiteral("fighting")].toString(), QString());
+    QVERIFY(payload(all, "Char.Base").isObject());
+    QVERIFY(payload(all, "Char.Stats").object().contains(QStringLiteral("hitroll")));
+    QCOMPARE(payload(all, "Char.MaxStats")[QStringLiteral("maxhp")].toInt(), hit_limit(ch));
+    QVERIFY(all.contains(sb + "Char.Affects.List []" + se));
+    QCOMPARE(payload(all, "Char.Skills.Groups")[0][QStringLiteral("name")].toString(), QStringLiteral("spells"));
+    QVERIFY(all.contains(sb + "Char.Items.List {\"items\":[],\"location\":\"inv\"}" + se));
+    QVERIFY(all.contains("\"location\":\"room\"}" + se));
+    QVERIFY(all.contains(sb + "Room.Players []" + se));
+    QVERIFY(all.contains(sb + "Group.Info {}" + se));
+    QCOMPARE(payload(all, "Comm.Channel.List").array().size(), qsizetype(9));
+
+    for (auto pass = 0; pass < 60; pass++)
+      conn.updateGMCP();
+    QCOMPARE(sent_all(), QByteArray());
+
+    conn.parseTelnet(sb + "Char.Skills.Get {\"group\":\"spells\"}" + se);
+    all = sent_all();
+    QCOMPARE(payload(all, "Char.Skills.List")[QStringLiteral("descs")][0].toString(), QStringLiteral("75%"));
+    const auto spell_name = payload(all, "Char.Skills.List")[QStringLiteral("list")][0].toString();
+    QVERIFY(!spell_name.isEmpty());
+    conn.parseTelnet(sb + "Char.Skills.Get {\"group\":\"spells\",\"name\":\"" + spell_name.toUpper().toUtf8() + "\"}" + se);
+    QCOMPARE(payload(sent_all(), "Char.Skills.Info")[QStringLiteral("info")].toString(), QStringLiteral("Learned: 75%"));
+
+    gmcp_channel(ch, QStringLiteral("gossip"), ch, QStringLiteral("$5$BYou gossip 'hi'$R"));
+    QCOMPARE(sent_all(), sb + "Comm.Channel.Text {\"channel\":\"gossip\",\"talker\":\"Testgmcp\",\"text\":\"You gossip 'hi'\"}" + se);
+
+    conn.sendGMCPWrongDir(0);
+    QCOMPARE(sent_all(), sb + "Room.WrongDir \"n\"" + se);
+
+    conn.parseTelnet(sb + "Char.Items.Inv" + se);
+    for (auto pass = 0; pass < 30; pass++)
+      conn.updateGMCP();
+    QCOMPARE(sent_all(), sb + "Char.Items.List {\"items\":[],\"location\":\"inv\"}" + se);
+    conn.parseTelnet(sb + "Core.Supports.Set [\"Char.Vitals 1\"]" + se);
+    conn.updateGMCP();
+    QVERIFY(sent().startsWith(sb + "Char.Vitals {"));
+
+    conn.parseTelnet(QByteArrayLiteral("\xFF\xFE\xC9"));
+    QVERIFY(!conn.gmcp);
+    ch->hit = 80;
+    conn.updateGMCP();
+    QCOMPARE(sent(), QByteArray());
+
+    conn.character = nullptr;
+    ch->desc = nullptr;
+    close(fds[0]);
+    close(fds[1]);
   }
 
   void test_qflags()
