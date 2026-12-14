@@ -205,8 +205,21 @@ extern void pulse_command_lag();
 // extern char greetings3[MAX_STRING_LENGTH];
 // extern char greetings4[MAX_STRING_LENGTH];
 
-const QByteArray telnet_will_gmcp = QByteArrayLiteral("\xFF\xFB\xC9");
-const QByteArray telnet_wont_gmcp = QByteArrayLiteral("\xFF\xFC\xC9");
+enum telnet : char
+{
+  se = '\xF0',
+  sb = '\xFA',
+  will_opt = '\xFB',
+  wont_opt = '\xFC',
+  do_opt = '\xFD',
+  dont_opt = '\xFE',
+  iac = '\xFF'
+};
+
+const QByteArray telnet_will_gmcp = QByteArray().append(telnet::iac).append(telnet::will_opt).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_wont_gmcp = QByteArray().append(telnet::iac).append(telnet::wont_opt).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_gmcp_begin = QByteArray().append(telnet::iac).append(telnet::sb).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_gmcp_end = QByteArray().append(telnet::iac).append(telnet::se);
 
 // writes all the descriptors to file so we can open them back up after
 // a reboot
@@ -1784,29 +1797,28 @@ void telnet_gmcp(Connection *d)
 QByteArray Connection::parseTelnet(const QByteArray &raw)
 {
   QByteArray data;
-  for (const char c : raw)
+  for (const auto &c : raw)
   {
-    const auto code = static_cast<unsigned char>(c);
     switch (telnet_state_)
     {
     case telnet_state_t::Data:
-      if (code == IAC)
+      if (c == telnet::iac)
         telnet_state_ = telnet_state_t::Command;
       else
         data += c;
       break;
 
     case telnet_state_t::Command:
-      switch (code)
+      switch (c)
       {
-      case WILL:
-      case WONT:
-      case DO:
-      case DONT:
+      case telnet::will_opt:
+      case telnet::wont_opt:
+      case telnet::do_opt:
+      case telnet::dont_opt:
         telnet_verb_ = c;
         telnet_state_ = telnet_state_t::Option;
         break;
-      case SB:
+      case telnet::sb:
         subnegotiation_.clear();
         telnet_state_ = telnet_state_t::Subnegotiation;
         break;
@@ -1822,14 +1834,14 @@ QByteArray Connection::parseTelnet(const QByteArray &raw)
       break;
 
     case telnet_state_t::Subnegotiation:
-      if (code == IAC)
+      if (c == telnet::iac)
         telnet_state_ = telnet_state_t::SubnegotiationCommand;
       else if (subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
         subnegotiation_ += c;
       break;
 
     case telnet_state_t::SubnegotiationCommand:
-      if (code == SE)
+      if (c == telnet::se)
       {
         if (gmcp && subnegotiation_.startsWith(TELNET_OPTION_GMCP) && subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
           handleGMCP(subnegotiation_.sliced(1));
@@ -1838,7 +1850,7 @@ QByteArray Connection::parseTelnet(const QByteArray &raw)
       }
       else
       {
-        if (code == IAC && subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
+        if (c == telnet::iac && subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
           subnegotiation_ += c;
         telnet_state_ = telnet_state_t::Subnegotiation;
       }
@@ -1850,14 +1862,13 @@ QByteArray Connection::parseTelnet(const QByteArray &raw)
 
 void Connection::handleTelnetOption(char verb, char option)
 {
-  const auto code = static_cast<unsigned char>(verb);
-  if (option == TELOPT_ECHO && code == DO)
+  if (option == TELOPT_ECHO && verb == telnet::do_opt)
   {
     server_size_echo = true;
   }
-  else if (option == TELNET_OPTION_GMCP && (code == DO || code == DONT))
+  else if (option == TELNET_OPTION_GMCP && (verb == telnet::do_opt || verb == telnet::dont_opt))
   {
-    gmcp = code == DO;
+    gmcp = verb == telnet::do_opt;
     gmcp_supports.clear();
     resetGMCP();
   }
@@ -1934,10 +1945,10 @@ void Connection::sendGMCP(QString package, QJsonObject data)
   if (!gmcp)
     return;
 
-  QByteArray message = QByteArrayLiteral("\xFF\xFA\xC9") + package.toUtf8();
+  QByteArray message = telnet_gmcp_begin + package.toUtf8();
   if (!data.isEmpty())
     message += ' ' + QJsonDocument(data).toJson(QJsonDocument::Compact);
-  message += QByteArrayLiteral("\xFF\xF0");
+  message += telnet_gmcp_end;
 
   write_to_descriptor(descriptor, message);
 }
@@ -1958,7 +1969,7 @@ void Connection::sendGMCPValue(QString package, const QJsonValue &data)
     json = json.sliced(1, json.size() - 2);
   }
 
-  write_to_descriptor(descriptor, QByteArrayLiteral("\xFF\xFA\xC9") + package.toUtf8() + ' ' + json + QByteArrayLiteral("\xFF\xF0"));
+  write_to_descriptor(descriptor, telnet_gmcp_begin + package.toUtf8() + ' ' + json + telnet_gmcp_end);
 }
 
 void Connection::updateGMCPCached(const QString &package, const QJsonValue &data)
