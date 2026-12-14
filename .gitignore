@@ -9,6 +9,7 @@ lib/onlinewho.txt
 lib/special.txt
 lib/ssh_host_rsa_key*
 lib/wizlist.txt
+lib/ssh_host*
 build/
 lib/gmon.out
 vaults/vaultindex
