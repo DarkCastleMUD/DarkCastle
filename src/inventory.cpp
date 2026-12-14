@@ -700,8 +700,7 @@ int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
 
           if (CAN_SEE_OBJ(ch, obj_object))
           {
-            if ((IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) &&
-                !(GET_ITEM_TYPE(obj_object) == ITEM_MONEY && !DC::getInstance()->obj_index.contains(obj_object->vnum_) && !ch->isImmortalPlayer()))
+            if (GET_ITEM_TYPE(obj_object) != ITEM_MONEY && (IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) && !ch->isImmortalPlayer())
             {
               sprintf(buffer, "%s : You can't carry that many items.\n", qPrintable(fname(obj_object->Name())));
               ch->send(buffer);
