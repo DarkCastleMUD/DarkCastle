@@ -1432,6 +1432,7 @@ command_return_t Character::do_ctell(QStringList arguments, cmd_t cmd)
   auto message = arguments.join(' ');
   ansi_color(GREEN, this);
   send(u"You tell the clan, '%1'\n"_s.arg(message));
+  gmcp_channel(this, u"ctell"_s, this, u"You tell the clan, '%1'"_s.arg(message));
   ansi_color(NTEXT, this);
 
   auto buf = u"%1 tells the clan, '%2'\n"_s.arg(QString(GET_SHORT(this)), message);
@@ -1459,6 +1460,7 @@ command_return_t Character::do_ctell(QStringList arguments, cmd_t cmd)
 
     ansi_color(GREEN, pch);
     pch->send(buf);
+    gmcp_channel(pch, u"ctell"_s, this, buf);
     ansi_color(NTEXT, pch);
   }
 

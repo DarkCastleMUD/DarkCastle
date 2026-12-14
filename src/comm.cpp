@@ -31,6 +31,9 @@
 #include <qhostaddress.h>
 #include <qhttpserverrequest.h>
 #include <qhttpserverresponse.h>
+#include <qjsonarray.h>
+#include <qjsondocument.h>
+#include <qjsonobject.h>
 #include <qlist.h>
 #include <qlocale.h>
 #include <qlogging.h>
@@ -98,6 +101,11 @@
 #include "DC/character.h"
 #include "DC/memory.h"
 #include "DC/sustain.h"
+#include "DC/class.h"
+#include "DC/player.h"
+#include "DC/race.h"
+#include "DC/spells.h"
+#include "DC/utility.h"
 
 class multiplayer
 {
@@ -197,6 +205,22 @@ extern void pulse_command_lag();
 // extern char greetings3[MAX_STRING_LENGTH];
 // extern char greetings4[MAX_STRING_LENGTH];
 
+enum telnet : char
+{
+  se = '\xF0',
+  sb = '\xFA',
+  will_opt = '\xFB',
+  wont_opt = '\xFC',
+  do_opt = '\xFD',
+  dont_opt = '\xFE',
+  iac = '\xFF'
+};
+
+const QByteArray telnet_will_gmcp = QByteArray().append(telnet::iac).append(telnet::will_opt).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_wont_gmcp = QByteArray().append(telnet::iac).append(telnet::wont_opt).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_gmcp_begin = QByteArray().append(telnet::iac).append(telnet::sb).append(Connection::TELNET_OPTION_GMCP);
+const QByteArray telnet_gmcp_end = QByteArray().append(telnet::iac).append(telnet::se);
+
 // writes all the descriptors to file so we can open them back up after
 // a reboot
 int DC::write_hotboot_file(void)
@@ -246,6 +270,11 @@ int DC::write_hotboot_file(void)
           }
           d->character->save_char_obj();
         }
+        if (d->gmcp)
+        {
+          write_to_descriptor(d->descriptor, telnet_wont_gmcp);
+          d->gmcp = false;
+        }
         write_to_descriptor(d->descriptor, "Attempting to maintain your link during reboot.\nPlease wait..");
       }
     }
@@ -278,6 +307,11 @@ int DC::write_hotboot_file(void)
       strerror_r(errno, unlink_strerror, sizeof(unlink_strerror));
 
       logentry(QStringLiteral("Hotboot unlink(\"hotboot\") failed with error: %1").arg(unlink_strerror), 0, DC::LogChannel::LOG_MISC);
+    }
+
+    for (Connection *d = descriptor_list; d; d = d->next)
+    {
+      write_to_descriptor(d->descriptor, telnet_will_gmcp);
     }
 
     chdir(qPrintable(cf.library_directory));
@@ -337,6 +371,7 @@ int DC::load_hotboot_descs(void)
       d->login_time = time(0);
       d->setPeerAddress(QHostAddress(address));
       d->descriptor = descriptor;
+      write_to_descriptor(descriptor, telnet_will_gmcp);
 
       for (const auto &str : {"Recovering...\n", "Link recovery successful.\nPlease wait while mud finishes rebooting...\n"})
       {
@@ -846,6 +881,7 @@ void DC::game_loop(void)
   for (d = DC::getInstance()->descriptor_list; d; d = next_d)
   {
     next_d = d->next;
+    d->updateGMCP();
     if ((FD_ISSET(d->descriptor, &output_set) && !d->output.isEmpty()) || d->prompt_mode)
       if (d->process_output() < 0)
         close_socket(d);
@@ -1753,82 +1789,598 @@ ssize_t write_to_descriptor(int desc, QByteArray txt)
   return 0;
 }
 
-enum telnet
+void telnet_gmcp(Connection *d)
 {
-  will_opt = '\xFB',
-  wont_opt = '\xFC',
-  do_opt = '\xFD',
-  dont_opt = '\xFE',
-  iac = '\xFF'
-};
+  SEND_TO_Q(telnet_will_gmcp, d);
+}
 
-void process_iac(Connection *t)
+QByteArray Connection::parseTelnet(const QByteArray &raw)
 {
-  char prev = '\0';
-
-  auto iac_pos = t->inbuf.indexOf(telnet::iac);
-  if (iac_pos != -1)
+  QByteArray data;
+  for (const auto &c : raw)
   {
-    size_t processed = 0;
-    auto iac_str = QByteArray(t->inbuf).slice(iac_pos);
-    for (const auto &c : iac_str)
+    switch (telnet_state_)
     {
-      // count every processed character so we know how many to delete from t->inbuf
-      processed++;
+    case telnet_state_t::Data:
+      if (c == telnet::iac)
+        telnet_state_ = telnet_state_t::Command;
+      else
+        data += c;
+      break;
 
-      // Find IAC
-      if (prev == 0)
+    case telnet_state_t::Command:
+      switch (c)
       {
-        if (c == telnet::iac)
-        {
-          prev = c;
-          continue;
-        }
+      case telnet::will_opt:
+      case telnet::wont_opt:
+      case telnet::do_opt:
+      case telnet::dont_opt:
+        telnet_verb_ = c;
+        telnet_state_ = telnet_state_t::Option;
+        break;
+      case telnet::sb:
+        subnegotiation_.clear();
+        telnet_state_ = telnet_state_t::Subnegotiation;
+        break;
+      default:
+        telnet_state_ = telnet_state_t::Data;
+        break;
       }
-      // Determine telnet option
-      else if (prev == telnet::iac)
-      {
-        prev = c;
-        switch (c)
-        {
-        case telnet::will_opt:
-        case telnet::wont_opt:
-        case telnet::do_opt:
-        case telnet::dont_opt:
-          continue;
-          break;
+      break;
 
-        default:
-          // std::cerr << "Unrecognized telnet option " << hex << static_cast<int>(c) << std::endl;
-          prev = 0;
-          break;
-        }
-      }
-      else if (prev == telnet::do_opt)
+    case telnet_state_t::Option:
+      handleTelnetOption(telnet_verb_, c);
+      telnet_state_ = telnet_state_t::Data;
+      break;
+
+    case telnet_state_t::Subnegotiation:
+      if (c == telnet::iac)
+        telnet_state_ = telnet_state_t::SubnegotiationCommand;
+      else if (subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
+        subnegotiation_ += c;
+      break;
+
+    case telnet_state_t::SubnegotiationCommand:
+      if (c == telnet::se)
       {
-        if (c == '\x1')
-        {
-          // std::cerr << "Telnet client requests to turn on server-side echo" << std::endl;
-          t->server_size_echo = true;
-        }
-        else if (c == '\x3')
-        {
-          // std::cerr << "Telnet client requests server to suppress sending go-ahead" << std::endl;
-        }
-        else
-        {
-          // std::cerr << "Unrecognized do option " << hex << static_cast<int>(c) << std::endl;
-        }
-        prev = 0;
+        if (gmcp && subnegotiation_.startsWith(TELNET_OPTION_GMCP) && subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
+          handleGMCP(subnegotiation_.sliced(1));
+        subnegotiation_.clear();
+        telnet_state_ = telnet_state_t::Data;
       }
       else
       {
-        // std::cerr << "Unrecognized telnet code " << hex << static_cast<int>(c) << std::endl;
-        prev = 0;
+        if (c == telnet::iac && subnegotiation_.size() <= MAX_SUBNEGOTIATION_LENGTH)
+          subnegotiation_ += c;
+        telnet_state_ = telnet_state_t::Subnegotiation;
       }
+      break;
     }
-    t->inbuf.remove(iac_pos, processed);
   }
+  return data;
+}
+
+void Connection::handleTelnetOption(char verb, char option)
+{
+  if (option == TELOPT_ECHO && verb == telnet::do_opt)
+  {
+    server_size_echo = true;
+  }
+  else if (option == TELNET_OPTION_GMCP && (verb == telnet::do_opt || verb == telnet::dont_opt))
+  {
+    gmcp = verb == telnet::do_opt;
+    gmcp_supports.clear();
+    resetGMCP();
+  }
+}
+
+void Connection::handleGMCP(const QByteArray &message)
+{
+  const auto space = message.indexOf(' ');
+  const auto package = QString::fromUtf8(space == -1 ? message : message.first(space)).toLower();
+  const auto json = QJsonDocument::fromJson(space == -1 ? QByteArray() : message.sliced(space + 1));
+
+  if (package == u"core.hello"_s)
+  {
+    gmcp_client = json[u"client"_s].toString().left(64);
+    gmcp_client_version = json[u"version"_s].toString().left(64);
+  }
+  else if (package == u"core.ping"_s)
+  {
+    sendGMCP(u"Core.Ping"_s);
+  }
+  else if (package == u"core.supports.set"_s || package == u"core.supports.add"_s || package == u"core.supports.remove"_s)
+  {
+    if (package == u"core.supports.set"_s)
+      gmcp_supports.clear();
+
+    for (const auto &entry : json.array())
+    {
+      const auto module = entry.toString().section(' ', 0, 0).toLower().left(64);
+      gmcp_supports.removeAll(module);
+      if (package != u"core.supports.remove"_s && !module.isEmpty() && gmcp_supports.size() < 64)
+        gmcp_supports += module;
+    }
+    resetGMCP();
+  }
+  else if (package == u"char.items.inv"_s)
+  {
+    gmcp_inventory_.reset();
+  }
+  else if (package == u"char.items.room"_s)
+  {
+    gmcp_room_items_.reset();
+  }
+  else if (package == u"char.skills.get"_s)
+  {
+    if (character && isPlaying() && supportsGMCP(u"Char.Skills"_s))
+      sendGMCPSkills(json.object());
+  }
+  else if (package == u"comm.channel.list"_s)
+  {
+    gmcp_sent_.remove(u"Comm.Channel.List"_s);
+  }
+}
+
+void Connection::resetGMCP(void)
+{
+  gmcp_vitals_.reset();
+  gmcp_room_.reset();
+  gmcp_sent_.clear();
+  gmcp_pass_ = 0;
+  gmcp_inventory_.reset();
+  gmcp_room_items_.reset();
+  gmcp_room_players_.reset();
+}
+
+bool Connection::supportsGMCP(QString package) const
+{
+  package = package.toLower();
+  return gmcp && std::ranges::any_of(gmcp_supports, [&package](const QString &module)
+                                     { return package == module || package.startsWith(module + '.'); });
+}
+
+void Connection::sendGMCP(QString package, QJsonObject data)
+{
+  if (!gmcp)
+    return;
+
+  QByteArray message = telnet_gmcp_begin + package.toUtf8();
+  if (!data.isEmpty())
+    message += ' ' + QJsonDocument(data).toJson(QJsonDocument::Compact);
+  message += telnet_gmcp_end;
+
+  write_to_descriptor(descriptor, message);
+}
+
+void Connection::sendGMCPValue(QString package, const QJsonValue &data)
+{
+  if (!gmcp)
+    return;
+
+  QByteArray json;
+  if (data.isObject())
+    json = QJsonDocument(data.toObject()).toJson(QJsonDocument::Compact);
+  else if (data.isArray())
+    json = QJsonDocument(data.toArray()).toJson(QJsonDocument::Compact);
+  else
+  {
+    json = QJsonDocument(QJsonArray{data}).toJson(QJsonDocument::Compact);
+    json = json.sliced(1, json.size() - 2);
+  }
+
+  write_to_descriptor(descriptor, telnet_gmcp_begin + package.toUtf8() + ' ' + json + telnet_gmcp_end);
+}
+
+void Connection::updateGMCPCached(const QString &package, const QJsonValue &data)
+{
+  if (gmcp_sent_.value(package, QJsonValue::Undefined) == data)
+    return;
+  gmcp_sent_[package] = data;
+  sendGMCPValue(package, data);
+}
+
+extern const char *pc_clss_types[];
+extern race_data races[];
+extern item_types_t item_types;
+
+static const QStringList gmcp_directions = {u"n"_s, u"e"_s, u"s"_s, u"w"_s, u"u"_s, u"d"_s};
+
+static QString gmcp_plain(const QString &text)
+{
+  QString result;
+  for (qsizetype i = 0; i < text.size(); i++)
+  {
+    if (text[i] == u'$' && i + 1 < text.size())
+    {
+      i++;
+      if (text[i] == u'$')
+        result += u'$';
+      else if (!u"0123456789ILRB*"_s.contains(text[i]))
+        result += u"$"_s + text[i];
+    }
+    else if (text[i] == u'\x1b')
+    {
+      while (i + 1 < text.size() && !text[i].isLetter())
+        i++;
+    }
+    else if (text[i] >= u' ')
+      result += text[i];
+  }
+  return result.trimmed();
+}
+
+static QJsonValue gmcp_number(auto value)
+{
+  return QJsonValue(static_cast<qint64>(value));
+}
+
+static QString gmcp_name(Character *viewer, Character *subject)
+{
+  if (viewer == subject)
+    return subject->getName();
+  return CAN_SEE(viewer, subject, true) ? QString(GET_SHORT(subject)) : u"someone"_s;
+}
+
+void gmcp_channel(Character *to, const QString &channel, Character *talker, const QString &text)
+{
+  if (!to || !talker || !to->desc || text.isEmpty() || !to->desc->supportsGMCP(u"Comm.Channel.Text"_s))
+    return;
+
+  to->desc->sendGMCP(u"Comm.Channel.Text"_s, {{u"channel"_s, channel},
+                                              {u"talker"_s, gmcp_name(to, talker)},
+                                              {u"text"_s, gmcp_plain(text)}});
+}
+
+void Connection::sendGMCPWrongDir(int direction)
+{
+  if (direction >= 0 && direction < gmcp_directions.size() && supportsGMCP(u"Room.WrongDir"_s))
+    sendGMCPValue(u"Room.WrongDir"_s, gmcp_directions[direction]);
+}
+
+void Connection::updateGMCP(void)
+{
+  if (!character || !isPlaying())
+    return;
+
+  if (supportsGMCP(u"Char.Vitals"_s))
+    updateGMCPVitals();
+  if (supportsGMCP(u"Room.Info"_s))
+    updateGMCPRoom();
+
+  if (gmcp_pass_++ % 25 != 0 || character->in_room == DC::NOWHERE)
+    return;
+
+  updateGMCPCharacter();
+  if (supportsGMCP(u"Char.Items"_s))
+    updateGMCPItems();
+  if (supportsGMCP(u"Room.Players"_s))
+    updateGMCPRoomPlayers();
+  if (supportsGMCP(u"Group.Info"_s))
+    updateGMCPGroup();
+
+  if (supportsGMCP(u"Comm.Channel.List"_s))
+  {
+    static const QList<std::array<QString, 3>> channels = {
+        {u"gossip"_s, u"Gossip"_s, u"gossip"_s},
+        {u"auction"_s, u"Auction"_s, u"auction"_s},
+        {u"shout"_s, u"Shout"_s, u"shout"_s},
+        {u"trivia"_s, u"Trivia"_s, u"trivia"_s},
+        {u"dream"_s, u"Dream"_s, u"dream"_s},
+        {u"newbie"_s, u"Newbie"_s, u"newbie"_s},
+        {u"tell"_s, u"Tell"_s, u"tell"_s},
+        {u"gtell"_s, u"Group"_s, u"gtell"_s},
+        {u"ctell"_s, u"Clan"_s, u"ctell"_s}};
+    QJsonArray list;
+    for (const auto &channel : channels)
+      list += QJsonObject{{u"name"_s, channel[0]}, {u"caption"_s, channel[1]}, {u"command"_s, channel[2]}};
+    updateGMCPCached(u"Comm.Channel.List"_s, list);
+  }
+}
+
+void Connection::updateGMCPCharacter(void)
+{
+  const auto ch = character;
+  const QString class_name = GET_CLASS(ch) > 0 && GET_CLASS(ch) <= CLASS_MAX_PROD ? QString(pc_clss_types[GET_CLASS(ch)]) : QString();
+  const QString race_name = GET_RACE(ch) >= 0 && GET_RACE(ch) <= MAX_RACE ? QString(races[GET_RACE(ch)].singular_name) : QString();
+
+  if (supportsGMCP(u"Char.Name"_s))
+    updateGMCPCached(u"Char.Name"_s, QJsonObject{{u"name"_s, ch->getName()},
+                                                 {u"fullname"_s, gmcp_plain(ch->getName() + u' ' + ch->title)}});
+
+  if (supportsGMCP(u"Char.Base"_s))
+    updateGMCPCached(u"Char.Base"_s, QJsonObject{{u"name"_s, ch->getName()},
+                                                 {u"class"_s, class_name},
+                                                 {u"race"_s, race_name}});
+
+  if (supportsGMCP(u"Char.Status"_s))
+    updateGMCPCached(u"Char.Status"_s, QJsonObject{{u"name"_s, ch->getName()},
+                                                   {u"class"_s, class_name},
+                                                   {u"race"_s, race_name},
+                                                   {u"level"_s, gmcp_number(ch->getLevel())},
+                                                   {u"gold"_s, gmcp_number(ch->getGold())},
+                                                   {u"xp"_s, gmcp_number(GET_EXP(ch))},
+                                                   {u"position"_s, ch->getPositionQString()},
+                                                   {u"fighting"_s, ch->fighting ? gmcp_name(ch, ch->fighting) : QString()}});
+
+  if (supportsGMCP(u"Char.Stats"_s))
+    updateGMCPCached(u"Char.Stats"_s, QJsonObject{{u"str"_s, gmcp_number(GET_STR(ch))},
+                                                  {u"int"_s, gmcp_number(GET_INT(ch))},
+                                                  {u"wis"_s, gmcp_number(GET_WIS(ch))},
+                                                  {u"dex"_s, gmcp_number(GET_DEX(ch))},
+                                                  {u"con"_s, gmcp_number(GET_CON(ch))},
+                                                  {u"hitroll"_s, gmcp_number(GET_REAL_HITROLL(ch))},
+                                                  {u"damroll"_s, gmcp_number(GET_REAL_DAMROLL(ch))},
+                                                  {u"ac"_s, gmcp_number(GET_ARMOR(ch))},
+                                                  {u"alignment"_s, gmcp_number(GET_ALIGNMENT(ch))}});
+
+  if (supportsGMCP(u"Char.MaxStats"_s))
+    updateGMCPCached(u"Char.MaxStats"_s, QJsonObject{{u"maxhp"_s, gmcp_number(hit_limit(ch))},
+                                                     {u"maxmana"_s, gmcp_number(mana_limit(ch))},
+                                                     {u"maxmove"_s, gmcp_number(ch->move_limit())},
+                                                     {u"maxki"_s, gmcp_number(ki_limit(ch))}});
+
+  if (supportsGMCP(u"Char.Affects"_s))
+  {
+    QMap<QString, qint64> affects;
+    for (auto af = ch->affected; af; af = af->next)
+    {
+      const auto name = get_skill_name(af->type);
+      if (!name.isEmpty())
+        affects[name] = qMax<qint64>(affects.value(name, af->duration), af->duration);
+    }
+    QJsonArray list;
+    for (auto it = affects.cbegin(); it != affects.cend(); ++it)
+      list += QJsonObject{{u"name"_s, it.key()}, {u"duration"_s, it.value()}};
+    updateGMCPCached(u"Char.Affects.List"_s, list);
+  }
+
+  if (supportsGMCP(u"Char.Skills"_s))
+  {
+    QJsonArray groups;
+    for (const auto &group : gmcpSkills().keys())
+      groups += QJsonObject{{u"name"_s, group}, {u"rank"_s, QString()}};
+    updateGMCPCached(u"Char.Skills.Groups"_s, groups);
+  }
+}
+
+QMap<QString, QMap<QString, qint64>> Connection::gmcpSkills(void) const
+{
+  QMap<QString, QMap<QString, qint64>> groups;
+  for (const auto &[number, skill] : character->skills)
+  {
+    QString group;
+    if (number >= SKILL_SONG_BASE && number <= SKILL_SONG_MAX)
+      group = u"songs"_s;
+    else if (number >= SKILL_BASE && number <= SKILL_MAX)
+      group = u"skills"_s;
+    else if (number >= KI_OFFSET && number <= KI_OFFSET + MAX_KI_LIST)
+      group = u"ki"_s;
+    else if (number >= 1 && number <= MAX_SPL_LIST)
+      group = u"spells"_s;
+
+    const auto name = get_skill_name(number);
+    if (!group.isEmpty() && !name.isEmpty() && skill.learned > 0)
+      groups[group][name] = skill.learned;
+  }
+  return groups;
+}
+
+void Connection::sendGMCPSkills(const QJsonObject &request)
+{
+  const auto groups = gmcpSkills();
+  const auto group = request[u"group"_s].toString().toLower();
+  const auto name = request[u"name"_s].toString();
+
+  if (group.isEmpty())
+  {
+    QJsonArray list;
+    for (const auto &entry : groups.keys())
+      list += QJsonObject{{u"name"_s, entry}, {u"rank"_s, QString()}};
+    sendGMCPValue(u"Char.Skills.Groups"_s, list);
+    return;
+  }
+
+  const auto skills = groups.value(group);
+  if (name.isEmpty())
+  {
+    QJsonArray list, descs;
+    for (auto it = skills.cbegin(); it != skills.cend(); ++it)
+    {
+      list += it.key();
+      descs += u"%1%"_s.arg(it.value());
+    }
+    sendGMCP(u"Char.Skills.List"_s, {{u"group"_s, group}, {u"list"_s, list}, {u"descs"_s, descs}});
+    return;
+  }
+
+  for (auto it = skills.cbegin(); it != skills.cend(); ++it)
+    if (it.key().compare(name, Qt::CaseInsensitive) == 0)
+      sendGMCP(u"Char.Skills.Info"_s, {{u"group"_s, group}, {u"skill"_s, it.key()}, {u"info"_s, u"Learned: %1%"_s.arg(it.value())}});
+}
+
+void Connection::updateGMCPItems(void)
+{
+  const auto ch = character;
+  const bool blind = IS_AFFECTED(ch, AFF_BLIND);
+  auto item = [](ObjectPtr obj, bool worn)
+  {
+    QJsonObject entry = {{u"id"_s, gmcp_number(DC::getInstance()->obj_index[obj->vnum_].vnum())},
+                         {u"name"_s, gmcp_plain(obj->short_description)},
+                         {u"type"_s, item_types.value(static_cast<qsizetype>(obj->obj_flags.type_flag))}};
+    if (worn)
+      entry[u"attrib"_s] = u"w"_s;
+    else if (obj->isContainer())
+      entry[u"attrib"_s] = u"c"_s;
+    return entry;
+  };
+
+  size_t inventory = qHashMulti(0, blind);
+  for (auto obj = ch->carrying; obj; obj = obj->next_content)
+    inventory = qHashMulti(inventory, reinterpret_cast<quintptr>(obj));
+  for (const auto obj : ch->equipment)
+    inventory = qHashMulti(inventory, reinterpret_cast<quintptr>(obj));
+
+  if (gmcp_inventory_ != inventory)
+  {
+    gmcp_inventory_ = inventory;
+    QJsonArray items;
+    for (const auto obj : ch->equipment)
+      if (obj && CAN_SEE_OBJ(ch, obj))
+        items += item(obj, true);
+    for (auto obj = ch->carrying; obj; obj = obj->next_content)
+      if (CAN_SEE_OBJ(ch, obj))
+        items += item(obj, false);
+    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"inv"_s}, {u"items"_s, items}});
+  }
+
+  auto &room = DC::getInstance()->world[ch->in_room];
+  size_t room_items = qHashMulti(0, blind, AWAKE(ch), room.isDark(), static_cast<quint64>(ch->in_room));
+  for (auto obj = room.contents; obj; obj = obj->next_content)
+    room_items = qHashMulti(room_items, reinterpret_cast<quintptr>(obj));
+  for (auto mob = room.people; mob; mob = mob->next_in_room)
+    if (mob->isNonPlayer())
+      room_items = qHashMulti(room_items, reinterpret_cast<quintptr>(mob));
+
+  if (gmcp_room_items_ != room_items)
+  {
+    gmcp_room_items_ = room_items;
+    QJsonArray items;
+    if (AWAKE(ch))
+    {
+      for (auto obj = room.contents; obj; obj = obj->next_content)
+        if (CAN_SEE_OBJ(ch, obj))
+          items += item(obj, false);
+      for (auto mob = room.people; mob; mob = mob->next_in_room)
+        if (mob != ch && mob->isNonPlayer() && CAN_SEE(ch, mob, true))
+          items += QJsonObject{{u"name"_s, gmcp_plain(QString(GET_SHORT(mob)))}, {u"attrib"_s, u"m"_s}};
+    }
+    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"room"_s}, {u"items"_s, items}});
+  }
+}
+
+void Connection::updateGMCPRoomPlayers(void)
+{
+  const auto ch = character;
+  QMap<QString, QString> players;
+  if (AWAKE(ch))
+    for (auto other = DC::getInstance()->world[ch->in_room].people; other; other = other->next_in_room)
+      if (other != ch && other->isPlayer() && CAN_SEE(ch, other, true))
+        players[other->getName()] = gmcp_plain(other->getName() + u' ' + other->title);
+
+  auto entry = [&players](const QString &name)
+  {
+    return QJsonObject{{u"name"_s, name}, {u"fullname"_s, players.value(name)}};
+  };
+
+  if (!gmcp_room_players_ || gmcp_room_players_room_ != static_cast<qint64>(ch->in_room))
+  {
+    QJsonArray list;
+    for (const auto &name : players.keys())
+      list += entry(name);
+    sendGMCPValue(u"Room.Players"_s, list);
+  }
+  else
+  {
+    for (const auto &name : players.keys())
+      if (!gmcp_room_players_->contains(name))
+        sendGMCPValue(u"Room.AddPlayer"_s, entry(name));
+    for (const auto &name : gmcp_room_players_->keys())
+      if (!players.contains(name))
+        sendGMCPValue(u"Room.RemovePlayer"_s, name);
+  }
+  gmcp_room_players_ = players;
+  gmcp_room_players_room_ = static_cast<qint64>(ch->in_room);
+}
+
+void Connection::updateGMCPGroup(void)
+{
+  const auto ch = character;
+  QJsonObject group;
+  if (IS_AFFECTED(ch, AFF_GROUP))
+  {
+    const auto leader = ch->master ? ch->master : ch;
+    QJsonArray members;
+    auto add = [&members, ch](CharacterPtr member)
+    {
+      members += QJsonObject{{u"name"_s, gmcp_plain(QString(GET_SHORT(member)))},
+                             {u"hp"_s, gmcp_number(GET_HIT(member))},
+                             {u"maxhp"_s, gmcp_number(hit_limit(member))},
+                             {u"mana"_s, gmcp_number(GET_MANA(member))},
+                             {u"maxmana"_s, gmcp_number(mana_limit(member))},
+                             {u"move"_s, gmcp_number(GET_MOVE(member))},
+                             {u"maxmove"_s, gmcp_number(member->move_limit())},
+                             {u"position"_s, member->getPositionQString()},
+                             {u"here"_s, member->in_room == ch->in_room}};
+    };
+    add(leader);
+    for (auto f = leader->followers; f; f = f->next)
+      if (f->follower && IS_AFFECTED(f->follower, AFF_GROUP))
+        add(f->follower);
+    group = {{u"leader"_s, gmcp_plain(QString(GET_SHORT(leader)))}, {u"members"_s, members}};
+  }
+  updateGMCPCached(u"Group.Info"_s, group);
+}
+
+void Connection::updateGMCPVitals(void)
+{
+  const std::array<qint64, 8> vitals = {GET_HIT(character), hit_limit(character),
+                                        GET_MANA(character), mana_limit(character),
+                                        GET_MOVE(character), character->move_limit(),
+                                        GET_KI(character), ki_limit(character)};
+  if (gmcp_vitals_ == vitals)
+    return;
+  gmcp_vitals_ = vitals;
+
+  sendGMCP(u"Char.Vitals"_s, {{u"hp"_s, vitals[0]},
+                              {u"maxhp"_s, vitals[1]},
+                              {u"mana"_s, vitals[2]},
+                              {u"maxmana"_s, vitals[3]},
+                              {u"move"_s, vitals[4]},
+                              {u"maxmove"_s, vitals[5]},
+                              {u"ki"_s, vitals[6]},
+                              {u"maxki"_s, vitals[7]}});
+}
+
+void Connection::updateGMCPRoom(void)
+{
+  if (character->in_room == DC::NOWHERE)
+    return;
+
+  auto &room = DC::getInstance()->world[character->in_room];
+  const bool holylite = character->isPlayer() && character->player->holyLite;
+  const bool visible = holylite || (AWAKE(character) && !IS_AFFECTED(character, AFF_BLIND) && !room.isDark());
+
+  QJsonObject exits;
+  qint64 exit_mask = 0;
+  for (qsizetype door = 0; visible && door < gmcp_directions.size(); door++)
+  {
+    const auto exit = room.dir_option[door];
+    if (!exit || exit->to_room == DC::NOWHERE)
+      continue;
+    if (!holylite && (isSet(exit->exit_info, EX_IMM_ONLY) || (isSet(exit->exit_info, EX_CLOSED) && isSet(exit->exit_info, EX_HIDDEN))))
+      continue;
+
+    exits[gmcp_directions[door]] = DC::getInstance()->world[exit->to_room].number;
+    exit_mask |= 1 << door;
+  }
+
+  const std::array<qint64, 3> state = {static_cast<qint64>(character->in_room), visible, exit_mask};
+  if (gmcp_room_ == state)
+    return;
+  gmcp_room_ = state;
+
+  QJsonObject info = {{u"num"_s, room.number}};
+  if (visible)
+  {
+    info[u"name"_s] = gmcp_plain(room.name);
+    info[u"zone"_s] = gmcp_plain(DC::getInstance()->zones.value(room.zone).Name());
+    info[u"zonenum"_s] = static_cast<qint64>(room.zone);
+    if (room.sector_type >= 0 && room.sector_type <= SECT_MAX_SECT)
+      info[u"terrain"_s] = sector_types[room.sector_type];
+    info[u"exits"_s] = exits;
+  }
+  sendGMCP(u"Room.Info"_s, info);
 }
 
 std::string removeUnprintable(std::string input)
@@ -1912,29 +2464,21 @@ int process_input(class Connection *t)
 
       return -1;
     }
-    QByteArray buffer = c_buffer;
+    QByteArray buffer = t->parseTelnet(QByteArray(c_buffer, bytes_read));
     // erase everything except:
     // visible ASCII characters
     // \b (backspace)
     // \x7F (delete)
     // \n (new line)
-    // telnet control characters which process_iac will process after this
     buffer.erase(std::remove_if(buffer.begin(), buffer.end(), [](char c)
                                 { return (c < ' ' || c > '~') &&
                                          c != '\b' &&   // backspace
                                          c != '\x7F' && // delete
-                                         c != '\n' &&   // new line
-                                         c != telnet::do_opt &&
-                                         c != telnet::dont_opt &&
-                                         c != telnet::iac &&
-                                         c != telnet::will_opt &&
-                                         c != telnet::wont_opt; }),
+                                         c != '\n'; }),
                  buffer.end());
 
     t->inbuf += buffer;
 
-    // Process any telnet control codes
-    process_iac(t);
     if (t->server_size_echo)
     {
       write_to_descriptor(t->descriptor, buffer);

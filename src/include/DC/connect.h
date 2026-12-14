@@ -1,12 +1,18 @@
 #pragma once
 #include <qbytearray.h>
 #include <qhostaddress.h>
+#include <qjsonobject.h>
+#include <qjsonvalue.h>
+#include <qhash.h>
+#include <qmap.h>
 #include <qlist.h>
 #include <qmap.h>
 #include <qstring.h>
 #include <qtypes.h>
 #include <stdint.h>
 #include <time.h>
+#include <array>
+#include <optional>
 #include <queue>
 #include <string>
 
@@ -161,8 +167,21 @@ public:
   bool color = {};
   bool server_size_echo = false;
   bool allowColor = 1;
+  bool gmcp = false;
+  QString gmcp_client = {};
+  QString gmcp_client_version = {};
+  QStringList gmcp_supports = {};
+
+  static constexpr char TELNET_OPTION_GMCP = '\xC9';
+  static constexpr qsizetype MAX_SUBNEGOTIATION_LENGTH = 4096;
 
   void send(QString txt);
+  QByteArray parseTelnet(const QByteArray &raw);
+  bool supportsGMCP(QString package) const;
+  void sendGMCP(QString package, QJsonObject data = {});
+  void updateGMCP(void);
+  void sendGMCPValue(QString package, const QJsonValue &data);
+  void sendGMCPWrongDir(int direction);
 
   QHostAddress getPeerAddress(void)
   {
@@ -227,8 +246,41 @@ public:
   }
 
 private:
+  enum class telnet_state_t
+  {
+    Data,
+    Command,
+    Option,
+    Subnegotiation,
+    SubnegotiationCommand
+  };
+
+  void handleTelnetOption(char verb, char option);
+  void handleGMCP(const QByteArray &message);
+  void resetGMCP(void);
+  void updateGMCPCached(const QString &package, const QJsonValue &data);
+  void updateGMCPVitals(void);
+  void updateGMCPRoom(void);
+  void updateGMCPCharacter(void);
+  void updateGMCPItems(void);
+  void updateGMCPRoomPlayers(void);
+  void updateGMCPGroup(void);
+  QMap<QString, QMap<QString, qint64>> gmcpSkills(void) const;
+  void sendGMCPSkills(const QJsonObject &request);
+
   QHostAddress peer_address_ = {};
   uint16_t peer_port_ = {};
+  telnet_state_t telnet_state_ = telnet_state_t::Data;
+  char telnet_verb_ = {};
+  QByteArray subnegotiation_ = {};
+  std::optional<std::array<qint64, 8>> gmcp_vitals_ = {};
+  std::optional<std::array<qint64, 3>> gmcp_room_ = {};
+  QHash<QString, QJsonValue> gmcp_sent_ = {};
+  quint64 gmcp_pass_ = {};
+  std::optional<size_t> gmcp_inventory_ = {};
+  std::optional<size_t> gmcp_room_items_ = {};
+  std::optional<QMap<QString, QString>> gmcp_room_players_ = {};
+  qint64 gmcp_room_players_room_ = {};
 };
 
 class Sockets

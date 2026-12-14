@@ -81,6 +81,8 @@ void send_info(const char *messg);
 bool is_multi(CharacterPtr ch);
 void telnet_ga(Connection *d);
 void telnet_sga(Connection *d);
+void telnet_gmcp(Connection *d);
+void gmcp_channel(Character *to, const QString &channel, Character *talker, const QString &text);
 void telnet_echo_off(class Connection *d);
 void telnet_echo_on(class Connection *d);
 void update_bard_singing(void);
