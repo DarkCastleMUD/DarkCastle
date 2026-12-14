@@ -5,10 +5,10 @@
 #include <qtmetamacros.h>
 #include <QThread>
 
-// Create RSA host key with: ssh-keygen -t rsa -f ssh_host_rsa_key
+// Create RSA host key with: ssh-keygen -t ed25519 -f ssh_host_ed25519_key
 // Place resulting two files in lib/
 
-namespace SSH
+namespace DC_SSH
 {
 
   class SSH : public QObject

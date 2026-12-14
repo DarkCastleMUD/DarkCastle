@@ -546,7 +546,7 @@ public:
   special_function_list_t obj_non_combat_functions;
   special_function_list_t obj_combat_functions;
   free_list_t free_list;
-  SSH::SSH ssh;
+  DC_SSH::SSH ssh;
   fd_set input_set = {};
   fd_set output_set = {};
   fd_set exc_set = {};
