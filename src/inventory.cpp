@@ -479,8 +479,7 @@ int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
       if (CAN_SEE_OBJ(ch, obj_object) && !ch->isImmortalPlayer())
       {
         // Don't bother checking this if item is gold coins.
-        if ((IS_CARRYING_N(ch) + 1) > CAN_CARRY_N(ch) &&
-            !(GET_ITEM_TYPE(obj_object) == ITEM_MONEY && !DC::getInstance()->obj_index.contains(obj_object->vnum_) && !ch->isImmortalPlayer()))
+        if (GET_ITEM_TYPE(obj_object) != ITEM_MONEY && (IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) && !ch->isImmortalPlayer())
         {
           sprintf(buffer, "%s : You can't carry that many items.\n", qPrintable(fname(obj_object->Name())));
           ch->send(buffer);
@@ -553,8 +552,7 @@ int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
       {
         ch->send(QStringLiteral("The %1 appears to be SPECIAL. Only its rightful owner can take it.\n").arg(obj_object->short_description));
       }
-      else if ((IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) &&
-               !(GET_ITEM_TYPE(obj_object) == ITEM_MONEY && !DC::getInstance()->obj_index.contains(obj_object->vnum_) && !ch->isImmortalPlayer()))
+      else if (GET_ITEM_TYPE(obj_object) != ITEM_MONEY && (IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) && !ch->isImmortalPlayer())
       {
         sprintf(buffer, "%s : You can't carry that many items.\n", qPrintable(fname(obj_object->Name())));
         ch->send(buffer);
@@ -858,8 +856,7 @@ int do_get(CharacterPtr ch, const char *argument, cmd_t cmd)
             fail = true;
           }
 
-          else if ((IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) &&
-                   !(GET_ITEM_TYPE(obj_object) == ITEM_MONEY && !DC::getInstance()->obj_index.contains(obj_object->vnum_) && !ch->isImmortalPlayer()))
+          else if (GET_ITEM_TYPE(obj_object) != ITEM_MONEY && (IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) && !ch->isImmortalPlayer())
           {
             sprintf(buffer, "%s : You can't carry that many items.\n", qPrintable(fname(obj_object->Name())));
             ch->send(buffer);
