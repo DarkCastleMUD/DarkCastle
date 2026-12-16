@@ -534,7 +534,8 @@ public:
   static const QList<class spell_info_type> spell_info;
 
   Connection *descriptor_list = {}; /* master desc list */
-  server_descriptor_list_t server_descriptor_list;
+  server_descriptor_list_t telnet_server_descriptor_list;
+  server_descriptor_list_t ssh_server_descriptor_list;
   client_descriptor_list_t client_descriptor_list;
   character_list_t character_list;
   death_list_t death_list;

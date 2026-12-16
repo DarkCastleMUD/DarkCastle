@@ -234,8 +234,8 @@ int DC::write_hotboot_file(void)
       logentry(QStringLiteral("Hotboot failed, unable to open hotboot file."), 0, DC::LogChannel::LOG_MISC);
       return 0;
     }
-    // for_each(dc.server_descriptor_list.begin(), dc.server_descriptor_list.end(), [fp](server_descriptor_list_i i)
-    for_each(server_descriptor_list.begin(), server_descriptor_list.end(), [&fp](const int &fd)
+    // for_each(dc.telnet_server_descriptor_list.begin(), dc.telnet_server_descriptor_list.end(), [fp](server_descriptor_list_i i)
+    for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [&fp](const int &fd)
              { dc_fprintf(fp, "%d\n", fd); });
 
     for (Connection *d = descriptor_list; d; d = sd)
@@ -342,7 +342,7 @@ int DC::load_hotboot_descs(void)
              int fd;
             out >> fd;
             //qDebug("Read %d for port %d", fd, port);
-            server_descriptor_list.insert(fd); });
+            telnet_server_descriptor_list.insert(fd); });
 
     while (!out.atEnd())
     {
@@ -480,7 +480,7 @@ void DC::init_game(void)
                int listen_fd = init_socket(port);
                if (listen_fd >= 0)
                {
-                 server_descriptor_list.insert(listen_fd);
+                 telnet_server_descriptor_list.insert(listen_fd);
                }
                else
                {
@@ -529,7 +529,7 @@ void DC::init_game(void)
     close_socket(DC::getInstance()->descriptor_list);
   }
 
-  for_each(server_descriptor_list.begin(), server_descriptor_list.end(), [](const int &fd)
+  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [](const int &fd)
            {
              logf(0, DC::LogChannel::LOG_MISC, "Closing fd %d.", fd);
              CLOSE_SOCKET(fd); });
@@ -658,7 +658,7 @@ void DC::game_loop(void)
 
   maxdesc = 0;
   fd_set &input_set = this->input_set;
-  for_each(server_descriptor_list.begin(), server_descriptor_list.end(), [&input_set, &maxdesc](const int &fd)
+  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [&input_set, &maxdesc](const int &fd)
            {
                FD_SET(fd, &input_set);
                if (fd > maxdesc)
@@ -687,7 +687,7 @@ void DC::game_loop(void)
   }
 
   // If new connection waiting, accept it
-  for_each(server_descriptor_list.begin(), server_descriptor_list.end(), [this, &input_set](const int &fd)
+  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [this, &input_set](const int &fd)
            {
                if (FD_ISSET(fd, &input_set))
                {
