@@ -857,9 +857,21 @@ void update_flags(CharacterPtr vict)
 
   if (isSet(vict->combat, COMBAT_ORC_BLOODLUST2))
   {
-    REMOVE_BIT(vict->combat, COMBAT_ORC_BLOODLUST2);
-    vict->sendln("Your bloodlust fades.");
-    act("$n's bloodlust fades.", vict, 0, 0, TO_ROOM, 0);
+    if (isSet(vict->combat, COMBAT_BERSERK))
+    {
+      if (!isSet(vict->combat, COMBAT_ORC_BLOODLUST_INSATIABLE))
+      {
+        SET_BIT(vict->combat, COMBAT_ORC_BLOODLUST_INSATIABLE);
+        vict->sendln("Your bloodlust is insatiable!");
+      }
+    }
+    else
+    {
+      REMOVE_BIT(vict->combat, COMBAT_ORC_BLOODLUST2);
+      REMOVE_BIT(vict->combat, COMBAT_ORC_BLOODLUST_INSATIABLE);
+      vict->sendln("Your bloodlust fades.");
+      act("$n's bloodlust fades.", vict, 0, 0, TO_ROOM, 0);
+    }
   }
 
   if (isSet(vict->combat, COMBAT_ORC_BLOODLUST1))
@@ -4314,6 +4326,7 @@ void stop_fighting(CharacterPtr ch, int clearlag)
   {
     REMOVE_BIT(ch->combat, COMBAT_ORC_BLOODLUST2);
   }
+  REMOVE_BIT(ch->combat, COMBAT_ORC_BLOODLUST_INSATIABLE);
   if (isSet(ch->combat, COMBAT_VITAL_STRIKE))
     REMOVE_BIT(ch->combat, COMBAT_VITAL_STRIKE);
   if (isSet(ch->combat, COMBAT_BLADESHIELD1))

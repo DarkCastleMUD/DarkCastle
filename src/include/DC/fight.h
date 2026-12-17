@@ -131,6 +131,7 @@ void remove_active_potato(CharacterPtr vict);
 #define COMBAT_CRUSH_BLOW 1 << 22
 #define COMBAT_ATTACKER 1 << 23
 #define COMBAT_CRUSH_BLOW2 1 << 24
+#define COMBAT_ORC_BLOODLUST_INSATIABLE 1 << 25
 
 #define DAMAGE_TYPE_PHYSICAL 0
 #define DAMAGE_TYPE_MAGIC 1
