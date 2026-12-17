@@ -381,8 +381,8 @@ inline const short IS_ANONYMOUS(CharacterPtr ch)
 #define CAN_GO(ch, door) (EXIT(ch, door) && (EXIT(ch, door)->to_room != DC::NOWHERE) && (EXIT(ch, door)->to_room != DC::NOWHERE) && !isSet(EXIT(ch, door)->exit_info, EX_CLOSED))
 
 #define GET_ALIGNMENT(ch) ((ch)->alignment)
-#define IS_GOOD(ch) (GET_ALIGNMENT(ch) >= 350)
-#define IS_EVIL(ch) (GET_ALIGNMENT(ch) <= -350)
+#define IS_GOOD(ch) (GET_ALIGNMENT(ch) > 350)
+#define IS_EVIL(ch) (GET_ALIGNMENT(ch) < -350)
 #define IS_NEUTRAL(ch) (!IS_GOOD(ch) && !IS_EVIL(ch))
 #define IS_SINGING(ch) (!((ch)->songs.empty()))
 

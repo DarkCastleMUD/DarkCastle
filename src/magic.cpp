@@ -2952,9 +2952,9 @@ int spell_full_heal(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectP
     return ReturnValue::eFAILURE;
 
   healamount = 10 * (skill / 2 + 5) + getRealSpellDamage(ch);
-  if (GET_ALIGNMENT(ch) < -349)
+  if (IS_EVIL(ch))
     healamount -= 2 * (skill / 2 + 5);
-  else if (GET_ALIGNMENT(ch) > 349)
+  else if (IS_GOOD(ch))
     healamount += (skill / 2 + 5);
 
   healamount = number(healamount - (healamount / 10), healamount + (healamount / 10));

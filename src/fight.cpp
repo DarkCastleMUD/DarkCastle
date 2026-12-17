@@ -4719,11 +4719,11 @@ void make_dust(CharacterPtr ch)
   return;
 }
 
-int alignment_value(int val)
+int alignment_value(CharacterPtr ch)
 {
-  if (val >= 350)
+  if (IS_GOOD(ch))
     return 1;
-  if (val <= -350)
+  if (IS_EVIL(ch))
     return -1;
   return 0;
 }
@@ -4751,7 +4751,7 @@ void change_alignment(CharacterPtr ch, CharacterPtr victim)
   GET_ALIGNMENT(ch) -= change;
   GET_ALIGNMENT(ch) = MIN(1000, MAX((-1000), GET_ALIGNMENT(ch)));
 
-  if (change != alignment_value(GET_ALIGNMENT(ch)))
+  if (change != alignment_value(ch))
     zap_eq_check(ch);
 }
 
