@@ -337,8 +337,8 @@ int DC::load_hotboot_descs(void)
     logmisc(QStringLiteral("Hotboot, reloading characters."));
 
     QTextStream out(&hotboot_file);
-    for_each(cf.ports.begin(), cf.ports.end(), [this, &out](in_port_t &port)
-             {
+    std::for_each(cf.telnet_ports.begin(), cf.telnet_ports.end(), [this, &out](in_port_t &port)
+                  {
              int fd;
             out >> fd;
             //qDebug("Read %d for port %d", fd, port);
@@ -474,17 +474,30 @@ void DC::init_game(void)
     logverbose(QStringLiteral("Hotboot failed.  Starting regular sockets."));
     logverbose(QStringLiteral("Opening mother connections."));
 
-    for_each(cf.ports.begin(), cf.ports.end(), [this](in_port_t &port)
-             {
-               logf(0, DC::LogChannel::LOG_MISC, "Opening port %d.", port);
-               int listen_fd = init_socket(port);
+    std::for_each(cf.telnet_ports.begin(), cf.telnet_ports.end(), [this](in_port_t &port)
+                  {
+               logf(0, DC::LogChannel::LOG_MISC, "Opening telnet port %d.", port);
+               auto listen_fd = init_socket(port);
                if (listen_fd >= 0)
                {
                  telnet_server_descriptor_list.insert(listen_fd);
                }
                else
                {
-                 logf(0, DC::LogChannel::LOG_MISC, "Error opening port %d.", port);
+                 logf(0, DC::LogChannel::LOG_MISC, "Error opening telnet port %d.", port);
+               } });
+
+    std::for_each(cf.ssh_ports.begin(), cf.ssh_ports.end(), [this](in_port_t &port)
+                  {
+               logf(0, DC::LogChannel::LOG_MISC, "Opening SSH port %d.", port);
+               auto listen_fd = init_socket(port);
+               if (listen_fd >= 0)
+               {
+                 ssh_server_descriptor_list.insert(listen_fd);
+               }
+               else
+               {
+                 logf(0, DC::LogChannel::LOG_MISC, "Error opening SSH port %d.", port);
                } });
   }
 
@@ -642,7 +655,8 @@ void DC::game_loop(void)
   QString comm = {};
   char buf[128] = {};
   class Connection *d = {};
-  int maxdesc = {};
+  int telnet_maxdesc = {};
+  int ssh_maxdesc = {};
   int aliased = false;
 
   /* The Main Loop.  The Big Cheese.  The Top Dog.  The Head Honcho.  The.. */
@@ -652,31 +666,32 @@ void DC::game_loop(void)
 
   selfpurge = false;
   // Set up the input, output, and exception sets for select().
-  FD_ZERO(&input_set);
-  FD_ZERO(&output_set);
-  FD_ZERO(&exc_set);
+  FD_ZERO(&telnet_readfds);
+  FD_ZERO(&telnet_writefds);
+  FD_ZERO(&telnet_exceptfds);
+  FD_ZERO(&ssh_readfds);
+  FD_ZERO(&ssh_writefds);
+  FD_ZERO(&ssh_exceptfds);
 
-  maxdesc = 0;
-  fd_set &input_set = this->input_set;
-  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [&input_set, &maxdesc](const int &fd)
+  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [&](const int &fd)
            {
-               FD_SET(fd, &input_set);
-               if (fd > maxdesc)
+               FD_SET(fd, &telnet_readfds);
+               if (fd > telnet_maxdesc)
                {
-                 maxdesc = fd;
+                 telnet_maxdesc = fd;
                } });
 
   for (d = descriptor_list; d; d = d->next)
   {
-    if (d->descriptor > maxdesc)
-      maxdesc = d->descriptor;
-    FD_SET(d->descriptor, &input_set);
-    FD_SET(d->descriptor, &output_set);
-    FD_SET(d->descriptor, &exc_set);
+    if (d->descriptor > telnet_maxdesc)
+      telnet_maxdesc = d->descriptor;
+    FD_SET(d->descriptor, &telnet_readfds);
+    FD_SET(d->descriptor, &telnet_writefds);
+    FD_SET(d->descriptor, &telnet_exceptfds);
   }
 
   // poll (without blocking) for new input, output, and exceptions
-  if (select(maxdesc + 1, &input_set, &output_set, &exc_set, &null_time) < 0)
+  if (select(telnet_maxdesc + 1, &telnet_readfds, &telnet_writefds, &telnet_exceptfds, &null_time) < 0)
   {
     int save_errno = errno;
     perror("game_loop : select : poll");
@@ -687,9 +702,9 @@ void DC::game_loop(void)
   }
 
   // If new connection waiting, accept it
-  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [this, &input_set](const int &fd)
+  for_each(telnet_server_descriptor_list.begin(), telnet_server_descriptor_list.end(), [&](const int &fd)
            {
-               if (FD_ISSET(fd, &input_set))
+               if (FD_ISSET(fd, &telnet_readfds))
                {
                  new_descriptor(fd);
                } });
@@ -698,10 +713,10 @@ void DC::game_loop(void)
   for (d = descriptor_list; d; d = next_d)
   {
     next_d = d->next;
-    if (FD_ISSET(d->descriptor, &exc_set))
+    if (FD_ISSET(d->descriptor, &telnet_exceptfds))
     {
-      FD_CLR(d->descriptor, &input_set);
-      FD_CLR(d->descriptor, &output_set);
+      FD_CLR(d->descriptor, &telnet_readfds);
+      FD_CLR(d->descriptor, &telnet_writefds);
       close_socket(d);
     }
   }
@@ -712,7 +727,7 @@ void DC::game_loop(void)
     next_d = d->next;
 
     const auto idle_seconds = d->idle_time / DC::PASSES_PER_SEC;
-    if (FD_ISSET(d->descriptor, &input_set))
+    if (FD_ISSET(d->descriptor, &telnet_readfds))
     {
       if (process_input(d) < 0)
       {
@@ -882,7 +897,7 @@ void DC::game_loop(void)
   {
     next_d = d->next;
     d->updateGMCP();
-    if ((FD_ISSET(d->descriptor, &output_set) && !d->output.isEmpty()) || d->prompt_mode)
+    if ((FD_ISSET(d->descriptor, &telnet_writefds) && !d->output.isEmpty()) || d->prompt_mode)
       if (d->process_output() < 0)
         close_socket(d);
     // else
@@ -907,7 +922,6 @@ void DC::game_loop_init(void)
 {
   null_time.tv_sec = 0;
   null_time.tv_usec = 0;
-  FD_ZERO(&null_set);
   init_heartbeat();
 
   gettimeofday(&last_time_, nullptr);

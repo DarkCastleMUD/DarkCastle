@@ -13,7 +13,8 @@
 
 #include "DC/DC.h"
 
-uint16_t DFLT_PORT = 6667, DFLT_PORT2 = 6666, DFLT_PORT3 = 4000, DFLT_PORT4 = 6669;
+uint16_t DFLT_TELNET_PORT = 6666;
+uint16_t DFLT_SSH_PORT = 6622;
 
 DC::config parse_arguments(int argc, char **argv);
 
@@ -29,13 +30,14 @@ int main(int argc, char **argv)
   logentry(QStringLiteral("Executable: %1 Version: %2 Build date: %3").arg(argv[0]).arg(DC::getBuildVersion()).arg(DC::getBuildTime()));
 
   // If no ports specified then set default ports
-  if (dcastle.cf.ports.size() == 0)
+  if (dcastle.cf.telnet_ports.isEmpty())
   {
-    dcastle.cf.ports.push_back(DFLT_PORT);
-    dcastle.cf.ports.push_back(DFLT_PORT2);
+    dcastle.cf.telnet_ports.push_back(DFLT_TELNET_PORT);
     dcastle.cf.allow_multi = true;
-    dcastle.cf.ports.push_back(DFLT_PORT3);
-    dcastle.cf.ports.push_back(DFLT_PORT4);
+  }
+  if (dcastle.cf.ssh_ports.isEmpty())
+  {
+    dcastle.cf.ssh_ports.push_back(DFLT_SSH_PORT);
   }
 
   logentry(QStringLiteral("Using %1 as data directory.").arg(dcastle.cf.library_directory));
@@ -89,7 +91,7 @@ DC::config parse_arguments(int argc, char **argv)
       break;
     case 'p':
       port = atoi(optarg);
-      cf.ports.push_back(port);
+      cf.telnet_ports.push_back(port);
       if (port == 6666)
       {
         cf.allow_multi = true;
@@ -108,10 +110,7 @@ DC::config parse_arguments(int argc, char **argv)
       break;
     case 'b': // Buildin' port.
       cf.bport = 1;
-      cf.ports.push_back(7000);
-      cf.ports.push_back(7001);
-      cf.ports.push_back(7002);
-      cf.ports.push_back(7003);
+      cf.telnet_ports.push_back(7000);
       break;
     case 'd':
       cf.library_directory = optarg;

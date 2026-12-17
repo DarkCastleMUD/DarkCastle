@@ -47,18 +47,18 @@ namespace DC_SSH
       logf(0, DC::LogChannel::LOG_BUG, "ssh_bind_options_set SSH_BIND_OPTIONS_BINDPORT returned %d", rc);
     }
 
-    unsigned int bindport = 6922;
-    if (auto rc = ssh_bind_options_set(sshbind, ssh_bind_options_e::SSH_BIND_OPTIONS_BINDPORT, &bindport) < 0)
-    {
-      logf(0, DC::LogChannel::LOG_BUG, "ssh_bind_options_set SSH_BIND_OPTIONS_BINDPORT returned %d", rc);
-    }
+    // unsigned int bindport = 6922;
+    // if (auto rc = ssh_bind_options_set(sshbind, ssh_bind_options_e::SSH_BIND_OPTIONS_BINDPORT, &bindport) < 0)
+    //{
+    //   logf(0, DC::LogChannel::LOG_BUG, "ssh_bind_options_set SSH_BIND_OPTIONS_BINDPORT returned %d", rc);
+    // }
 
-    ssh_bind_set_blocking(sshbind, false);
-
-    if (auto rc = ssh_bind_listen(sshbind) < 0)
-    {
-      logf(0, DC::LogChannel::LOG_BUG, "ssh_bind_listen returned %d", rc);
-    }
+    // ssh_bind_set_blocking(sshbind, false);
+    //
+    // if (auto rc = ssh_bind_listen(sshbind) < 0)
+    //{
+    //  logf(0, DC::LogChannel::LOG_BUG, "ssh_bind_listen returned %d", rc);
+    //}
   }
 
   int SSH::poll(void)

@@ -337,14 +337,10 @@ void save_clans(void)
   }
   dc_fprintf(fl, "~\n");
 
-  in_port_t port1 = 0;
-  if (DC::getInstance()->cf.ports.size() > 0)
-  {
-    port1 = DC::getInstance()->cf.ports[0];
-  }
+  auto telnet_port1 = DC::getInstance()->cf.telnet_ports.value(0);
 
   std::stringstream ssbuffer;
-  ssbuffer << HTDOCS_DIR << port1 << "/" << WEBCLANSLIST_FILE;
+  ssbuffer << HTDOCS_DIR << telnet_port1 << "/" << WEBCLANSLIST_FILE;
   if (!(fl = dc_fopen(ssbuffer.str().c_str(), "w")))
   {
     logf(0, DC::LogChannel::LOG_MISC, "Unable to open web clan file \'%s\' for writing.\n", ssbuffer.str().c_str());

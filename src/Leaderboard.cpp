@@ -524,14 +524,10 @@ void Leaderboard::check(void)
 
   write_file(LEADERBOARD_FILE);
 
-  in_port_t port1 = 0;
-  if (DC::getInstance()->cf.ports.size() > 0)
-  {
-    port1 = DC::getInstance()->cf.ports[0];
-  }
+  auto telnet_port1 = DC::getInstance()->cf.telnet_ports.value(0);
 
   std::stringstream ssbuffer;
-  ssbuffer << HTDOCS_DIR << port1 << "/" << LEADERBOARD_FILE;
+  ssbuffer << HTDOCS_DIR << telnet_port1 << "/" << LEADERBOARD_FILE;
   write_file(ssbuffer);
 
   for (i = 0; i < 5; i++)
@@ -1057,14 +1053,10 @@ void Leaderboard::check_offline(void)
 
   write_file(LEADERBOARD_FILE);
 
-  in_port_t port1 = 0;
-  if (DC::getInstance()->cf.ports.size() > 0)
-  {
-    port1 = DC::getInstance()->cf.ports[0];
-  }
+  auto telnet_port1 = DC::getInstance()->cf.telnet_ports.value(0);
 
   std::stringstream ssbuffer;
-  ssbuffer << HTDOCS_DIR << port1 << "/" << LEADERBOARD_FILE;
+  ssbuffer << HTDOCS_DIR << telnet_port1 << "/" << LEADERBOARD_FILE;
   write_file(ssbuffer);
 
   for (i = 0; i < 5; i++)

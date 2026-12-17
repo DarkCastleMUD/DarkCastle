@@ -145,14 +145,18 @@ using namespace Qt::StringLiterals;
 using special_function = int (*)(CharacterPtr, ObjectPtr, cmd_t, const char *, CharacterPtr);
 
 typedef std::set<CharacterPtr> character_list_t;
+typedef std::set<CharacterPtr>::iterator character_list_i;
+
 typedef std::set<ObjectPtr> obj_list_t;
 typedef std::set<int> client_descriptor_list_t;
+typedef client_descriptor_list_t::iterator client_descriptor_list_i;
+
 typedef std::set<int> server_descriptor_list_t;
-typedef std::vector<in_port_t> port_list_t;
-typedef std::set<CharacterPtr>::iterator character_list_i;
-typedef std::set<int>::iterator client_descriptor_list_i;
-typedef std::set<int>::iterator server_descriptor_list_i;
-typedef std::vector<in_port_t>::iterator port_list_i;
+typedef server_descriptor_list_t::iterator server_descriptor_list_i;
+
+typedef QList<in_port_t> port_list_t;
+typedef port_list_t::iterator port_list_i;
+
 typedef std::unordered_map<CharacterPtr, Trace> death_list_t;
 typedef std::unordered_map<CharacterPtr, Trace> free_list_t;
 typedef quint64 zone_t;
@@ -405,7 +409,8 @@ public:
     int argc_{};
     char **argv_{};
     bool sql = true;
-    port_list_t ports;
+    port_list_t telnet_ports;
+    port_list_t ssh_ports;
     bool allow_imp_password = false;
     bool verbose_mode = false;
     bool test_mobs = false;
@@ -548,10 +553,12 @@ public:
   special_function_list_t obj_combat_functions;
   free_list_t free_list;
   DC_SSH::SSH ssh;
-  fd_set input_set = {};
-  fd_set output_set = {};
-  fd_set exc_set = {};
-  fd_set null_set = {};
+  fd_set telnet_readfds = {};
+  fd_set telnet_writefds = {};
+  fd_set telnet_exceptfds = {};
+  fd_set ssh_readfds = {};
+  fd_set ssh_writefds = {};
+  fd_set ssh_exceptfds = {};
   zones_t zones = {};
   QHash<room_t, Room> rooms;
   class World world = World(this);

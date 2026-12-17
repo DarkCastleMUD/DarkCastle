@@ -807,14 +807,10 @@ void DC::update_wizlist(CharacterPtr ch)
 
   write_wizlist("../lib/wizlist.txt");
 
-  in_port_t port1 = 0;
-  if (cf.ports.size() > 0)
-  {
-    port1 = cf.ports[0];
-  }
+  auto telnet_port1 = DC::getInstance()->cf.telnet_ports.value(0);
 
   std::stringstream ssbuffer;
-  ssbuffer << HTDOCS_DIR << port1 << "/wizlist.txt";
+  ssbuffer << HTDOCS_DIR << telnet_port1 << "/wizlist.txt";
   write_wizlist(ssbuffer.str().c_str());
 }
 
