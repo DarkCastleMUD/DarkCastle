@@ -1391,7 +1391,7 @@ const char *calc_color_align(int align)
     return BOLD YELLOW;
   if (align <= 299)
     return BOLD GREY;
-  if (align <= 349)
+  if (align <= 350)
     return BOLD YELLOW;
   return BOLD GREEN;
 }

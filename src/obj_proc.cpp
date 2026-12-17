@@ -402,7 +402,7 @@ int dawnsword(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Charac
     return ReturnValue::eFAILURE;
   if (str_cmp(arg, " liberate me ab inferis"))
     return ReturnValue::eFAILURE;
-  if (GET_ALIGNMENT(ch) < 350)
+  if (!IS_GOOD(ch))
   {
     ch->sendln("Dawn refuses your impure prayer.");
     return ReturnValue::eSUCCESS;
@@ -426,7 +426,7 @@ int dawnsword(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Charac
   {
     if (v == ch)
       continue;
-    if (GET_ALIGNMENT(v) >= 350)
+    if (IS_GOOD(v))
     {
       act("$n whispers a quiet prayer and a glorious flash of holy light explodes from their weapon!", ch, 0, v, TO_VICT, 0);
       continue;
@@ -535,7 +535,7 @@ int lilithring(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Chara
     act("$N's soul is too powerful for you to command.", ch, 0, victim, TO_CHAR, 0);
     return ReturnValue::eSUCCESS;
   }
-  if (GET_ALIGNMENT(ch) > -350)
+  if (!IS_EVIL(ch))
   {
     ch->sendln("Your soul is too pure for such an unclean act.");
     return ReturnValue::eSUCCESS;
@@ -1607,7 +1607,7 @@ int durendal(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
     ch->sendln("Your plea goes unanswered. Durendal slumbers.");
     return ReturnValue::eSUCCESS;
   }
-  if (GET_ALIGNMENT(ch) < 350)
+  if (!IS_GOOD(ch))
   {
     ch->sendln("Your soul is impure. Durendel ignores your contrition.");
     return ReturnValue::eSUCCESS;
@@ -1624,7 +1624,7 @@ int durendal(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
   for (v = DC::getInstance()->world[ch->in_room].people; v; v = vn)
   {
     vn = v->next_in_room;
-    if (GET_ALIGNMENT(v) > -350 || ARE_GROUPED(ch, v))
+    if (!IS_EVIL(v) || ARE_GROUPED(ch, v))
     {
       continue;
     }

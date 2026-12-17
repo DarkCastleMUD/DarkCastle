@@ -497,11 +497,11 @@ void DC::mobile_activity(void)
             }
 
             if (ISSET(ch->mobdata->actflags, ACT_AGGR_EVIL) &&
-                GET_ALIGNMENT(tmp_ch) <= -350)
+                IS_EVIL(tmp_ch))
             {
               if (i == 1)
               {
-                if (GET_ALIGNMENT(ch) <= -350)
+                if (IS_EVIL(ch))
                   act("$n screams 'Get outta here, freak!'", ch, 0, 0, TO_ROOM, 0);
                 else
                   act("$n screams 'May truth and justice prevail!'", ch, 0, 0, TO_ROOM, 0);
@@ -523,11 +523,11 @@ void DC::mobile_activity(void)
             }
 
             if (ISSET(ch->mobdata->actflags, ACT_AGGR_GOOD) &&
-                GET_ALIGNMENT(tmp_ch) >= 350)
+                IS_GOOD(tmp_ch))
             {
               if (i == 1)
               {
-                if (GET_ALIGNMENT(ch) >= 350)
+                if (IS_GOOD(ch))
                   act("$n screams 'I'm afraid I cannot let you trespass onto these grounds!'", ch, 0, 0, TO_ROOM, 0);
                 else
                   act("$n screams 'The forces of evil shall crush your goodness!'", ch, 0, 0, TO_ROOM, 0);
@@ -548,8 +548,7 @@ void DC::mobile_activity(void)
             }
 
             if (ISSET(ch->mobdata->actflags, ACT_AGGR_NEUT) &&
-                GET_ALIGNMENT(tmp_ch) > -350 &&
-                GET_ALIGNMENT(tmp_ch) < 350)
+                IS_NEUTRAL(tmp_ch))
             {
               if (i == 0)
                 act("$n screams 'Pick a side, neutral dog!'", ch, 0, 0, TO_ROOM, 0);

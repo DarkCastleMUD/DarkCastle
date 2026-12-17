@@ -938,7 +938,7 @@ command_return_t Character::do_tell(QStringList arguments, cmd_t cmd)
     }
     else
     {
-      buf = fmt::format("$2$B%s can't hear anything right now.$R", GET_SHORT(vict)).c_str();
+      buf = fmt::format("$2$B{} can't hear anything right now.$R", GET_SHORT(vict)).c_str();
       act(buf, this, 0, 0, TO_CHAR, STAYHIDE);
     }
   }

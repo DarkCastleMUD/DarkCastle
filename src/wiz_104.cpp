@@ -1377,11 +1377,11 @@ int do_show(CharacterPtr ch, const char *argument, cmd_t cmd)
           continue;
       if (align)
       {
-        if (align == 1 && DC::getInstance()->mob_index[nr].mob->alignment < 350)
+        if (align == 1 && !IS_GOOD(DC::getInstance()->mob_index[nr].mob))
           continue;
-        else if (align == 2 && (DC::getInstance()->mob_index[nr].mob->alignment < -350 || DC::getInstance()->mob_index[nr].mob->alignment > 350))
+        else if (align == 2 && !IS_NEUTRAL(DC::getInstance()->mob_index[nr].mob))
           continue;
-        else if (align == 3 && DC::getInstance()->mob_index[nr].mob->alignment > -350)
+        else if (align == 3 && !IS_EVIL(DC::getInstance()->mob_index[nr].mob))
           continue;
       }
       if (immune)
