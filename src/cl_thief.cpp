@@ -859,9 +859,15 @@ int do_steal(CharacterPtr ch, const char *argument, cmd_t cmd)
   if (ch->isNonPlayer())
     return ReturnValue::eFAILURE;
 
-  if ((ch->getLevel() < (victim->getLevel() - 19)))
+  if (ch->getLevel() + 19 < victim->getLevel())
   {
     ch->sendln("That person is far too experienced for you to steal from.");
+    return ReturnValue::eFAILURE;
+  }
+
+  if (victim->isPlayer() && victim->getLevel() <= 19)
+  {
+    ch->sendln("That person is too low level, you don't want to tarnish your reputation!");
     return ReturnValue::eFAILURE;
   }
 
@@ -903,7 +909,7 @@ int do_steal(CharacterPtr ch, const char *argument, cmd_t cmd)
   if (!charge_moves(ch, SKILL_STEAL))
     return ReturnValue::eSUCCESS;
 
-  WAIT_STATE(ch, 12); /* It takes TIME to steal */
+  WAIT_STATE(ch, DC::PULSE_VIOLENCE * 1.5); /* It takes TIME to steal */
 
   //  if(GET_POS(victim) <= position_t::SLEEPING &&
   //   GET_POS(victim) != position_t::STUNNED)
@@ -1305,13 +1311,13 @@ int do_pocket(CharacterPtr ch, const char *argument, cmd_t cmd)
     return ReturnValue::eFAILURE;
   }
 
-  if ((ch->getLevel() < (victim->getLevel() - 19)))
+  if (ch->getLevel() + 19 < victim->getLevel())
   {
     ch->sendln("That person is far too experienced to steal from.");
     return ReturnValue::eFAILURE;
   }
 
-  if (victim->isPlayer() && ((victim->getLevel() + 20) < ch->getLevel()))
+  if (victim->isPlayer() && (victim->getLevel() <= 19 || (victim->getLevel() + 20) < ch->getLevel()))
   {
     ch->sendln("That person is too low level, you don't want to tarnish your reputation!");
     return ReturnValue::eFAILURE;
@@ -1361,7 +1367,7 @@ int do_pocket(CharacterPtr ch, const char *argument, cmd_t cmd)
   if (!charge_moves(ch, SKILL_POCKET))
     return ReturnValue::eSUCCESS;
 
-  WAIT_STATE(ch, 20); /* It takes TIME to steal */
+  WAIT_STATE(ch, DC::PULSE_VIOLENCE * 1.5); /* It takes TIME to steal */
 
   //    ch->skill_increase_check(SKILL_POCKET, ch->has_skill(SKILL_POCKET),SKILL_INCREASE_MEDIUM);
 
