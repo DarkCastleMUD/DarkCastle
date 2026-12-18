@@ -2138,7 +2138,7 @@ int do_showhunt(CharacterPtr ch, const char *arg, cmd_t cmd)
       }
 
       itemsleft++;
-      ch->send(u"%1| %2  "_s.arg(buf).arg(hi->mobname, 35));
+      ch->send(u"%1| %2  "_s.arg(buf).arg(hi->mobname, -35));
 
       if ((itemsleft % 2) == 0)
       {
