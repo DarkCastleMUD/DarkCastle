@@ -4868,6 +4868,9 @@ int do_rsave(CharacterPtr ch, const char *arg, cmd_t cmd)
   }
 
   const auto &it = do_find_file_list(ch, DC::getInstance()->world_file_list, ch->in_room);
+  if (it == DC::getInstance()->world_file_list.end())
+    return ReturnValue::eFAILURE;
+
   const auto &curr = *it;
   if (!isSet(curr->flags, WORLD_FILE_MODIFIED))
   {
