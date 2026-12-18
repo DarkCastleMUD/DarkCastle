@@ -1003,9 +1003,7 @@ void Character::save_char_obj(void)
       (obj_to_store(carrying, this, fpsave, -1)) &&
       (store_worn_eq(this, fpsave)))
   {
-    char log_buf[MAX_STRING_LENGTH] = {};
-    sprintf(log_buf, "mv -f %s %s", strsave, name);
-    system(log_buf);
+    rename(strsave, name);
   }
   else
   {
