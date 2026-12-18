@@ -175,13 +175,23 @@ command_return_t Character::command_interpreter(QString pcomm, bool procced)
   {
     if (fighting)
     {
-      sendln("You've gone BERSERK! Beat them down, Beat them!! Rrrrrraaaaaagghh!!");
-      return logcmd.setReturn(ReturnValue::eFAILURE, "berserk");
+      auto berserk_words = pcomm.split(' ', Qt::SkipEmptyParts);
+      auto berserk_command = DC::getInstance()->CMD_.find(berserk_words.value(0).toLower());
+      if (!berserk_command.has_value() ||
+          (berserk_command->getName() != u"crazedassault"_s &&
+           (berserk_command->getName() != u"innate"_s || berserk_words.value(1).compare(u"bloodlust"_s, Qt::CaseInsensitive) != 0)))
+      {
+        sendln("You've gone BERSERK! Beat them down, Beat them!! Rrrrrraaaaaagghh!!");
+        return logcmd.setReturn(ReturnValue::eFAILURE, "berserk");
+      }
     }
-    REMOVE_BIT(combat, COMBAT_BERSERK);
-    act("$n settles down.", this, 0, 0, TO_ROOM, 0);
-    act("You settle down.", this, 0, 0, TO_CHAR, 0);
-    GET_AC(this) -= 30;
+    else
+    {
+      REMOVE_BIT(combat, COMBAT_BERSERK);
+      act("$n settles down.", this, 0, 0, TO_ROOM, 0);
+      act("You settle down.", this, 0, 0, TO_CHAR, 0);
+      GET_AC(this) -= 30;
+    }
   }
 
   // Strip initial spaces OR tab characters and parse command word.

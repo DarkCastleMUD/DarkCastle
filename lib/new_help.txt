@@ -450,6 +450,9 @@ they can deal for a short duration of time.
 
 This innate skill is only useable once per day.
 
+Bloodlust can be used while berserk, and while berserk it will not
+fade until the fight is over.
+
 Syntax:   innate bloodlust
 #
 ~
@@ -1437,6 +1440,8 @@ L: 1
 E:
 By invoking this skill, the barbarian will find that his ability to
 hit things has significantly improved for a brief period of time.
+
+Crazedassault can be used while berserk.
 
 Syntax:   crazedassault
 #
@@ -6083,6 +6088,9 @@ while the barbarian will inflict massive amounts of damage on the enemy,
 their AC will have 30 points added to it, thereby making them easier to
 hit.  In additon, *no* other commands can be typed while in this state of
 rage, and this makes it very dangerous.
+
+The only exceptions are crazedassault and the orc's innate bloodlust,
+both of which can still be used while berserk.
 
 Syntax:   berserk <target>
           berserk (when in combat)
