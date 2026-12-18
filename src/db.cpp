@@ -1387,9 +1387,6 @@ room_t DC::read_one_room(QTextStream &fl, world_file_list_itemPtr world_file_lis
       /* extra description field */
       else if (ch == 'E')
       {
-        // strip off the \n after the E
-        if (fread_char(fl) != '\n')
-          fl.seek(-1);
         auto keyword = fread_qstring(fl);
         auto description = fread_qstring(fl);
 
