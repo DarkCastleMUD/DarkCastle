@@ -392,13 +392,13 @@ int spell_drown(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr o
   set_cantquit(ch, victim);
 
   /* Drown BINGO Effect */
-  if (skill > 80 && number(1, 100) == 1 && !victim->isImmortalPlayer())
+  if (skill > 80 && number(1, 100) == 1 && !victim->isImmortalPlayer() && !isSet(victim->immune, ISR_WATER))
   {
-    dam = victim->getHP() * 5 + 20;
+    dam = 9999999;
     victim->sendln(QStringLiteral("You are torn apart by the force of %1's watery blast and are killed instantly!").arg(ch->getName()));
     act("$N is torn apart by the force of $n's watery blast and killed instantly!", ch, 0, victim, TO_ROOM, NOTVICT);
     act("$N is torn apart by the force of your watery blast and killed instantly!", ch, 0, victim, TO_CHAR, 0);
-    return ch->getDC()->damage(ch, victim, dam, TYPE_WATER, SPELL_DROWN);
+    return ch->getDC()->damage(ch, victim, dam, TYPE_UNDEFINED, SPELL_DROWN);
   }
 
   return ch->getDC()->damage(ch, victim, 265, TYPE_WATER, SPELL_DROWN, weap_spell);
@@ -521,11 +521,20 @@ int spell_meteor_swarm(uint8_t level, CharacterPtr ch, CharacterPtr victim, Obje
   set_cantquit(ch, victim);
   dam = 600;
   int retval;
+  int32_t get_weapon_bit(int weapon_type);
+  int dtype = (level > 200) ? (TYPE_HIT + level - 200) : TYPE_MAGIC;
 
-  if (level > 200)
-    retval = ch->getDC()->damage(ch, victim, dam, TYPE_HIT + level - 200, SPELL_METEOR_SWARM, weap_spell);
-  else
-    retval = ch->getDC()->damage(ch, victim, dam, TYPE_MAGIC, SPELL_METEOR_SWARM, weap_spell);
+  retval = ch->getDC()->damage(ch, victim, dam, dtype, SPELL_METEOR_SWARM, weap_spell);
+
+  if (!SOMEONE_DIED(retval) && !obj && skill > 80 && ch->in_room == victim->in_room &&
+      !isSet(retval, ReturnValue::eEXTRA_VALUE) && !isSet(retval, ReturnValue::eEXTRA_VAL2) &&
+      number(1, 100) == 1 && !victim->isImmortalPlayer() && !isSet(victim->immune, get_weapon_bit(dtype)))
+  {
+    act("Where $N was standing there is now a smoking crater and a faint smell of regret.", ch, 0, victim, TO_ROOM, NOTVICT);
+    act("The last thing you see is a very large rock with your name on it. Literally. It's engraved.", ch, 0, victim, TO_VICT, 0);
+    act("Your final meteor doesn't so much hit $N as replace $M with a smoking crater.", ch, 0, victim, TO_CHAR, 0);
+    return ch->getDC()->damage(ch, victim, 9999999, TYPE_UNDEFINED, SPELL_METEOR_SWARM);
+  }
 
   /* Spellcraft Effect */
   if (!SOMEONE_DIED(retval) && spellcraft(ch, SPELL_METEOR_SWARM) && !number(0, 9))
@@ -1651,7 +1660,19 @@ int spell_power_harm(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
   else
     dam = 330;
 
-  return ch->getDC()->damage(ch, victim, dam, TYPE_MAGIC, SPELL_POWER_HARM, weap_spell);
+  int retval = ch->getDC()->damage(ch, victim, dam, TYPE_MAGIC, SPELL_POWER_HARM, weap_spell);
+
+  if (!SOMEONE_DIED(retval) && !obj && skill > 80 && ch->in_room == victim->in_room &&
+      !isSet(retval, ReturnValue::eEXTRA_VALUE) && !isSet(retval, ReturnValue::eEXTRA_VAL2) &&
+      number(1, 100) == 1 && !victim->isImmortalPlayer() && !isSet(victim->immune, ISR_MAGIC))
+  {
+    act("$n's transcendent thaumaturgy rends $N's soul asunder!", ch, 0, victim, TO_ROOM, NOTVICT);
+    act("Your very soul is split asunder as $n's deity deracinates you!", ch, 0, victim, TO_VICT, 0);
+    act("Your focus finds a fissure in the soul of $N and splits it asunder!", ch, 0, victim, TO_CHAR, 0);
+    return ch->getDC()->damage(ch, victim, 9999999, TYPE_UNDEFINED, SPELL_POWER_HARM);
+  }
+
+  return retval;
 }
 
 /* DIVINE FURY */
@@ -11386,7 +11407,7 @@ int cast_creeping_death(uint8_t level, CharacterPtr ch, const char *arg, int typ
       GET_MANA(ch) = 0;
   }
 
-  retval = ch->getDC()->damage(ch, victim, dam, TYPE_PHYSICAL_MAGIC, SPELL_CREEPING_DEATH);
+  retval = ch->getDC()->damage(ch, victim, dam, TYPE_POISON, SPELL_CREEPING_DEATH);
   if (SOMEONE_DIED(retval))
     return retval;
 
@@ -11435,7 +11456,7 @@ int cast_creeping_death(uint8_t level, CharacterPtr ch, const char *arg, int typ
 
   if (bingo > 0)
   {
-    if (number(1, 100) <= bingo && !victim->isImmortalPlayer())
+    if (number(1, 100) <= bingo && !victim->isImmortalPlayer() && !isSet(victim->immune, ISR_POISON))
     {
       dam = 9999999;
       send_to_char("The insects are crawling in your mouth, out of your eyes, "

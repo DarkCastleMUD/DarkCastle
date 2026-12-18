@@ -1980,6 +1980,9 @@ bool is_bingo(int dam, int weapon_type, int attacktype)
   case SKILL_BACKSTAB:
   case SKILL_SONG_WHISTLE_SHARP:
   case SPELL_CREEPING_DEATH:
+  case SPELL_METEOR_SWARM:
+  case SPELL_DROWN:
+  case SPELL_POWER_HARM:
     if (dam == 9999999)
       return true;
     break;
@@ -2184,7 +2187,7 @@ int DC::damage(CharacterPtr ch, CharacterPtr victim, int dam, int weapon_type, i
 
   learned = victim->has_skill(SKILL_MAGIC_RESIST);
   int save = 0;
-  if (!imm)
+  if (!imm && attacktype != SPELL_CREEPING_DEATH)
     switch (weapon_type)
     {
     case TYPE_FIRE:
@@ -5107,6 +5110,19 @@ int do_skewer(CharacterPtr ch, CharacterPtr vict, int dam, int wt, int wt2, int 
 
   if (number(0, 100) < 25)
   {
+    if (GET_POS(vict) != position_t::DEAD && number(0, 4999) == 1)
+    { /* tiny chance of instakill */
+      vict->setHP(-1, ch);
+      ch->sendln("You impale your weapon through your opponent's chest!");
+      act("$n's weapon blows through your chest sending your entrails flying for yards behind you.  Everything goes black...", ch, 0, vict, TO_VICT, 0);
+      act("$n's weapon rips through $N's chest sending gore and entrails flying for yards!\n", ch, 0, vict, NOTVICT, 0);
+      // duplicate message   act("$n is DEAD!!", vict, 0, 0, TO_ROOM, INVIS_NULL);
+      vict->sendln("You have been SKEWERED!!\n");
+      ch->getDC()->damage(ch, vict, 9999999, TYPE_UNDEFINED, SKILL_SKEWER, weapon);
+      //      update_pos(vict);
+      return ReturnValue::eSUCCESS | ReturnValue::eVICT_DIED;
+    }
+
     if (check_dodge(ch, vict, type, false))
     {
       act("$n dodges $N's skewer!!", vict, nullptr, ch, TO_ROOM, NOTVICT);
@@ -5137,19 +5153,6 @@ int do_skewer(CharacterPtr ch, CharacterPtr vict, int dam, int wt, int wt2, int 
     // vict->removeHP(damadd);
     update_pos(vict);
     inform_victim(ch, vict, damadd);
-
-    if (GET_POS(vict) != position_t::DEAD && number(0, 4999) == 1)
-    { /* tiny chance of instakill */
-      vict->setHP(-1, ch);
-      ch->sendln("You impale your weapon through your opponent's chest!");
-      act("$n's weapon blows through your chest sending your entrails flying for yards behind you.  Everything goes black...", ch, 0, vict, TO_VICT, 0);
-      act("$n's weapon rips through $N's chest sending gore and entrails flying for yards!\n", ch, 0, vict, NOTVICT, 0);
-      // duplicate message   act("$n is DEAD!!", vict, 0, 0, TO_ROOM, INVIS_NULL);
-      vict->sendln("You have been SKEWERED!!\n");
-      ch->getDC()->damage(ch, vict, 9999999, TYPE_UNDEFINED, SKILL_SKEWER, weapon);
-      //      update_pos(vict);
-      return ReturnValue::eSUCCESS | ReturnValue::eVICT_DIED;
-    }
     return debug_retval(ch, vict, retval);
   }
   // if they're still here the skewer missed
