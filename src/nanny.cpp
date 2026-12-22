@@ -1774,7 +1774,7 @@ void DC::nanny(class Connection *d, QString arg)
         clan_login(ch);
 
       act("$n has entered the game.", ch, 0, 0, TO_ROOM, INVIS_NULL);
-      if (!GET_SHORT_ONLY(ch).isEmpty())
+      if (GET_SHORT_ONLY(ch).isEmpty())
         GET_SHORT_ONLY(ch) = GET_NAME(ch);
       DC::getInstance()->update_wizlist(ch);
       ch->check_maxes(); // Check skill maxes.
