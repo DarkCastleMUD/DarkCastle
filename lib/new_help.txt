@@ -17244,30 +17244,14 @@ BLOODSUCKER
 VAMPIRIC TOUCH, SOUL DRAIN, ANTI-PALADIN, HEAL
 L: 1
 E:
-This spell leeches the life force out of all beings in the room.  The
-lost hit points will be added to your hit points. Of course, a side effect
-is that all the mobs in the room will now call for your head and attack
-you.
+This spell leeches the life force out of all beings in the room that
+are not in your group, dealing poison damage to each of them.  Of course,
+a side effect is that all the mobs in the room will now call for your head
+and attack you.
 
-This life force is one of the most basic forces of energy there is.
-The more there is of it, the more resistance there is to having it
-sucked out of you.
-
-When more than one being is together in the same place, their life
-forces combine to make each of them more resistant to having the
-life force sucked out of them.  The more beings that are together
-in the same place, the more they are resistant to sucking.
-
-Due to the nature of one life force trying to suck another, these
-life forces are in opposition.  So the life force of the one doing
-the sucking does not add to the life force of the ones being sucked.
-However, companions of the sucker can not keep their own life force
-from adding to the life force of the victims.
-
-Although the sucker will never actually suck life from his companions,
-the companions will still help make the victims more resistant to the
-sucking.  They can't help it, their life force is one of the most basic
-energy forms known.
+You are healed for half of the damage actually dealt, to a maximum of 400
+hit points per casting.  Victims that resist or shrug off the damage give
+back less, and those immune to poison give nothing at all.
 
 Syntax:   cast 'life leech'
 #

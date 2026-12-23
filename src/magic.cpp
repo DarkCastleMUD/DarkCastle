@@ -1059,7 +1059,7 @@ int spell_earthquake(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
 
 int spell_life_leech(uint8_t level, CharacterPtr ch, CharacterPtr victim, ObjectPtr obj, int skill)
 {
-  int dam, retval = ReturnValue::eSUCCESS;
+  int dam, drained = 0, retval = ReturnValue::eSUCCESS;
   int weap_spell = obj ? WEAR_WIELD : 0;
   CharacterPtr tmp_victim;
   CharacterPtr temp;
@@ -1086,22 +1086,20 @@ int spell_life_leech(uint8_t level, CharacterPtr ch, CharacterPtr victim, Object
     {
       //		dam = max / o;
       dam = 150;
-      int adam = dam_percent(skill, dam);
-      if (isSet(tmp_victim->immune, ISR_POISON))
-        adam = 0;
+      int hp_before = tmp_victim->getHP();
+      int dam_retval = ch->getDC()->damage(ch, tmp_victim, dam, TYPE_POISON, SPELL_LIFE_LEECH, weap_spell);
+      retval &= dam_retval;
 
-      if (GET_HIT(tmp_victim) < adam)
-      {
-        ch->addHP(GET_HIT(tmp_victim) * 0.3);
-      }
-      else
-      {
-        ch->addHP(adam * 0.3);
-      }
+      if (isSet(dam_retval, ReturnValue::eCH_DIED))
+        return dam_retval;
 
-      retval &= ch->getDC()->damage(ch, tmp_victim, dam, TYPE_POISON, SPELL_LIFE_LEECH, weap_spell);
+      int hp_lost = isSet(dam_retval, ReturnValue::eVICT_DIED) ? hp_before : hp_before - tmp_victim->getHP();
+      if (hp_lost > 0)
+        drained += hp_lost;
     }
   }
+  if (drained > 0)
+    ch->addHP(MIN(400, drained / 2));
   return retval;
 }
 
