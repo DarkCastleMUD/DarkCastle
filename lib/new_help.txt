@@ -9646,9 +9646,8 @@ L: 1
 E:
 This uppity song will galvanize the bard's group towards the current
 battle. As their pace quickens, each group member will receive one
-additional attack with their primary weapon every few rounds. The
-effect of this song is more powerful than the mage's haste spell,
-and the monk's similar ki ability.
+additional attack with their primary weapon most rounds, the same
+effect as the mage's haste spell and the monk's similar ki ability.
 
 Note: The bard singing this is not affected.
 

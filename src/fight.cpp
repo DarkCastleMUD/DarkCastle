@@ -689,14 +689,11 @@ int attack(CharacterPtr ch, CharacterPtr vict, int type, int weapon)
 
     if (IS_AFFECTED(ch, AFF_HASTE))
     {
-      if (ch->affected_by_spell(SPELL_HASTE)) // spell is 33%
-        chance = 33;
-      else
-        chance = 66; // eq/bard is 66%
+      chance = 75;
       if ((ch->equipment[WEAR_WIELD] && DC::getInstance()->obj_index[ch->equipment[WEAR_WIELD]->vnum_].vnum() == 586) ||
           (ch->equipment[WEAR_SECOND_WIELD] && DC::getInstance()->obj_index[ch->equipment[WEAR_SECOND_WIELD]->vnum_].vnum() == 586))
         chance = 101;
-      if (chance > number(1, 100))
+      if (chance >= number(1, 100))
       {
         result = one_hit(ch, vict, type, FIRST);
         if (SOMEONE_DIED(result))
@@ -761,15 +758,12 @@ int attack(CharacterPtr ch, CharacterPtr vict, int type, int weapon)
     }
     if (IS_AFFECTED(ch, AFF_HASTE))
     {
-      if (ch->affected_by_spell(SPELL_HASTE)) // spell is 33%
-        chance = 33;
-      else
-        chance = 66; // eq/bard is 66%
+      chance = 75;
       if ((ch->equipment[WEAR_WIELD] && DC::getInstance()->obj_index[ch->equipment[WEAR_WIELD]->vnum_].vnum() == 586) ||
           (ch->equipment[WEAR_SECOND_WIELD] && DC::getInstance()->obj_index[ch->equipment[WEAR_SECOND_WIELD]->vnum_].vnum() == 586))
         chance = 101;
 
-      if (chance > number(1, 100))
+      if (chance >= number(1, 100))
       {
         result = one_hit(ch, vict, type, FIRST);
         if (SOMEONE_DIED(result))
