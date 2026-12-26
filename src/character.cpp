@@ -1036,6 +1036,11 @@ QString Character::parse_prompt_variable(QString variable, PromptVariableType ty
     if (isPlayer())
       value = QString::number(player->last_mob_edit);
   }
+  else if (variable == "wizinvis")
+  {
+    if (isPlayer())
+      value = QString::number(player->wizinvis);
+  }
   else if (variable == "weather")
   {
     extern char *sky_look[];
