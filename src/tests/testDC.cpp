@@ -1807,7 +1807,11 @@ private slots:
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%w"), "\u001B[32m4560\u001B[0m\u001B[37m "); // %w
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%x"), "0 ");                                 // %x
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%y"), "excellent condition ");               // %y
-    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%z"), " ");                                  // %z
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%z"), "0 ");                                 // %z
+    p1->player->wizinvis = 105;
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%z"), "105 ");
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%{wizinvis}"), "105 ");
+    p1->player->wizinvis = 0;
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%{"), "%{ ");                                // %{
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%|"), "%| ");                                // %|
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%}"), "%} ");                                // %}
