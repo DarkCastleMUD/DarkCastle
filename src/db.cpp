@@ -5171,12 +5171,6 @@ void free_char(CharacterPtr ch, Trace trace)
   }
   else if (ch->mobdata != nullptr)
   {
-    if (ch->mobdata->vnum_ &&
-        DC::getInstance()->mob_index.contains(ch->mobdata->vnum_) &&
-        DC::getInstance()->mob_index[ch->mobdata->vnum_].qty > 0)
-    {
-      DC::getInstance()->mob_index[ch->mobdata->vnum_].qty--;
-    }
     remove_memory(ch, 'f');
     remove_memory(ch, 'h');
     while (ch->mobdata->mpact)
