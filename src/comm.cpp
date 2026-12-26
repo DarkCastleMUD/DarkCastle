@@ -2235,6 +2235,40 @@ void Connection::updateGMCPItems(void)
     return entry;
   };
 
+  struct ItemList
+  {
+    QList<QJsonObject> entries;
+    QList<qint64> counts;
+    QHash<QString, qsizetype> index;
+
+    void add(const QString &key, const std::function<QJsonObject()> &make)
+    {
+      if (const auto found = index.constFind(key); found != index.cend())
+        counts[*found]++;
+      else if (entries.size() < MAX_GMCP_ITEMS)
+      {
+        index[key] = entries.size();
+        entries += make();
+        counts += 1;
+      }
+    }
+    void add(ObjectPtr obj, const std::function<QJsonObject()> &make)
+    {
+      add(u"%1 %2"_s.arg(obj->vnum_).arg(obj->short_description), make);
+    }
+    QJsonArray toJson(void)
+    {
+      QJsonArray list;
+      for (qsizetype i = 0; i < entries.size(); ++i)
+      {
+        if (counts[i] > 1)
+          entries[i][u"count"_s] = counts[i];
+        list += entries[i];
+      }
+      return list;
+    }
+  };
+
   size_t inventory = qHashMulti(0, blind);
   for (auto obj = ch->carrying; obj; obj = obj->next_content)
     inventory = qHashMulti(inventory, reinterpret_cast<quintptr>(obj));
@@ -2244,14 +2278,16 @@ void Connection::updateGMCPItems(void)
   if (gmcp_inventory_ != inventory)
   {
     gmcp_inventory_ = inventory;
-    QJsonArray items;
+    ItemList items;
     for (const auto obj : ch->equipment)
       if (obj && CAN_SEE_OBJ(ch, obj))
-        items += item(obj, true);
+        items.add(u"worn %1"_s.arg(items.entries.size()), [&]()
+                  { return item(obj, true); });
     for (auto obj = ch->carrying; obj; obj = obj->next_content)
       if (CAN_SEE_OBJ(ch, obj))
-        items += item(obj, false);
-    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"inv"_s}, {u"items"_s, items}});
+        items.add(obj, [&]()
+                  { return item(obj, false); });
+    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"inv"_s}, {u"items"_s, items.toJson()}});
   }
 
   auto &room = DC::getInstance()->world[ch->in_room];
@@ -2265,17 +2301,19 @@ void Connection::updateGMCPItems(void)
   if (gmcp_room_items_ != room_items)
   {
     gmcp_room_items_ = room_items;
-    QJsonArray items;
+    ItemList items;
     if (AWAKE(ch))
     {
       for (auto obj = room.contents; obj; obj = obj->next_content)
         if (CAN_SEE_OBJ(ch, obj))
-          items += item(obj, false);
+          items.add(obj, [&]()
+                    { return item(obj, false); });
       for (auto mob = room.people; mob; mob = mob->next_in_room)
         if (mob != ch && mob->isNonPlayer() && CAN_SEE(ch, mob, true))
-          items += QJsonObject{{u"name"_s, gmcp_plain(QString(GET_SHORT(mob)))}, {u"attrib"_s, u"m"_s}};
+          items.add(u"mob %1"_s.arg(QString(GET_SHORT(mob))), [&]()
+                    { return QJsonObject{{u"name"_s, gmcp_plain(QString(GET_SHORT(mob)))}, {u"attrib"_s, u"m"_s}}; });
     }
-    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"room"_s}, {u"items"_s, items}});
+    sendGMCP(u"Char.Items.List"_s, {{u"location"_s, u"room"_s}, {u"items"_s, items.toJson()}});
   }
 }
 
