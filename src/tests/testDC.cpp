@@ -1259,6 +1259,29 @@ private slots:
     ok = false;
     QCOMPARE(DC::getInstance()->getObjectVNUM(obj, nullptr), DC::getInstance()->obj_index[1].vnum());
   }
+  void test_mob_count_after_extract()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    const vnum_t vnum = 3081;
+    QVERIFY(dc.mob_index.contains(vnum));
+    const auto start = countMobsInWorld(vnum);
+
+    auto first = dc.clone_mobile(vnum);
+    auto second = dc.clone_mobile(vnum);
+    char_to_room(first, 3014);
+    char_to_room(second, 3014);
+    QCOMPARE(countMobsInWorld(vnum), start + 2);
+
+    extract_char(first, true);
+    QCOMPARE(countMobsInWorld(vnum), start + 1);
+    dc.removeDead();
+    QCOMPARE(countMobsInWorld(vnum), start + 1);
+  }
   void test_blackjack()
   {
     DC::config cf;
