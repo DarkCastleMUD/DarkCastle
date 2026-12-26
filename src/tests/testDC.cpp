@@ -2173,6 +2173,33 @@ private slots:
     for (auto pass = 0; pass < 30; pass++)
       conn.updateGMCP();
     QCOMPARE(sent_all(), sb + "Char.Items.List {\"items\":[],\"location\":\"inv\"}" + se);
+
+    {
+      ch->player->holyLite = true;
+      QList<ObjectPtr> objects;
+      for (auto i = 0; i < 3; i++)
+      {
+        objects += clone_object(1);
+        QVERIFY(obj_to_room(objects.last(), ch->in_room));
+      }
+      for (auto pass = 0; pass < 30; pass++)
+        conn.updateGMCP();
+      const auto list = payload(sent_all(), "Char.Items.List");
+      QCOMPARE(list[QStringLiteral("location")].toString(), QStringLiteral("room"));
+      QList<QJsonObject> grouped;
+      for (const auto &entry : list[QStringLiteral("items")].toArray())
+        if (entry[QStringLiteral("id")].toInteger() == 1)
+          grouped += entry.toObject();
+      QCOMPARE(grouped.size(), 1);
+      QCOMPARE(grouped.first()[QStringLiteral("count")].toInt(), 3);
+      for (const auto &obj : objects)
+        extract_obj(obj);
+      ch->player->holyLite = false;
+      for (auto pass = 0; pass < 30; pass++)
+        conn.updateGMCP();
+      sent_all();
+    }
+
     conn.parseTelnet(sb + "Core.Supports.Set [\"Char.Vitals 1\"]" + se);
     conn.updateGMCP();
     QVERIFY(sent().startsWith(sb + "Char.Vitals {"));

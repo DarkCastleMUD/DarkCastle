@@ -174,6 +174,7 @@ public:
 
   static constexpr char TELNET_OPTION_GMCP = '\xC9';
   static constexpr qsizetype MAX_SUBNEGOTIATION_LENGTH = 4096;
+  static constexpr qsizetype MAX_GMCP_ITEMS = 250;
 
   void send(QString txt);
   QByteArray parseTelnet(const QByteArray &raw);
