@@ -174,6 +174,11 @@ public:
 
   static constexpr char TELNET_OPTION_GMCP = '\xC9';
   static constexpr qsizetype MAX_SUBNEGOTIATION_LENGTH = 4096;
+  static constexpr qsizetype MAX_PENDING_OUTPUT = 1024 * 1024;
+  static constexpr qsizetype MAX_GMCP_ITEMS = 250;
+
+  ssize_t writeOutput(QByteArray txt);
+  ssize_t flushOutput(void);
 
   void send(QString txt);
   QByteArray parseTelnet(const QByteArray &raw);
@@ -273,6 +278,7 @@ private:
   telnet_state_t telnet_state_ = telnet_state_t::Data;
   char telnet_verb_ = {};
   QByteArray subnegotiation_ = {};
+  QByteArray pending_output_ = {};
   std::optional<std::array<qint64, 8>> gmcp_vitals_ = {};
   std::optional<std::array<qint64, 3>> gmcp_room_ = {};
   QHash<QString, QJsonValue> gmcp_sent_ = {};
