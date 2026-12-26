@@ -732,8 +732,12 @@ command_return_t do_wiz(CharacterPtr ch, std::string argument, cmd_t cmd)
         imp_history.pop();
     }
 
+    const QString channel = cmd == cmd_t::IMMORT ? QStringLiteral("immort") : QStringLiteral("impchan");
+    const QString text = QString::fromStdString(buf1);
+
     send_to_char(buf1.c_str(), ch);
     ansi_color(NTEXT, ch);
+    gmcp_channel(ch, channel, ch, text);
 
     for (i = DC::getInstance()->descriptor_list; i; i = i->next)
     {
@@ -745,6 +749,7 @@ command_return_t do_wiz(CharacterPtr ch, std::string argument, cmd_t cmd)
         if (STATE(i) == Connection::states::PLAYING)
         {
           send_to_char(buf1.c_str(), i->character);
+          gmcp_channel(i->character, channel, ch, text);
         }
         else
         {

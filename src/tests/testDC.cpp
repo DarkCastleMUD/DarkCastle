@@ -2076,6 +2076,96 @@ private slots:
     gmcp_channel(ch, QStringLiteral("gossip"), ch, QStringLiteral("$5$BYou gossip 'hi'$R"));
     QCOMPARE(sent_all(), sb + "Comm.Channel.Text {\"channel\":\"gossip\",\"talker\":\"Testgmcp\",\"text\":\"You gossip 'hi'\"}" + se);
 
+    int mortal_fds[2];
+    QCOMPARE(pipe(mortal_fds), 0);
+    QCOMPARE(fcntl(mortal_fds[0], F_SETFL, O_NONBLOCK), 0);
+    auto mortal_sent_all = [&mortal_fds]()
+    {
+      QByteArray all;
+      char buffer[1024] = {};
+      for (auto bytes_read = read(mortal_fds[0], buffer, sizeof(buffer)); bytes_read > 0; bytes_read = read(mortal_fds[0], buffer, sizeof(buffer)))
+        all += QByteArray(buffer, bytes_read);
+      return all;
+    };
+
+    Connection mortal_conn;
+    mortal_conn.descriptor = mortal_fds[1];
+    mortal_conn.parseTelnet(QByteArrayLiteral("\xFF\xFD\xC9") + sb + "Core.Supports.Set [\"Comm 1\"]" + se);
+    QVERIFY(mortal_conn.supportsGMCP(QStringLiteral("Comm.Channel.Text")));
+    auto mortal = new Character(&dc);
+    mortal->setName(QStringLiteral("Testmortal"));
+    mortal->player = new Player;
+    mortal->setType(Character::Type::Player);
+    mortal->setLevel(IMMORTAL - 1);
+    mortal->desc = &mortal_conn;
+    mortal_conn.character = mortal;
+    QCOMPARE(move_char(mortal, 3014), ReturnValue::eSUCCESS);
+
+    auto speaker = new Character(&dc);
+    speaker->setName(QStringLiteral("Testimm"));
+    speaker->player = new Player;
+    speaker->setType(Character::Type::Player);
+    speaker->setLevel(IMMORTAL);
+    speaker->skills[COMMAND_IMP_CHAN].skillnum = COMMAND_IMP_CHAN;
+    speaker->skills[COMMAND_IMP_CHAN].learned = 1;
+    QCOMPARE(move_char(speaker, 3014), ReturnValue::eSUCCESS);
+
+    ch->setLevel(IMMORTAL);
+    dc.descriptor_list = &conn;
+    conn.next = &mortal_conn;
+    sent_all();
+    mortal_sent_all();
+
+    do_wiz(speaker, "hello", cmd_t::IMMORT);
+    all = sent_all();
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("channel")].toString(), QStringLiteral("immort"));
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("text")].toString(), QStringLiteral("Testimm: hello"));
+    QCOMPARE(mortal_sent_all(), QByteArray());
+
+    do_wiz(ch, "mine", cmd_t::IMMORT);
+    all = sent_all();
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("channel")].toString(), QStringLiteral("immort"));
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("text")].toString(), QStringLiteral("Testgmcp: mine"));
+    QCOMPARE(mortal_sent_all(), QByteArray());
+
+    do_wiz(speaker, "secret", cmd_t::IMPCHAN);
+    QCOMPARE(sent_all(), QByteArray());
+    QCOMPARE(mortal_sent_all(), QByteArray());
+
+    for (auto pass = 0; pass < 30; pass++)
+    {
+      conn.updateGMCP();
+      mortal_conn.updateGMCP();
+    }
+    QCOMPARE(payload(sent_all(), "Comm.Channel.List").array().size(), qsizetype(10));
+    auto mortal_all = mortal_sent_all();
+    QCOMPARE(payload(mortal_all, "Comm.Channel.List").array().size(), qsizetype(9));
+    QVERIFY(!mortal_all.contains("immort"));
+    QVERIFY(!mortal_all.contains("impchan"));
+
+    ch->skills[COMMAND_IMP_CHAN].skillnum = COMMAND_IMP_CHAN;
+    ch->skills[COMMAND_IMP_CHAN].learned = 1;
+    do_wiz(speaker, "secret", cmd_t::IMPCHAN);
+    all = sent_all();
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("channel")].toString(), QStringLiteral("impchan"));
+    QCOMPARE(payload(all, "Comm.Channel.Text")[QStringLiteral("text")].toString(), QStringLiteral("Testimm> secret"));
+    QCOMPARE(mortal_sent_all(), QByteArray());
+
+    for (auto pass = 0; pass < 30; pass++)
+    {
+      conn.updateGMCP();
+      mortal_conn.updateGMCP();
+    }
+    QCOMPARE(payload(sent_all(), "Comm.Channel.List").array().size(), qsizetype(11));
+    QVERIFY(!mortal_sent_all().contains("impchan"));
+
+    dc.descriptor_list = nullptr;
+    conn.next = nullptr;
+    mortal_conn.character = nullptr;
+    mortal->desc = nullptr;
+    close(mortal_fds[0]);
+    close(mortal_fds[1]);
+
     conn.sendGMCPWrongDir(0);
     QCOMPARE(sent_all(), sb + "Room.WrongDir \"n\"" + se);
 

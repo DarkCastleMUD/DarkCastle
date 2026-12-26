@@ -2088,6 +2088,12 @@ void Connection::updateGMCP(void)
     QJsonArray list;
     for (const auto &channel : channels)
       list += QJsonObject{{u"name"_s, channel[0]}, {u"caption"_s, channel[1]}, {u"command"_s, channel[2]}};
+    if (character->isImmortalPlayer())
+    {
+      list += QJsonObject{{u"name"_s, u"immort"_s}, {u"caption"_s, u"Immortal"_s}, {u"command"_s, u"immort"_s}};
+      if (character->has_skill(COMMAND_IMP_CHAN))
+        list += QJsonObject{{u"name"_s, u"impchan"_s}, {u"caption"_s, u"Imp"_s}, {u"command"_s, u"impchan"_s}};
+    }
     updateGMCPCached(u"Comm.Channel.List"_s, list);
   }
 }
