@@ -2056,6 +2056,68 @@ private slots:
     for (auto pass = 0; pass < 30; pass++)
       conn.updateGMCP();
     QCOMPARE(sent_all(), sb + "Char.Items.List {\"items\":[],\"location\":\"inv\"}" + se);
+
+    {
+      ch->player->holyLite = true;
+      QList<ObjectPtr> objects;
+      for (auto i = 0; i < 3; i++)
+      {
+        objects += clone_object(1);
+        QVERIFY(obj_to_room(objects.last(), ch->in_room));
+      }
+      for (auto pass = 0; pass < 30; pass++)
+        conn.updateGMCP();
+      const auto list = payload(sent_all(), "Char.Items.List");
+      QCOMPARE(list[QStringLiteral("location")].toString(), QStringLiteral("room"));
+      QList<QJsonObject> grouped;
+      for (const auto &entry : list[QStringLiteral("items")].toArray())
+        if (entry[QStringLiteral("id")].toInteger() == 1)
+          grouped += entry.toObject();
+      QCOMPARE(grouped.size(), 1);
+      QCOMPARE(grouped.first()[QStringLiteral("count")].toInt(), 3);
+      for (const auto &obj : objects)
+        extract_obj(obj);
+      ch->player->holyLite = false;
+      for (auto pass = 0; pass < 30; pass++)
+        conn.updateGMCP();
+      sent_all();
+
+      int slow_fds[2];
+      QCOMPARE(pipe(slow_fds), 0);
+      QCOMPARE(fcntl(slow_fds[0], F_SETFL, O_NONBLOCK), 0);
+      QCOMPARE(fcntl(slow_fds[1], F_SETFL, O_NONBLOCK), 0);
+      auto drain = [&slow_fds]()
+      {
+        QByteArray data;
+        char buffer[65536];
+        for (auto bytes_read = read(slow_fds[0], buffer, sizeof(buffer)); bytes_read > 0; bytes_read = read(slow_fds[0], buffer, sizeof(buffer)))
+          data += QByteArray(buffer, bytes_read);
+        return data;
+      };
+      Connection slow;
+      slow.descriptor = slow_fds[1];
+      slow.gmcp = true;
+      slow.sendGMCP(QStringLiteral("Test.Big"), {{QStringLiteral("text"), QString(300000, u'x')}});
+      QCOMPARE(slow.writeOutput("after\n"), 0);
+      const QByteArray expected = sb + "Test.Big {\"text\":\"" + QByteArray(300000, 'x') + "\"}" + se + "after\r\n";
+      auto received = drain();
+      QVERIFY(!received.isEmpty());
+      QVERIFY(received.size() < expected.size());
+      for (auto attempt = 0; attempt < 100 && received.size() < expected.size(); attempt++)
+      {
+        QCOMPARE(slow.flushOutput(), 0);
+        received += drain();
+      }
+      QCOMPARE(received.size(), expected.size());
+      QVERIFY(received == expected);
+
+      slow.sendGMCP(QStringLiteral("Test.Huge"), {{QStringLiteral("text"), QString(Connection::MAX_PENDING_OUTPUT, u'x')}});
+      slow.sendGMCP(QStringLiteral("Test.Small"));
+      QCOMPARE(drain(), sb + "Test.Small" + se);
+      close(slow_fds[0]);
+      close(slow_fds[1]);
+    }
+
     conn.parseTelnet(sb + "Core.Supports.Set [\"Char.Vitals 1\"]" + se);
     conn.updateGMCP();
     QVERIFY(sent().startsWith(sb + "Char.Vitals {"));
