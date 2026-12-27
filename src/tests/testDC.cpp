@@ -577,6 +577,11 @@ private slots:
     QCOMPARE(conn->output, "a small mushroom has been placed in the vault.\na short sword has been placed in the vault.\na short sword has been placed in the vault.\n");
     conn->output = {};
 
+    rc = do_vault(ch, str_hsh("list"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\n   1 lb a small mushroom [Excellent] Lvl: 1\n   1 lb [2] a short sword [Excellent] Lvl: 1\n");
+    conn->output = {};
+
     rc = do_vault(ch, str_hsh("get all")); // get all
     QCOMPARE(rc, ReturnValue::eSUCCESS);
     QCOMPARE(conn->output, "a short sword has been removed from the vault.\na short sword has been removed from the vault.\na small mushroom has been removed from the vault.\n");

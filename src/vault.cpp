@@ -2169,6 +2169,8 @@ void Character::vault_list(QString owner)
     const auto &obj = o.first;
     const auto &count = o.second;
 
+    send(QStringLiteral("%1 lb ").arg(obj->obj_flags.weight, 4));
+
     if (count > 1)
     {
       send(QStringLiteral("[$5%1$R] ").arg(count));
