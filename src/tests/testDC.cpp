@@ -579,6 +579,16 @@ private slots:
 
     rc = do_vault(ch, str_hsh("list"));
     QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\na small mushroom [Excellent] Lvl: 1\n[2] a short sword [Excellent] Lvl: 1\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("list details"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\n   1 lb a small mushroom [Excellent] Lvl: 1\n   1 lb [2] a short sword [Excellent] Lvl: 1\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("list testvault details"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
     QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\n   1 lb a small mushroom [Excellent] Lvl: 1\n   1 lb [2] a short sword [Excellent] Lvl: 1\n");
     conn->output = {};
 

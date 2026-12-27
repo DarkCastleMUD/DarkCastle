@@ -259,6 +259,7 @@ void Character::vault_balance(QString owner)
 }
 
 const char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
+                          "        vault list [vault owner] details\n"
                           "        vault <put | get> <object> [vault owner]\n"
                           "        vault <deposit | withdraw> <amount>\n"
                           "        vault <access | myaccess> [name to add/remove access]\n"
@@ -294,9 +295,17 @@ int do_vault(CharacterPtr ch, const char *args, cmd_t cmd)
   // show the contents of your or someone elses vault
   if (u"list"_s.startsWith(arg1))
   {
+    bool details = false;
+    if (arg3.toLower() == "details")
+      details = true;
+    else if (arg2.toLower() == "details")
+    {
+      details = true;
+      arg2.clear();
+    }
     if (arg2.isEmpty())
       arg2 = ch->getName();
-    ch->vault_list(arg2);
+    ch->vault_list(arg2, details);
 
     // show how much gold in vault
   }
@@ -2093,7 +2102,7 @@ void sort_vault(const vault_data &vault, sorted_vault &sv)
   }
 }
 
-void Character::vault_list(QString owner)
+void Character::vault_list(QString owner, bool details)
 {
   vault_items_data *items;
   vault_data *vault;
@@ -2169,7 +2178,8 @@ void Character::vault_list(QString owner)
     const auto &obj = o.first;
     const auto &count = o.second;
 
-    send(QStringLiteral("%1 lb ").arg(obj->obj_flags.weight, 4));
+    if (details)
+      send(QStringLiteral("%1 lb ").arg(obj->obj_flags.weight, 4));
 
     if (count > 1)
     {

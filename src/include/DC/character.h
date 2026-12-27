@@ -1417,7 +1417,7 @@ public:
   void vault_stats(QString owner);
   void add_vault_access(QString name, class vault_data *vault);
   void remove_vault_access(QString name, class vault_data *vault);
-  void vault_list(QString owner);
+  void vault_list(QString owner, bool details = false);
   void load_golem_data(int golemtype);
   int mprog_greet_trigger(void);
   int mprog_can_see_trigger(CharacterPtr mob);
