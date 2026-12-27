@@ -580,7 +580,7 @@ void advance_level(CharacterPtr ch, int is_conversion)
     for (int i = 0; i <= SAVE_TYPE_MAX; i++)
       ch->saves[i]++;
 
-  ch->fillHP();
+  ch->fillHPLimit();
   GET_MANA(ch) = GET_MAX_MANA(ch);
   ch->setMove(GET_MAX_MOVE(ch));
   GET_KI(ch) = GET_MAX_KI(ch);
