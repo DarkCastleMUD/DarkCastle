@@ -1282,6 +1282,49 @@ private slots:
     dc.removeDead();
     QCOMPARE(countMobsInWorld(vnum), start + 1);
   }
+  void test_do_consent()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    auto newPlayer = [&dc](QString name)
+    {
+      auto ch = new Character(&dc);
+      ch->setName(name);
+      ch->setClass(CLASS_WARRIOR);
+      ch->player = new Player;
+      ch->setType(Character::Type::Player);
+      ch->setLevel(10);
+      ch->desc = new Connection;
+      ch->desc->descriptor = 1;
+      ch->desc->character = ch;
+      dc.character_list.insert(ch);
+      ch->do_on_login_stuff();
+      char_to_room(ch, 3001);
+      return ch;
+    };
+    auto owner = newPlayer(QStringLiteral("Testowner"));
+    auto looter = newPlayer(QStringLiteral("Testlooter"));
+    QVERIFY(looter);
+
+    auto corpse = clone_object(1);
+    QVERIFY(corpse);
+    corpse->Name(QStringLiteral("corpse Testowner pc"));
+    corpse->obj_flags.type_flag = ITEM_CONTAINER;
+    corpse->obj_flags.value[3] = 1;
+
+    QCOMPARE(do_consent(owner, "testlooter"), ReturnValue::eSUCCESS);
+    QCOMPARE(corpse->Name(), QStringLiteral("corpse Testowner pc testlooter_consent"));
+    QVERIFY(isexact(QStringLiteral("Testlooter_consent"), corpse->Name()));
+
+    // a second consent for the same player changes nothing
+    QCOMPARE(do_consent(owner, "testlooter"), ReturnValue::eSUCCESS);
+    QCOMPARE(corpse->Name(), QStringLiteral("corpse Testowner pc testlooter_consent"));
+  }
+
   void test_blackjack()
   {
     DC::config cf;
