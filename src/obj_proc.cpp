@@ -2423,6 +2423,13 @@ int pull_proc(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg, Charac
 
   switch (obj_vnum)
   {
+  case 1930: // boar's tusk in the barbarian guild
+    // open the hidden door
+    REMOVE_BIT(DC::getInstance()->world[1928].dir_option[0]->exit_info, EX_LOCKED | EX_CLOSED);
+    REMOVE_BIT(DC::getInstance()->world[1931].dir_option[2]->exit_info, EX_LOCKED | EX_CLOSED);
+    send_to_room("You hear a click, and a hidden door swings open to the north.\n", 1928, true);
+    send_to_room("You hear a click, and the door to the south swings open.\n", 1931, true);
+    break;
   case 9529: // DK lever in captain's room
     // unlock the gate
     REMOVE_BIT(DC::getInstance()->world[9531].dir_option[1]->exit_info, EX_LOCKED);

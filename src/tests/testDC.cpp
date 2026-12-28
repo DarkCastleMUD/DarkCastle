@@ -1259,6 +1259,47 @@ private slots:
     ok = false;
     QCOMPARE(DC::getInstance()->getObjectVNUM(obj, nullptr), DC::getInstance()->obj_index[1].vnum());
   }
+  void test_barbarian_guild_lever()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    auto ch = new Character(&dc);
+    ch->setName(QStringLiteral("Testpuller"));
+    ch->setClass(CLASS_BARBARIAN);
+    ch->player = new Player;
+    ch->setType(Character::Type::Player);
+    ch->setLevel(10);
+    ch->desc = new Connection;
+    ch->desc->descriptor = 1;
+    ch->desc->character = ch;
+    dc.character_list.insert(ch);
+    ch->do_on_login_stuff();
+    char_to_room(ch, 1928);
+
+    const auto zone = dc.world[1928].zone;
+    auto &north = dc.world[1928].dir_option[NORTH]->exit_info;
+    auto &south = dc.world[1931].dir_option[SOUTH]->exit_info;
+    dc.resetZone(zone);
+    QVERIFY(isSet(north, EX_LOCKED));
+    QVERIFY(isSet(north, EX_CLOSED));
+    QVERIFY(isSet(south, EX_CLOSED));
+
+    QCOMPARE(ch->command_interpreter("pull tusk"), ReturnValue::eSUCCESS);
+    QVERIFY(!isSet(north, EX_LOCKED));
+    QVERIFY(!isSet(north, EX_CLOSED));
+    QVERIFY(!isSet(south, EX_CLOSED));
+
+    // the zone reset shuts it again
+    dc.resetZone(zone);
+    QVERIFY(isSet(north, EX_LOCKED));
+    QVERIFY(isSet(north, EX_CLOSED));
+    QVERIFY(isSet(south, EX_CLOSED));
+  }
+
   void test_mob_count_after_extract()
   {
     DC::config cf;
