@@ -2102,17 +2102,6 @@ void sort_vault(const vault_data &vault, sorted_vault &sv)
   }
 }
 
-static QString vault_wear_slot(ObjectPtr obj)
-{
-  static const QList<QPair<ObjectPosition, QString>> wear_slots = {
-      {FINGER, u"finger"_s}, {NECK, u"neck"_s}, {BODY, u"body"_s}, {HEAD, u"head"_s}, {LEGS, u"legs"_s}, {FEET, u"feet"_s}, {HANDS, u"hands"_s}, {ARMS, u"arms"_s}, {SHIELD, u"shield"_s}, {ABOUT, u"about"_s}, {WAISTE, u"waist"_s}, {WRIST, u"wrist"_s}, {WIELD, u"wield"_s}, {HOLD, u"hold"_s}, {THROW, u"throw"_s}, {LIGHT_SOURCE, u"light"_s}, {FACE, u"face"_s}, {EAR, u"ear"_s}};
-
-  for (const auto &[position, name] : wear_slots)
-    if (CAN_WEAR(obj, position))
-      return name;
-  return {};
-}
-
 void Character::vault_list(QString owner, bool details)
 {
   vault_items_data *items;
@@ -2181,6 +2170,45 @@ void Character::vault_list(QString owner, bool details)
     send(QStringLiteral("%1's vault is at %2 of %3 maximum pounds and contains:\n").arg(owner).arg(vault->weight).arg(vault->size));
   }
 
+  const auto has_condition = [](ObjectPtr obj)
+  {
+    return obj->obj_flags.type_flag == ITEM_ARMOR ||
+           obj->obj_flags.type_flag == ITEM_WEAPON ||
+           obj->obj_flags.type_flag == ITEM_FIREWEAPON ||
+           obj->obj_flags.type_flag == ITEM_CONTAINER ||
+           obj->obj_flags.type_flag == ITEM_INSTRUMENT ||
+           obj->obj_flags.type_flag == ITEM_STAFF ||
+           obj->obj_flags.type_flag == ITEM_WAND ||
+           obj->obj_flags.type_flag == ITEM_LIGHT;
+  };
+  const auto entry_name = [&has_condition](ObjectPtr obj, int count)
+  {
+    QString name;
+    if (count > 1)
+      name = QStringLiteral("[$5%1$R] ").arg(count);
+    name += QStringLiteral("%1$R").arg(GET_OBJ_SHORT(obj));
+    if (has_condition(obj))
+      name += item_condition(obj);
+    return name;
+  };
+
+  const auto wear_slots = [](ObjectPtr obj)
+  {
+    return QFlagsToStrings(obj->obj_flags.wear_flags & ~ObjectPositions(TAKE));
+  };
+
+  qsizetype widest_name = 0, widest_level = 0, widest_weight = 0, widest_wear = 0;
+  if (details)
+    for (const auto &o_short_description : sv.vault_contents)
+    {
+      const auto &o = sv.vault_content_qty[o_short_description];
+      widest_name = qMax(widest_name, static_cast<qsizetype>(nocolor_strlen(entry_name(o.first, o.second))));
+      if (has_condition(o.first))
+        widest_level = qMax(widest_level, QString::number(o.first->obj_flags.eq_level).size());
+      widest_weight = qMax(widest_weight, QString::number(o.first->obj_flags.weight).size());
+      widest_wear = qMax(widest_wear, wear_slots(o.first).size());
+    }
+
   // We are showing the last item in vault first because items were inserted at the
   // front of the sv.vault_contents container
   for (const auto &o_short_description : sv.vault_contents)
@@ -2188,30 +2216,32 @@ void Character::vault_list(QString owner, bool details)
     const auto &o = sv.vault_content_qty[o_short_description];
     const auto &obj = o.first;
     const auto &count = o.second;
+    const auto name = entry_name(obj, count);
+    const auto show_vnum = getLevel() > IMMORTAL && DC::getInstance()->obj_index.contains(obj->vnum_);
+
+    send(name);
 
     if (details)
-      send(QStringLiteral("%1 lb %2 ").arg(obj->obj_flags.weight, 4).arg(vault_wear_slot(obj), -6));
-
-    if (count > 1)
     {
-      send(QStringLiteral("[$5%1$R] ").arg(count));
+      send(QString(widest_name - nocolor_strlen(name), ' '));
+      if (has_condition(obj))
+        send(QStringLiteral(" $3Lvl: %1$R").arg(obj->obj_flags.eq_level, widest_level));
+      else if (widest_level)
+        send(QString(widest_level + 6, ' '));
+      send(QStringLiteral(" $3Wt: %1$R").arg(obj->obj_flags.weight, widest_weight));
+
+      const auto wear = wear_slots(obj);
+      if (show_vnum && widest_wear)
+        send(QStringLiteral(" $3%1$R").arg(wear, -widest_wear));
+      else if (!wear.isEmpty())
+        send(QStringLiteral(" $3%1$R").arg(wear));
+    }
+    else if (has_condition(obj))
+    {
+      send(QStringLiteral(" $3Lvl: %1$R").arg(obj->obj_flags.eq_level));
     }
 
-    send(QStringLiteral("%1$R").arg(GET_OBJ_SHORT(obj)));
-
-    if (obj->obj_flags.type_flag == ITEM_ARMOR ||
-        obj->obj_flags.type_flag == ITEM_WEAPON ||
-        obj->obj_flags.type_flag == ITEM_FIREWEAPON ||
-        obj->obj_flags.type_flag == ITEM_CONTAINER ||
-        obj->obj_flags.type_flag == ITEM_INSTRUMENT ||
-        obj->obj_flags.type_flag == ITEM_STAFF ||
-        obj->obj_flags.type_flag == ITEM_WAND ||
-        obj->obj_flags.type_flag == ITEM_LIGHT)
-    {
-      send(QStringLiteral("%1 $3Lvl: %2$R").arg(item_condition(obj)).arg(obj->obj_flags.eq_level));
-    }
-
-    if (getLevel() > IMMORTAL && DC::getInstance()->obj_index.contains(obj->vnum_))
+    if (show_vnum)
     {
       send(QStringLiteral(" [%1]").arg(obj->vnum_));
     }
