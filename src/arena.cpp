@@ -139,7 +139,7 @@ auto do_joinarena(CharacterPtr ch, const char *arg, cmd_t cmd) -> int
 
   ch->setMove(GET_MAX_MOVE(ch));
   GET_MANA(ch) = GET_MAX_MANA(ch);
-  ch->fillHP();
+  ch->fillHPLimit();
   GET_KI(ch) = GET_MAX_KI(ch);
 
   act("$n disappears in a glorious flash of heroism.", ch, 0, 0, TO_ROOM, 0);

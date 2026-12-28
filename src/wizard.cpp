@@ -1585,7 +1585,7 @@ int do_restore(CharacterPtr ch, const char *argument, cmd_t cmd)
     }
 
     GET_MANA(victim) = GET_MAX_MANA(victim);
-    victim->fillHP();
+    victim->fillHPLimit();
     victim->setMove(GET_MAX_MOVE(victim));
     GET_KI(victim) = GET_MAX_KI(victim);
 
@@ -1634,7 +1634,7 @@ int do_restore(CharacterPtr ch, const char *argument, cmd_t cmd)
         victim = i->character;
 
         GET_MANA(victim) = GET_MAX_MANA(victim);
-        victim->fillHP();
+        victim->fillHPLimit();
         victim->setMove(GET_MAX_MOVE(victim));
         GET_KI(victim) = GET_MAX_KI(victim);
 
