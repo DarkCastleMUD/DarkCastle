@@ -372,5 +372,6 @@ void Connection::editor_parse_line(QString str)
       check_for_awaymsgs(character);
 
     strnew = {};
+    backstr = {};
   }
 }

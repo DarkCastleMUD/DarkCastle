@@ -1729,11 +1729,15 @@ void DC::nanny(class Connection *d, QString arg)
       if (ch->getLevel() > 0)
       {
         auto name = ch->getName();
+        auto description = ch->description; // may have been edited in this menu
         free_char(d->character, Trace("nanny Connection::states::SELECT_MENU 1"));
         d->character = {};
         ch = {};
         if (load_char_obj(d, name) == load_status_t::success)
+        {
           ch = d->character;
+          ch->description = description;
+        }
       }
 
       if (!ch)
@@ -1810,6 +1814,7 @@ void DC::nanny(class Connection *d, QString arg)
         SEND_TO_Q(ch->description, d);
       }
 
+      d->backstr = ch->description;
       d->strnew = &ch->description;
       STATE(d) = Connection::states::EXDSCR;
       break;
