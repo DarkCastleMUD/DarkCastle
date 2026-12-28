@@ -2102,6 +2102,17 @@ void sort_vault(const vault_data &vault, sorted_vault &sv)
   }
 }
 
+static QString vault_wear_slot(ObjectPtr obj)
+{
+  static const QList<QPair<ObjectPosition, QString>> wear_slots = {
+      {FINGER, u"finger"_s}, {NECK, u"neck"_s}, {BODY, u"body"_s}, {HEAD, u"head"_s}, {LEGS, u"legs"_s}, {FEET, u"feet"_s}, {HANDS, u"hands"_s}, {ARMS, u"arms"_s}, {SHIELD, u"shield"_s}, {ABOUT, u"about"_s}, {WAISTE, u"waist"_s}, {WRIST, u"wrist"_s}, {WIELD, u"wield"_s}, {HOLD, u"hold"_s}, {THROW, u"throw"_s}, {LIGHT_SOURCE, u"light"_s}, {FACE, u"face"_s}, {EAR, u"ear"_s}};
+
+  for (const auto &[position, name] : wear_slots)
+    if (CAN_WEAR(obj, position))
+      return name;
+  return {};
+}
+
 void Character::vault_list(QString owner, bool details)
 {
   vault_items_data *items;
@@ -2179,7 +2190,7 @@ void Character::vault_list(QString owner, bool details)
     const auto &count = o.second;
 
     if (details)
-      send(QStringLiteral("%1 lb ").arg(obj->obj_flags.weight, 4));
+      send(QStringLiteral("%1 lb %2 ").arg(obj->obj_flags.weight, 4).arg(vault_wear_slot(obj), -6));
 
     if (count > 1)
     {
