@@ -263,7 +263,7 @@ const char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
                           "        vault <deposit | withdraw> <amount>\n"
                           "        vault <access | myaccess> [name to add/remove access]\n"
                           "        vault log [vault owner]\n"
-                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
+                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | [ class <class> ] | ...\n";
 
 const char *imm_vault_usage = "        vault <stats> [name]\n";
 
@@ -2538,14 +2538,16 @@ int sleazy_vault_guy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
 void vault_search_usage(CharacterPtr ch)
 {
-  ch->sendln("Usage: vault search [ keyword <keyword> ] | [ level <levels> ] | ...");
+  ch->sendln("Usage: vault search [ keyword <keyword> ] | [ level <levels> ] | [ class <class> ] | ...");
   ch->sendln("keyword <keyword>  -  Single word keyword. Can be used multiple times.");
-  ch->sendln("level <levels>     -  Single object level or range of levels.\n");
+  ch->sendln("level <levels>     -  Single object level or range of levels.");
+  ch->sendln("class <class>      -  Objects usable by that class, including any-class objects.\n");
   ch->sendln("Examples:");
   ch->sendln("vault search keyword staff");
   ch->sendln("vault search level 55");
   ch->sendln("vault search keyword staff level 55.");
-  ch->sendln("vault search keyword staff level 40-60.\n");
+  ch->sendln("vault search keyword staff level 40-60.");
+  ch->sendln("vault search class warrior level 40-60.\n");
 }
 
 int vault_search(CharacterPtr ch, const char *args)
@@ -2656,6 +2658,25 @@ int vault_search(CharacterPtr ch, const char *args)
         } // end of level range parsing
       } // end of level parsing
     }
+    else if (arg1 == "class")
+    {
+      static const QList<QPair<QString, int>> classes = {
+          {u"warrior"_s, ITEM_WARRIOR}, {u"mage"_s, ITEM_MAGE}, {u"thief"_s, ITEM_THIEF}, {u"cleric"_s, ITEM_CLERIC}, {u"paladin"_s, ITEM_PAL}, {u"anti-paladin"_s, ITEM_ANTI}, {u"barbarian"_s, ITEM_BARB}, {u"monk"_s, ITEM_MONK}, {u"ranger"_s, ITEM_RANGER}, {u"druid"_s, ITEM_DRUID}, {u"bard"_s, ITEM_BARD}};
+
+      std::tie(arg1, arguments) = half_chop(arguments);
+      const auto found = std::ranges::find_if(classes, [&arg1](const auto &c)
+                                              { return !arg1.isEmpty() && c.first.startsWith(arg1, Qt::CaseInsensitive); });
+      if (found == classes.end())
+      {
+        ch->sendln("Invalid class specified.\n");
+        vault_search_usage(ch);
+        return ReturnValue::eFAILURE;
+      }
+
+      parameter.type = vault_search_type::CLASS;
+      parameter.int_argument = found->second;
+      search.push_back(parameter);
+    }
     else
     {
       ch->sendln("Invalid argument.\n");
@@ -2710,6 +2731,12 @@ int vault_search(CharacterPtr ch, const char *args)
             break;
           case vault_search_type::MAX_LEVEL:
             if (obj->obj_flags.eq_level > (*p).int_argument)
+            {
+              nomatch = true;
+            }
+            break;
+          case vault_search_type::CLASS:
+            if (!(obj->obj_flags.extra_flags & ((*p).int_argument | ITEM_ANY_CLASS)))
             {
               nomatch = true;
             }

@@ -519,6 +519,10 @@ private slots:
     o3->Name(QStringLiteral("mushroom"));
     GET_OBJ_SHORT(o3) = str_hsh("a small mushroom");
 
+    o1->obj_flags.extra_flags = ITEM_WARRIOR;
+    o2->obj_flags.extra_flags = ITEM_WARRIOR;
+    o3->obj_flags.extra_flags = ITEM_ANY_CLASS;
+
     command_return_t rc;
     rc = do_vault(ch, str_hsh("put all"));
     QCOMPARE(rc, ReturnValue::eSUCCESS);
@@ -575,6 +579,20 @@ private slots:
     rc = do_vault(ch, str_hsh("put all")); // put all
     QCOMPARE(rc, ReturnValue::eSUCCESS);
     QCOMPARE(conn->output, "a small mushroom has been placed in the vault.\na short sword has been placed in the vault.\na short sword has been placed in the vault.\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class warrior"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "\nTestvault:\na small mushroom [Excellent] Lvl: 1\n[2] a short sword [Excellent] Lvl: 1\n\nSearched 1 vaults and found 3 objects.\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class mage"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "\nTestvault:\na small mushroom [Excellent] Lvl: 1\n\nSearched 1 vaults and found 1 objects.\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class nobody"));
+    QCOMPARE(rc, ReturnValue::eFAILURE);
     conn->output = {};
 
     rc = do_vault(ch, str_hsh("get all")); // get all
