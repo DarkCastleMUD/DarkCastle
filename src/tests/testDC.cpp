@@ -1372,17 +1372,18 @@ private slots:
     mob->setName(QStringLiteral("shadow"));
     char_to_room(mob, 3001);
 
-    for (auto pass = 0; pass < 2; ++pass)
-    {
-      QCOMPARE(ch->get_char_room_vis(QStringLiteral("m.shadow")), mob);
-      QCOMPARE(ch->get_char_room_vis(QStringLiteral("M.shad")), mob);
-      QCOMPARE(ch->get_char_room_vis(QStringLiteral("0.shadow")), player);
-      QVERIFY(!ch->get_char_room_vis(QStringLiteral("m.testlooker")));
-      QVERIFY(!ch->get_char_room_vis(QStringLiteral("x.shadow")));
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("m.shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("M.shad")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("0.shadow")), player);
+    QVERIFY(!ch->get_char_room_vis(QStringLiteral("m.testlooker")));
+    QVERIFY(!ch->get_char_room_vis(QStringLiteral("x.shadow")));
 
-      char_from_room(player);
-      char_to_room(player, 3001);
-    }
+    char_from_room(player);
+    char_to_room(player, 3001);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("shadow")), player);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("m.shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("0.shadow")), player);
   }
   void test_do_consent()
   {
