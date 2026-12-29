@@ -6932,7 +6932,7 @@ void arena_kill(CharacterPtr ch, CharacterPtr victim, int type)
 
   victim->sendln("You have been completely healed.");
   victim->setResting();
-  victim->fillHP();
+  victim->fillHPLimit();
   GET_MANA(victim) = GET_MAX_MANA(victim);
   victim->setMove(GET_MAX_MOVE(victim));
   GET_KI(victim) = GET_MAX_KI(victim);

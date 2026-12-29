@@ -264,7 +264,7 @@ const char *vault_usage = "Syntax: vault <list | balance> [vault owner]\n"
                           "        vault <deposit | withdraw> <amount>\n"
                           "        vault <access | myaccess> [name to add/remove access]\n"
                           "        vault log [vault owner]\n"
-                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | ...\n";
+                          "        vault search [ keyword <keyword> ] | [ level <levels> ] | [ class <class> ] | ...\n";
 
 const char *imm_vault_usage = "        vault <stats> [name]\n";
 
@@ -2197,7 +2197,12 @@ void Character::vault_list(QString owner, bool details)
     return QFlagsToStrings(obj->obj_flags.wear_flags & ~ObjectPositions(TAKE));
   };
 
-  qsizetype widest_name = 0, widest_level = 0, widest_weight = 0, widest_wear = 0;
+  const auto show_vnum = [this](ObjectPtr obj)
+  {
+    return getLevel() > IMMORTAL && DC::getInstance()->obj_index.contains(obj->vnum_);
+  };
+
+  qsizetype widest_name = 0, widest_level = 0, widest_weight = 0, widest_wear = 0, widest_vnum = 0;
   if (details)
     for (const auto &o_short_description : sv.vault_contents)
     {
@@ -2207,6 +2212,8 @@ void Character::vault_list(QString owner, bool details)
         widest_level = qMax(widest_level, QString::number(o.first->obj_flags.eq_level).size());
       widest_weight = qMax(widest_weight, QString::number(o.first->obj_flags.weight).size());
       widest_wear = qMax(widest_wear, wear_slots(o.first).size());
+      if (show_vnum(o.first))
+        widest_vnum = qMax(widest_vnum, QString::number(o.first->vnum_).size());
     }
 
   // We are showing the last item in vault first because items were inserted at the
@@ -2217,7 +2224,6 @@ void Character::vault_list(QString owner, bool details)
     const auto &obj = o.first;
     const auto &count = o.second;
     const auto name = entry_name(obj, count);
-    const auto show_vnum = getLevel() > IMMORTAL && DC::getInstance()->obj_index.contains(obj->vnum_);
 
     send(name);
 
@@ -2231,7 +2237,7 @@ void Character::vault_list(QString owner, bool details)
       send(QStringLiteral(" $3Wt: %1$R").arg(obj->obj_flags.weight, widest_weight));
 
       const auto wear = wear_slots(obj);
-      if (show_vnum && widest_wear)
+      if (show_vnum(obj) && widest_wear)
         send(QStringLiteral(" $3%1$R").arg(wear, -widest_wear));
       else if (!wear.isEmpty())
         send(QStringLiteral(" $3%1$R").arg(wear));
@@ -2241,9 +2247,9 @@ void Character::vault_list(QString owner, bool details)
       send(QStringLiteral(" $3Lvl: %1$R").arg(obj->obj_flags.eq_level));
     }
 
-    if (show_vnum)
+    if (show_vnum(obj))
     {
-      send(QStringLiteral(" [%1]").arg(obj->vnum_));
+      send(QStringLiteral(" %1").arg(QStringLiteral("[%1]").arg(obj->vnum_), widest_vnum + 2));
     }
     send("\n");
   }
@@ -2591,14 +2597,16 @@ int sleazy_vault_guy(CharacterPtr ch, ObjectPtr obj, cmd_t cmd, const char *arg,
 
 void vault_search_usage(CharacterPtr ch)
 {
-  ch->sendln("Usage: vault search [ keyword <keyword> ] | [ level <levels> ] | ...");
+  ch->sendln("Usage: vault search [ keyword <keyword> ] | [ level <levels> ] | [ class <class> ] | ...");
   ch->sendln("keyword <keyword>  -  Single word keyword. Can be used multiple times.");
-  ch->sendln("level <levels>     -  Single object level or range of levels.\n");
+  ch->sendln("level <levels>     -  Single object level or range of levels.");
+  ch->sendln("class <class>      -  Objects usable by that class, including any-class objects.\n");
   ch->sendln("Examples:");
   ch->sendln("vault search keyword staff");
   ch->sendln("vault search level 55");
   ch->sendln("vault search keyword staff level 55.");
-  ch->sendln("vault search keyword staff level 40-60.\n");
+  ch->sendln("vault search keyword staff level 40-60.");
+  ch->sendln("vault search class warrior level 40-60.\n");
 }
 
 int vault_search(CharacterPtr ch, const char *args)
@@ -2709,6 +2717,25 @@ int vault_search(CharacterPtr ch, const char *args)
         } // end of level range parsing
       } // end of level parsing
     }
+    else if (arg1 == "class")
+    {
+      static const QList<QPair<QString, int>> classes = {
+          {u"warrior"_s, ITEM_WARRIOR}, {u"mage"_s, ITEM_MAGE}, {u"thief"_s, ITEM_THIEF}, {u"cleric"_s, ITEM_CLERIC}, {u"paladin"_s, ITEM_PAL}, {u"anti-paladin"_s, ITEM_ANTI}, {u"barbarian"_s, ITEM_BARB}, {u"monk"_s, ITEM_MONK}, {u"ranger"_s, ITEM_RANGER}, {u"druid"_s, ITEM_DRUID}, {u"bard"_s, ITEM_BARD}};
+
+      std::tie(arg1, arguments) = half_chop(arguments);
+      const auto found = std::ranges::find_if(classes, [&arg1](const auto &c)
+                                              { return !arg1.isEmpty() && c.first.startsWith(arg1, Qt::CaseInsensitive); });
+      if (found == classes.end())
+      {
+        ch->sendln("Invalid class specified.\n");
+        vault_search_usage(ch);
+        return ReturnValue::eFAILURE;
+      }
+
+      parameter.type = vault_search_type::CLASS;
+      parameter.int_argument = found->second;
+      search.push_back(parameter);
+    }
     else
     {
       ch->sendln("Invalid argument.\n");
@@ -2763,6 +2790,12 @@ int vault_search(CharacterPtr ch, const char *args)
             break;
           case vault_search_type::MAX_LEVEL:
             if (obj->obj_flags.eq_level > (*p).int_argument)
+            {
+              nomatch = true;
+            }
+            break;
+          case vault_search_type::CLASS:
+            if (!(obj->obj_flags.extra_flags & ((*p).int_argument | ITEM_ANY_CLASS)))
             {
               nomatch = true;
             }

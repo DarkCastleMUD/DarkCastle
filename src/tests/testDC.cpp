@@ -519,6 +519,10 @@ private slots:
     o3->Name(QStringLiteral("mushroom"));
     GET_OBJ_SHORT(o3) = str_hsh("a small mushroom");
 
+    o1->obj_flags.extra_flags = ITEM_WARRIOR;
+    o2->obj_flags.extra_flags = ITEM_WARRIOR;
+    o3->obj_flags.extra_flags = ITEM_ANY_CLASS;
+
     command_return_t rc;
     rc = do_vault(ch, str_hsh("put all"));
     QCOMPARE(rc, ReturnValue::eSUCCESS);
@@ -590,6 +594,20 @@ private slots:
     rc = do_vault(ch, str_hsh("list testvault details"));
     QCOMPARE(rc, ReturnValue::eSUCCESS);
     QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\na small mushroom [Excellent]  Lvl: 1 Wt: 1 HOLD\n[2] a short sword [Excellent] Lvl: 1 Wt: 1 HOLD\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class warrior"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "\nTestvault:\na small mushroom [Excellent] Lvl: 1\n[2] a short sword [Excellent] Lvl: 1\n\nSearched 1 vaults and found 3 objects.\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class mage"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "\nTestvault:\na small mushroom [Excellent] Lvl: 1\n\nSearched 1 vaults and found 1 objects.\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("search class nobody"));
+    QCOMPARE(rc, ReturnValue::eFAILURE);
     conn->output = {};
 
     rc = do_vault(ch, str_hsh("get all")); // get all
@@ -1274,6 +1292,47 @@ private slots:
     ok = false;
     QCOMPARE(DC::getInstance()->getObjectVNUM(obj, nullptr), DC::getInstance()->obj_index[1].vnum());
   }
+  void test_barbarian_guild_lever()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    auto ch = new Character(&dc);
+    ch->setName(QStringLiteral("Testpuller"));
+    ch->setClass(CLASS_BARBARIAN);
+    ch->player = new Player;
+    ch->setType(Character::Type::Player);
+    ch->setLevel(10);
+    ch->desc = new Connection;
+    ch->desc->descriptor = 1;
+    ch->desc->character = ch;
+    dc.character_list.insert(ch);
+    ch->do_on_login_stuff();
+    char_to_room(ch, 1928);
+
+    const auto zone = dc.world[1928].zone;
+    auto &north = dc.world[1928].dir_option[NORTH]->exit_info;
+    auto &south = dc.world[1931].dir_option[SOUTH]->exit_info;
+    dc.resetZone(zone);
+    QVERIFY(isSet(north, EX_LOCKED));
+    QVERIFY(isSet(north, EX_CLOSED));
+    QVERIFY(isSet(south, EX_CLOSED));
+
+    QCOMPARE(ch->command_interpreter("pull tusk"), ReturnValue::eSUCCESS);
+    QVERIFY(!isSet(north, EX_LOCKED));
+    QVERIFY(!isSet(north, EX_CLOSED));
+    QVERIFY(!isSet(south, EX_CLOSED));
+
+    // the zone reset shuts it again
+    dc.resetZone(zone);
+    QVERIFY(isSet(north, EX_LOCKED));
+    QVERIFY(isSet(north, EX_CLOSED));
+    QVERIFY(isSet(south, EX_CLOSED));
+  }
+
   void test_mob_count_after_extract()
   {
     DC::config cf;
@@ -1297,6 +1356,49 @@ private slots:
     dc.removeDead();
     QCOMPARE(countMobsInWorld(vnum), start + 1);
   }
+  void test_do_consent()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    auto newPlayer = [&dc](QString name)
+    {
+      auto ch = new Character(&dc);
+      ch->setName(name);
+      ch->setClass(CLASS_WARRIOR);
+      ch->player = new Player;
+      ch->setType(Character::Type::Player);
+      ch->setLevel(10);
+      ch->desc = new Connection;
+      ch->desc->descriptor = 1;
+      ch->desc->character = ch;
+      dc.character_list.insert(ch);
+      ch->do_on_login_stuff();
+      char_to_room(ch, 3001);
+      return ch;
+    };
+    auto owner = newPlayer(QStringLiteral("Testowner"));
+    auto looter = newPlayer(QStringLiteral("Testlooter"));
+    QVERIFY(looter);
+
+    auto corpse = clone_object(1);
+    QVERIFY(corpse);
+    corpse->Name(QStringLiteral("corpse Testowner pc"));
+    corpse->obj_flags.type_flag = ITEM_CONTAINER;
+    corpse->obj_flags.value[3] = 1;
+
+    QCOMPARE(do_consent(owner, "testlooter"), ReturnValue::eSUCCESS);
+    QCOMPARE(corpse->Name(), QStringLiteral("corpse Testowner pc testlooter_consent"));
+    QVERIFY(isexact(QStringLiteral("Testlooter_consent"), corpse->Name()));
+
+    // a second consent for the same player changes nothing
+    QCOMPARE(do_consent(owner, "testlooter"), ReturnValue::eSUCCESS);
+    QCOMPARE(corpse->Name(), QStringLiteral("corpse Testowner pc testlooter_consent"));
+  }
+
   void test_blackjack()
   {
     DC::config cf;

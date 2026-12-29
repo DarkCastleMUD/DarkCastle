@@ -43,7 +43,8 @@ enum class vault_search_type
   KEYWORD,
   LEVEL,
   MIN_LEVEL,
-  MAX_LEVEL
+  MAX_LEVEL,
+  CLASS
 };
 
 enum class cmd_t

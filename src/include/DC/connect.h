@@ -80,6 +80,17 @@ private:
   quint16 destination_port = {};
 };
 
+class Descriptor
+{
+public:
+  qintptr fd_;
+  enum Type
+  {
+    telnet,
+    ssh
+  } type_;
+};
+
 class Connection
 {
 public:

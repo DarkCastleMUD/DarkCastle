@@ -1025,7 +1025,7 @@ int do_consent(CharacterPtr ch, const char *arg, cmd_t cmd)
       ch->sendln("maggot-ridden corpse already?");
       return ReturnValue::eFAILURE;
     }
-    auto buf2 = QStringLiteral("%1 %1_consent").arg(obj->Name()).arg(arg1);
+    auto buf2 = QStringLiteral("%1 %2_consent").arg(obj->Name(), arg1);
     obj->Name(buf2);
   }
 
