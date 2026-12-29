@@ -1341,6 +1341,12 @@ private slots:
     dc.removeDead();
     QCOMPARE(countMobsInWorld(vnum), start + 1);
   }
+  void test_spell_delays()
+  {
+    for (const auto spell : {SPELL_LIFE_LEECH, SPELL_SLEEP, SPELL_SOLAR_GATE, SPELL_FIRESHIELD, SPELL_FIREBALL})
+      QCOMPARE(DC::spell_info[spell].beats(), 3 * DC::PULSE_TIMER);
+    QCOMPARE(DC::spell_info[SPELL_REMOVE_PARALYSIS].beats(), 225);
+  }
   void test_do_consent()
   {
     DC::config cf;
