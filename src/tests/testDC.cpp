@@ -1937,10 +1937,10 @@ private slots:
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%z"), "105 ");
     QCOMPARE(p1->get_parsed_legacy_prompt_variable("%{wizinvis}"), "105 ");
     p1->player->wizinvis = 0;
-    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%{"), "%{ ");                                // %{
-    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%|"), "%| ");                                // %|
-    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%}"), "%} ");                                // %}
-    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%~"), "%~ ");                                // %~
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%{"), "%{ "); // %{
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%|"), "%| "); // %|
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%}"), "%} "); // %}
+    QCOMPARE(p1->get_parsed_legacy_prompt_variable("%~"), "%~ "); // %~
   }
 
   void test_redeem_trader()
