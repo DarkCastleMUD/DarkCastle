@@ -581,6 +581,21 @@ private slots:
     QCOMPARE(conn->output, "a small mushroom has been placed in the vault.\na short sword has been placed in the vault.\na short sword has been placed in the vault.\n");
     conn->output = {};
 
+    rc = do_vault(ch, str_hsh("list"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\na small mushroom [Excellent] Lvl: 1\n[2] a short sword [Excellent] Lvl: 1\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("list details"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\na small mushroom [Excellent]  Lvl: 1 Wt: 1 HOLD\n[2] a short sword [Excellent] Lvl: 1 Wt: 1 HOLD\n");
+    conn->output = {};
+
+    rc = do_vault(ch, str_hsh("list testvault details"));
+    QCOMPARE(rc, ReturnValue::eSUCCESS);
+    QCOMPARE(conn->output, "Your vault is at 3 of 100 maximum pounds and contains:\na small mushroom [Excellent]  Lvl: 1 Wt: 1 HOLD\n[2] a short sword [Excellent] Lvl: 1 Wt: 1 HOLD\n");
+    conn->output = {};
+
     rc = do_vault(ch, str_hsh("search class warrior"));
     QCOMPARE(rc, ReturnValue::eSUCCESS);
     QCOMPARE(conn->output, "\nTestvault:\na small mushroom [Excellent] Lvl: 1\n[2] a short sword [Excellent] Lvl: 1\n\nSearched 1 vaults and found 3 objects.\n");
