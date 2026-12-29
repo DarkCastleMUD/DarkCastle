@@ -4119,13 +4119,22 @@ CharacterPtr Character::get_char_room_vis(QString name)
 
   partial_match = 0;
   quint64 number = 1;
+  bool mobs_only = false;
   if (name.contains("."))
   {
-    bool ok = false;
-    number = name.split('.').value(0).trimmed().toULongLong(&ok);
-    if (!ok)
+    const auto prefix = name.split('.').value(0).trimmed();
+    if (prefix.compare(QStringLiteral("m"), Qt::CaseInsensitive) == 0)
     {
-      return {};
+      mobs_only = true;
+    }
+    else
+    {
+      bool ok = false;
+      number = prefix.toULongLong(&ok);
+      if (!ok)
+      {
+        return {};
+      }
     }
     name = name.split('.').value(1).trimmed();
   }
@@ -4133,6 +4142,8 @@ CharacterPtr Character::get_char_room_vis(QString name)
   for (i = DC::getInstance()->world[in_room].people, j = 0; i && (j <= number); i = i->next_in_room)
   {
     if (number == 0 && i->isNonPlayer())
+      continue;
+    if (mobs_only && i->isPlayer())
       continue;
     if (number == 1 || number == 0)
     {
