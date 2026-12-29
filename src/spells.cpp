@@ -121,13 +121,13 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 10 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 40, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_colour_spray, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 11 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 25, TAR_IGNORE, cast_control_weather, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 11 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 25, TAR_IGNORE, cast_control_weather, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 12 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 5, TAR_IGNORE, cast_create_food, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 12 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 5, TAR_IGNORE, cast_create_food, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 13 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 5, TAR_OBJ_INV | TAR_OBJ_EQUIP, cast_create_water, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 13 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 5, TAR_OBJ_INV | TAR_OBJ_EQUIP, cast_create_water, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 14 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 15, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_remove_blind, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 14 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 15, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_remove_blind, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 15 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 20, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_cure_critic, SKILL_INCREASE_MEDIUM},
 
@@ -169,13 +169,13 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 34 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 50, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_protection_from_evil, SKILL_INCREASE_MEDIUM, SUSTAINABLE},
 
-        spell_info_type{/* 35 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 18, TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_EQUIP | TAR_OBJ_ROOM | TAR_SELF_DEFAULT, cast_remove_curse, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 35 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 18, TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_EQUIP | TAR_OBJ_ROOM | TAR_SELF_DEFAULT, cast_remove_curse, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 36 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 60, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_sanctuary, SKILL_INCREASE_HARD, SUSTAINABLE},
 
         spell_info_type{/* 37 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 15, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_shocking_grasp, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 38 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 33, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_sleep, SKILL_INCREASE_HARD},
+        spell_info_type{/* 38 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 33, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_sleep, SKILL_INCREASE_HARD},
 
         spell_info_type{/* 39 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 20, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_strength, SKILL_INCREASE_MEDIUM, SUSTAINABLE},
 
@@ -183,13 +183,13 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 41 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 5, TAR_CHAR_ROOM | TAR_OBJ_ROOM | TAR_SELF_NONO, cast_ventriloquate, SKILL_INCREASE_EASY},
 
-        spell_info_type{/* 42 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 40, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_word_of_recall, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 42 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 40, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_word_of_recall, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 43 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 12, TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM | TAR_SELF_DEFAULT, cast_remove_poison, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 43 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 12, TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM | TAR_SELF_DEFAULT, cast_remove_poison, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 44 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 15, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_sense_life, SKILL_INCREASE_EASY, SUSTAINABLE},
 
-        spell_info_type{/* 45 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 45, TAR_IGNORE, cast_summon_familiar, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 45 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 45, TAR_IGNORE, cast_summon_familiar, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 46 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 30, TAR_IGNORE, cast_lighted_path, SKILL_INCREASE_HARD},
 
@@ -199,7 +199,7 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 49 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 30, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_rapid_mend, SKILL_INCREASE_HARD, SUSTAINABLE},
 
-        spell_info_type{/* 50 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 120, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_acid_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
+        spell_info_type{/* 50 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 120, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_acid_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
 
         spell_info_type{/* 51 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 22, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_water_breathing, SKILL_INCREASE_EASY, SUSTAINABLE},
 
@@ -237,7 +237,7 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 68 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 20, TAR_CHAR_ROOM | TAR_FIGHT_VICT, cast_weaken, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 69 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 33, TAR_IGNORE, cast_mass_invis, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 69 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 33, TAR_IGNORE, cast_mass_invis, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 70 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 45, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_acid_blast, SKILL_INCREASE_HARD},
 
@@ -265,13 +265,13 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 82 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 33, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_vampiric_touch, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 83 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 40, TAR_IGNORE, cast_life_leech, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 83 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 40, TAR_IGNORE, cast_life_leech, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 84 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 33, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_paralyze, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 85 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 18, TAR_CHAR_ROOM, cast_remove_paralysis, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 85 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 18, TAR_CHAR_ROOM, cast_remove_paralysis, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 86 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 160, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_fireshield, SKILL_INCREASE_MEDIUM, SUSTAINABLE},
+        spell_info_type{/* 86 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 160, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_fireshield, SKILL_INCREASE_MEDIUM, SUSTAINABLE},
 
         spell_info_type{/* 87 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 40, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_meteor_swarm, SKILL_INCREASE_HARD},
 
@@ -281,7 +281,7 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 90 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 0, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_mana, 0},
 
-        spell_info_type{/* 91 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 200, TAR_IGNORE, cast_solar_gate, SKILL_INCREASE_MEDIUM},
+        spell_info_type{/* 91 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 200, TAR_IGNORE, cast_solar_gate, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 92 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 30, TAR_IGNORE, cast_heroes_feast, SKILL_INCREASE_EASY},
 
@@ -355,7 +355,7 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 127 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 40, TAR_CHAR_ROOM | TAR_SELF_DEFAULT, cast_stone_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
 
-        spell_info_type{/* 128 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 55, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_greater_stone_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
+        spell_info_type{/* 128 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 55, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_greater_stone_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
 
         spell_info_type{/* 129 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 15, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_iron_roots, SKILL_INCREASE_HARD},
 
@@ -365,17 +365,17 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 132 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 90, TAR_IGNORE, cast_icestorm, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 133 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 65, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_lightning_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
+        spell_info_type{/* 133 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 65, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_lightning_shield, SKILL_INCREASE_HARD, SUSTAINABLE},
 
-        spell_info_type{/* 134 */ (uint8_t)(2.25 * DC::PULSE_TIMER), position_t::FIGHTING, 10, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_blue_bird, SKILL_INCREASE_EASY},
+        spell_info_type{/* 134 */ 2.25 * DC::PULSE_TIMER, position_t::FIGHTING, 10, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_blue_bird, SKILL_INCREASE_EASY},
 
         spell_info_type{/* 135 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 15, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_debility, SKILL_INCREASE_MEDIUM},
 
         spell_info_type{/* 136 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 30, TAR_CHAR_ROOM | TAR_FIGHT_VICT | TAR_SELF_NONO, cast_attrition, SKILL_INCREASE_MEDIUM},
 
-        spell_info_type{/* 137 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 120, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_vampiric_aura, SKILL_INCREASE_EASY},
+        spell_info_type{/* 137 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 120, TAR_CHAR_ROOM | TAR_SELF_ONLY | TAR_SELF_DEFAULT, cast_vampiric_aura, SKILL_INCREASE_EASY},
 
-        spell_info_type{/* 138 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 200, TAR_IGNORE, cast_holy_aura, SKILL_INCREASE_EASY},
+        spell_info_type{/* 138 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 200, TAR_IGNORE, cast_holy_aura, SKILL_INCREASE_EASY},
 
         spell_info_type{/* 139 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 5, TAR_IGNORE, cast_dismiss_familiar, SKILL_INCREASE_MEDIUM},
 
@@ -443,13 +443,13 @@ const QList<spell_info_type> DC::spell_info =
 
         spell_info_type{/* 171 */ 3 * DC::PULSE_TIMER, position_t::FIGHTING, 125, TAR_IGNORE, cast_spirit_shield, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 172 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 80, TAR_CHAR_ROOM | TAR_SELF_DEFAULT | TAR_SELF_ONLY, cast_villainy, SKILL_INCREASE_HARD, SUSTAINABLE},
+        spell_info_type{/* 172 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 80, TAR_CHAR_ROOM | TAR_SELF_DEFAULT | TAR_SELF_ONLY, cast_villainy, SKILL_INCREASE_HARD, SUSTAINABLE},
 
-        spell_info_type{/* 173 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::STANDING, 80, TAR_CHAR_ROOM | TAR_SELF_DEFAULT | TAR_SELF_ONLY, cast_heroism, SKILL_INCREASE_HARD, SUSTAINABLE},
+        spell_info_type{/* 173 */ 4.5 * DC::PULSE_TIMER, position_t::STANDING, 80, TAR_CHAR_ROOM | TAR_SELF_DEFAULT | TAR_SELF_ONLY, cast_heroism, SKILL_INCREASE_HARD, SUSTAINABLE},
 
-        spell_info_type{/* 174 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 100, TAR_IGNORE, cast_consecrate, SKILL_INCREASE_HARD},
+        spell_info_type{/* 174 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 100, TAR_IGNORE, cast_consecrate, SKILL_INCREASE_HARD},
 
-        spell_info_type{/* 175 */ (uint8_t)(4.5 * DC::PULSE_TIMER), position_t::FIGHTING, 100, TAR_IGNORE, cast_desecrate, SKILL_INCREASE_HARD},
+        spell_info_type{/* 175 */ 4.5 * DC::PULSE_TIMER, position_t::FIGHTING, 100, TAR_IGNORE, cast_desecrate, SKILL_INCREASE_HARD},
         spell_info_type{/* 176 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 100, TAR_ROOM_EXIT, cast_elemental_wall, SKILL_INCREASE_MEDIUM},
         spell_info_type{/* 177 */ 3 * DC::PULSE_TIMER, position_t::STANDING, 100, TAR_IGNORE, cast_ethereal_focus, SKILL_INCREASE_EASY}
 

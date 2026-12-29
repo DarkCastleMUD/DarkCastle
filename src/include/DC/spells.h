@@ -16,6 +16,7 @@
 /* $Id: spells.h,v 1.142 2015/06/14 02:38:12 pirahna Exp $ */
 
 #include "DC/types.h"
+#include <qfloat16.h>
 #include <qtypes.h>
 #include <stdint.h>
 #include <map>
@@ -655,15 +656,15 @@ constexpr bool SUSTAINABLE = true;
 class spell_info_type
 {
 public:
-  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, int16_t difficulty)
+  spell_info_type(double beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, int16_t difficulty)
       : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer_(nullptr), spell_pointer2_(nullptr), difficulty_(difficulty)
   {
   }
-  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN *spell_pointer, int16_t difficulty, bool sustainable = false)
+  spell_info_type(double beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN *spell_pointer, int16_t difficulty, bool sustainable = false)
       : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer_(spell_pointer), difficulty_(difficulty), sustainable_(sustainable)
   {
   }
-  spell_info_type(uint32_t beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN2 *spell_pointer, int16_t difficulty, bool sustainable = false)
+  spell_info_type(double beats, position_t minimum_position, uint8_t min_usesmana, int16_t targets, SPELL_FUN2 *spell_pointer, int16_t difficulty, bool sustainable = false)
       : beats_(beats), minimum_position_(minimum_position), min_usesmana_(min_usesmana), targets_(targets), spell_pointer2_(spell_pointer), difficulty_(difficulty), sustainable_(sustainable)
   {
   }
