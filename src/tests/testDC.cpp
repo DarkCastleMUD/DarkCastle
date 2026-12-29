@@ -1356,6 +1356,50 @@ private slots:
     dc.removeDead();
     QCOMPARE(countMobsInWorld(vnum), start + 1);
   }
+  void test_mob_only_target_prefix()
+  {
+    DC::config cf;
+    cf.sql = false;
+
+    DC dc(cf);
+    dc.boot_db();
+
+    auto newPlayer = [&dc](QString name)
+    {
+      auto ch = new Character(&dc);
+      ch->setName(name);
+      ch->setClass(CLASS_WARRIOR);
+      ch->player = new Player;
+      ch->setType(Character::Type::Player);
+      ch->setLevel(10);
+      ch->desc = new Connection;
+      ch->desc->descriptor = 1;
+      ch->desc->character = ch;
+      dc.character_list.insert(ch);
+      ch->do_on_login_stuff();
+      char_to_room(ch, 3001);
+      return ch;
+    };
+    auto ch = newPlayer(QStringLiteral("Testlooker"));
+    auto player = newPlayer(QStringLiteral("Shadow"));
+    auto mob = dc.clone_mobile(3081);
+    QVERIFY(mob);
+    mob->setName(QStringLiteral("shadow"));
+    char_to_room(mob, 3001);
+
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("m.shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("M.shad")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("0.shadow")), player);
+    QVERIFY(!ch->get_char_room_vis(QStringLiteral("m.testlooker")));
+    QVERIFY(!ch->get_char_room_vis(QStringLiteral("x.shadow")));
+
+    char_from_room(player);
+    char_to_room(player, 3001);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("shadow")), player);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("m.shadow")), mob);
+    QCOMPARE(ch->get_char_room_vis(QStringLiteral("0.shadow")), player);
+  }
   void test_do_consent()
   {
     DC::config cf;
