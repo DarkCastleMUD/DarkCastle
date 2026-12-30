@@ -11,6 +11,7 @@
 #include <string>
 #include <QStringList>
 
+#include "DC/connect.h"
 #include "DC/terminal.h"
 
 typedef int socket_t;
@@ -64,12 +65,13 @@ const QStringList cond_colorcodes = {
 class Character;
 class Connection;
 class QByteArray;
+class Descriptor;
 
 void write_to_output(const char *txt, class Connection *t);
 void write_to_output(QByteArray txt, class Connection *d);
 void write_to_output(std::string txt, class Connection *d);
 void write_to_output(QString txt, class Connection *t);
-ssize_t write_to_descriptor(int desc, QByteArray txt);
+ssize_t write_to_descriptor(Descriptor desc, QByteArray txt);
 QByteArray makePrintable(QByteArray input);
 void scramble_text(char *txt);
 QString scramble_text(QString txt);

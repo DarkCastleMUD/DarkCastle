@@ -14,7 +14,6 @@
 #include <array>
 #include <optional>
 #include <queue>
-#include <string>
 
 /************************************************************************
 | $Id: connect.h,v 1.14 2011/08/28 18:29:45 jhhudso Exp $
@@ -23,7 +22,6 @@
 */
 #include "DC/newedit.h"
 #include "DC/character.h"
-#include "DC/structs.h" // MAX_INPUT_LENGTH
 #include "DC/comm.h"
 #include "DC/common.h"
 
@@ -83,12 +81,23 @@ private:
 class Descriptor
 {
 public:
-  qintptr fd_;
   enum Type
   {
     telnet,
     ssh
-  } type_;
+  };
+
+  Descriptor(int fd = 0, Type type = Type::telnet) : fd_(fd), type_(type) {}
+  bool operator==(int fd) { return fd_ == fd; }
+  bool operator==(unsigned int fd) { return fd_ == fd; }
+  bool operator<(int fd) { return fd_ < fd; }
+  bool operator>(int fd) { return fd_ > fd; }
+  operator int() const { return fd_; }
+  operator QString() const { return QString::number(fd_); }
+
+private:
+  qintptr fd_;
+  Type type_;
 };
 
 class Connection
@@ -146,7 +155,7 @@ public:
   Q_ENUM(states)
 
   Proxy proxy = {};
-  qintptr descriptor = {};
+  Descriptor descriptor = {};
   states connected = {};
   states web_connected = {};
   quint64 wait = {}; /* wait before processing additional commands */
@@ -252,10 +261,7 @@ public:
   QByteArray getOutput(void) const;
   void editor_parse_line(QString str);
   void parse_action(parse_t action, QString str);
-  void write_to_output(auto txt)
-  {
-    ::write_to_output(txt, this);
-  }
+  void write_to_output(QString txt);
 
 private:
   enum class telnet_state_t

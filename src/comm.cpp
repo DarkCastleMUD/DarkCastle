@@ -102,7 +102,6 @@
 #include "DC/memory.h"
 #include "DC/sustain.h"
 #include "DC/class.h"
-#include "DC/player.h"
 #include "DC/race.h"
 #include "DC/spells.h"
 #include "DC/utility.h"
@@ -1646,6 +1645,11 @@ void write_to_output(QByteArray txt, class Connection *t)
   t->output.append(txt);
 }
 
+void Connection::write_to_output(QString txt)
+{
+  ::write_to_output(txt, this);
+}
+
 /* ******************************************************************
  *  socket handling                                                  *
  ****************************************************************** */
@@ -1770,7 +1774,7 @@ int Connection::process_output(void)
   return result;
 }
 
-ssize_t write_to_descriptor(int desc, QByteArray txt)
+ssize_t write_to_descriptor(Descriptor desc, QByteArray txt)
 {
   if (txt.isEmpty())
     return 0;
